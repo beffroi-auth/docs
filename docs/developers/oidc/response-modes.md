@@ -34,8 +34,9 @@ answered in `query`.
 
 A form is posted to a web page, so a mode that posts one, `form_post` or `form_post.jwt`, never reaches a
 redirect URI of a private-use scheme (RFC 8252 §7.1): a request that asks for one there is refused with
-`invalid_request`, in `query`, the first mode wired that reaches it. A deployment that wires only modes that
-post a form refuses such a request on a page.
+`invalid_request`, in `query`, the first mode wired that reaches it; a request sent back there is otherwise
+answered in `query` or in `query.jwt`. A deployment that wires only modes that post a form refuses such a
+request on a page.
 
 The mode inside a [request object](request-objects.md) or a [pushed request](pushed-authorization-requests.md)
 is the mode, as any other parameter of it is.

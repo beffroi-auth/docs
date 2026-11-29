@@ -256,7 +256,7 @@ played.
 
 | Member | What it is for |
 |---|---|
-| `post_logout_redirect_uris` | Where a logout may send the browser back to, compared byte for byte (RP-Initiated Logout 1.0 §3) |
+| `post_logout_redirect_uris` | Where a logout may send the browser back to, compared byte for byte (RP-Initiated Logout 1.0 §3), under the rules of `redirect_uris` ([the addresses a client registers](clients.md#the-addresses-a-client-registers)) |
 | `frontchannel_logout_uri` | Loaded in a frame of the front-channel page when a session the client signed in under ends. HTTPS, or plain HTTP on a loopback host |
 | `frontchannel_logout_session_required` | `iss` and `sid` added to that URI. It needs a `frontchannel_logout_uri`. Default `false` |
 | `backchannel_logout_uri` | Where the logout token is posted. HTTPS, or plain HTTP on a loopback host |

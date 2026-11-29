@@ -95,8 +95,8 @@ page the configuration declares, or a software statement signs, is shown whereve
 
 | Member | What it decides |
 |---|---|
-| `redirect_uris` | Where the answer of the authorization endpoint may go, compared byte for byte with the `redirect_uri` of a request (RFC 6749 §3.1.2.3) |
-| `post_logout_redirect_uris` | Where a browser may be sent after a logout, compared the same way |
+| `redirect_uris` | Where the answer of the authorization endpoint may go, compared byte for byte with the `redirect_uri` of a request (RFC 6749 §3.1.2.3), the port of a loopback URI aside. HTTPS, plain HTTP on a loopback host, or a private-use scheme ([the addresses a client registers](#the-addresses-a-client-registers)) |
+| `post_logout_redirect_uris` | Where a browser may be sent after a logout, compared the same way, under the same rules |
 | `initiate_login_uri` | Where the provider sends a browser to have this client begin a login (OIDC Core §4), from `/initiate-login?client_id=...`, with the `iss` of the tenant, and the `sub` of the person signed in as `login_hint` only when the client may be told of her: the configuration declares it `requires_consent: false`, or she gave it a consent still in force and the client is confidential or registers HTTPS redirect URIs only (RFC 8252 §8.6). HTTPS, on a loopback host as anywhere else |
 
 ### What it may ask for
@@ -213,11 +213,12 @@ fragment, and nothing but what a path and a query admit (RFC 3986 §3.3, §3.4).
 `com.example.app://callback` and `com.example.app:callback` are refused, each with a message naming its
 section.
 
-Three members depart from it, each for its own reason. `initiate_login_uri` is HTTPS on a loopback host too,
-OIDC Registration §2 giving it no exception. `request_uris` may carry a fragment, which OIDC Core §6.2 gives
-a meaning, and the URL is read back without it. `resources` are identifiers and never fetched, so a URN is a
-resource as an HTTPS URL is (RFC 8707 §2). `tls_client_auth_san_uri` is no address either: it is the text a
-certificate is compared with, and only has to be non-empty.
+These members depart from it, each for its own reason. `redirect_uris` and `post_logout_redirect_uris` also
+take a private-use scheme, below. `initiate_login_uri` is HTTPS on a loopback host too, OIDC Registration §2
+giving it no exception. `request_uris` may carry a fragment, which OIDC Core §6.2 gives a meaning, and the URL
+is read back without it. `resources` are identifiers and never fetched, so a URN is a resource as an HTTPS URL
+is (RFC 8707 §2). `tls_client_auth_san_uri` is no address either: it is the text a certificate is compared
+with, and only has to be non-empty.
 
 **A redirect URI matches byte for byte**, a trailing slash or a letter in another case included, and a
 registered query is part of what matches. The one exception is the loopback redirection of a native
@@ -229,13 +230,19 @@ loopback interface by its address and never by a name: plain HTTP anywhere but o
 refused for it (RFC 8252 §8.3). A private-use URI matches byte for byte, `com.example.App:/…` being another URI.
 The same holds for `post_logout_redirect_uris`.
 
+A private-use URI receives no form, so an answer that would post one there is refused ([response
+modes](response-modes.md)). A `pairwise` client sent back there names its sector with a
+`sector_identifier_uri` ([pairwise subjects](pairwise-subjects.md#the-sector)), and a person is asked to
+consent at every request of a public client sent back there, as on the loopback interface
+([consent](consent.md#when-a-person-is-asked)).
+
 ## What a registration has to hold
 
 Each rule below is checked where the client is read, and a registration that breaks one is refused with
 `invalid_client_metadata`. A registration is refused with `invalid_redirect_uri` instead for a value of
-`redirect_uris` or `post_logout_redirect_uris` that the rule of every address refuses, and for redirect URIs
-its grants do not call for, or call for and lack; the rule a public client's loopback addresses follow answers
-`invalid_client_metadata`, as every other one does.
+`redirect_uris` or `post_logout_redirect_uris` that the rule of every address or the rules of a private-use
+scheme refuse, and for redirect URIs its grants do not call for, or call for and lack; the rule a public
+client's loopback addresses follow answers `invalid_client_metadata`, as every other one does.
 
 - The `client_id` is printable ASCII with no space at either end (RFC 6749 appendix A.1), 255 characters at
   most, the identifier every act the client does names it by. A client of `client_credentials` or of the token
@@ -274,6 +281,8 @@ its grants do not call for, or call for and lack; the rule a public client's loo
 - The client does not name its own `client_id` among its `resources`: a token asked for a resource is never
   one addressed to the client (RFC 8707 §2).
 - `requires_pkce: false` is refused to a public client.
+- `requires_consent: false` is refused to a public client that registers a redirect URI other than HTTPS
+  (RFC 8252 §8.6).
 - A client with `require_signed_request_object` (RFC 9101 §10.5) does not register
   `request_object_signing_alg: none`, the one value under which an unsigned request object is read.
 - `backchannel_logout_session_required` needs a `backchannel_logout_uri`, and
@@ -283,7 +292,9 @@ its grants do not call for, or call for and lack; the rule a public client's loo
   the application is not wired with it, so a pair comes together.
 - A `pairwise` client has a sector: its `sector_identifier_uri`, its redirect URIs and its
   `initiate_login_uri` all on one host, or the host of a `jwks_uri` whose key it authenticates with
-  ([pairwise subjects](pairwise-subjects.md#the-sector)).
+  ([pairwise subjects](pairwise-subjects.md#the-sector)). A redirect URI of a private-use scheme names no
+  host: a client that registers one, and whose sector its redirect URIs would name, registers a
+  `sector_identifier_uri`.
 - Every name is one the provider is wired with: a grant, a method, an algorithm, an access token shape, a
   delivery mode, a kind of subject, a type of authorization detail. The refusal lists the wired names.
 
@@ -292,11 +303,12 @@ its grants do not call for, or call for and lack; the rule a public client's loo
 A client is **public** when it registered `token_endpoint_auth_method: none`: it names itself and proves
 nothing, as a native or a browser application cannot keep a secret. Everything else is **confidential**.
 What protects the code of a public client is PKCE, which is mandatory for it, and the exact redirect URI.
-Besides the loopback exception above, the difference shows where a rule asks for a client that proves
-itself: the grants that require client authentication, `client_credentials`, the JWT bearer grant, the
-token exchange and the backchannel grant, are refused to a public client at its registration, the [introspection
-endpoint](introspection-and-revocation.md) refuses it, and a refresh token reaches it only when it asks for
-`offline_access` ([refresh tokens](tokens/refresh-tokens.md)).
+The difference shows where a rule asks for a client that proves itself: the grants that require client
+authentication, `client_credentials`, the JWT bearer grant, the token exchange and the backchannel grant,
+are refused to a public client at its registration, the [introspection
+endpoint](introspection-and-revocation.md) refuses it, a refresh token reaches it only when it asks for
+`offline_access` ([refresh tokens](tokens/refresh-tokens.md)), and a consent counts for it only at an HTTPS
+redirect URI ([consent](consent.md#when-a-person-is-asked)). The loopback exception above holds for both.
 
 ## Reading what exists
 
