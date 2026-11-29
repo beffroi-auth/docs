@@ -5608,8 +5608,8 @@ names the destination is what could not be read.</p>
 <tr>
 <td><code>response_mode</code></td>
 <td>No</td>
-<td>A mode the provider answers in (<a href="../response-modes/">response modes</a>)</td>
-<td><code>unsupported_response_mode</code></td>
+<td>A mode the provider answers in (<a href="../response-modes/">response modes</a>), and none that posts a form to a redirect URI of a private-use scheme</td>
+<td><code>unsupported_response_mode</code>, or <code>invalid_request</code> for a form post there</td>
 </tr>
 <tr>
 <td><code>scope</code></td>
@@ -5740,9 +5740,12 @@ code</a>).</p>
 <h2 id="the-redirect-uri">The redirect URI<a class="headerlink" href="#the-redirect-uri" title="Link to this section">&para;</a></h2>
 <p><code>redirect_uri</code> is required, and compared byte for byte with the redirect URIs the client registered (RFC 6749
 §3.1.2.3): a trailing slash, the case of a letter or a parameter of the query make another URI. The one
-exception is the loopback redirection of a native client on <code>127.0.0.1</code> or <code>[::1]</code>, whose port may differ
-(RFC 8252 §7.3), which <a href="../clients/#the-addresses-a-client-registers">clients</a> describes. The answer goes to the URI the request named, the parameters added to
-the query it already has, and the token request repeats that URI exactly.</p>
+exception is the loopback redirection of a native application, a URI in plain HTTP on <code>127.0.0.1</code> or <code>[::1]</code>
+whose port may differ, for a confidential client as for a public one (RFC 8252 §7.3). A URI of a private-use
+scheme (RFC 8252 §7.1) is compared byte for byte like any other, and
+<a href="../clients/#the-addresses-a-client-registers">clients</a> describes both. The answer goes to the URI the request
+named, the parameters added to the query it already has, and the token request repeats that URI exactly, port
+included.</p>
 <h2 id="the-answer">The answer<a class="headerlink" href="#the-answer" title="Link to this section">&para;</a></h2>
 <p>When nothing more is needed, the browser goes back with a <code>code</code>, the <code>state</code> of the request when it carried
 one, and the <code>iss</code> of the tenant:</p>
@@ -5771,7 +5774,7 @@ and beneath it the <code>error</code> and the <code>error_description</code> for
 <tbody>
 <tr>
 <td><code>invalid_request</code></td>
-<td>A parameter missing, repeated or malformed, a challenge missing or not <code>S256</code>, an <code>id_token_hint</code> that is not an ID token of this provider for this client</td>
+<td>A parameter missing, repeated or malformed, a challenge missing or not <code>S256</code>, an <code>id_token_hint</code> that is not an ID token of this provider for this client, a response mode that posts a form to a redirect URI of a private-use scheme</td>
 </tr>
 <tr>
 <td><code>invalid_scope</code></td>
@@ -5795,7 +5798,7 @@ and beneath it the <code>error</code> and the <code>error_description</code> for
 </tr>
 <tr>
 <td><code>login_required</code>, <code>consent_required</code></td>
-<td>A page was needed and the request said <code>prompt=none</code></td>
+<td>A page was needed and the request said <code>prompt=none</code>, as a consent page always is for a public client sent back to a redirect URI other than HTTPS (RFC 8252 §8.6)</td>
 </tr>
 <tr>
 <td><code>login_required</code></td>
@@ -5857,7 +5860,7 @@ authorization requests</a></p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 17:44:48 UTC">November 29, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 18:07:32 UTC">November 29, 2026</span>
   </span>
 
     

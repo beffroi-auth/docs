@@ -5468,8 +5468,12 @@ code. There is no <code>insecure_</code> setting, no compatibility mode, and no 
 <td>It teaches applications to collect passwords, which is the habit the protocol exists to break</td>
 </tr>
 <tr>
-<td>Redirect URIs are compared exactly, the port of a public client's loopback URI aside</td>
+<td>Redirect URIs are compared exactly, the port of a loopback URI aside</td>
 <td>Prefix and wildcard matching is how an open redirector becomes a token leak</td>
+</tr>
+<tr>
+<td>A consent counts for a public client only at an HTTPS redirect URI</td>
+<td>Any program of the device can take a public <code>client_id</code> and receive a code on the loopback interface or at a private-use scheme, so a consent given once proves nothing of the next request there, and the person is asked at every one. RFC 8252 §8.6</td>
 </tr>
 <tr>
 <td><code>iss</code> is in every authorization response</td>
@@ -5539,10 +5543,11 @@ networks a deployment names, and never a global switch. The shape they take:</p>
   image does neither, so every authorization request of a deployment of the image carries a <code>code_challenge</code>. A public client
   is refused either way, <code>plain</code> does not exist, and a challenge a client does send is verified like any
   other.</li>
-<li><strong>A public client's loopback URI matches on any port.</strong> A native application listens on whatever port the
-  system gives it (RFC 8252 §7.3), so for a public client, and for a URI on <code>127.0.0.1</code> or <code>[::1]</code> only, the
-  comparison ignores the port and nothing else: another path or a host name instead of the IP literal is
-  another URI.</li>
+<li><strong>A loopback URI matches on any port.</strong> A native application listens on whatever port the system gives it
+  (RFC 8252 §7.3), so for a URI registered in plain HTTP on <code>127.0.0.1</code> or <code>[::1]</code> only, the comparison ignores
+  the port and nothing else, for a confidential client as for a public one: another path or a host name
+  instead of the IP literal is another URI. The token endpoint compares the URI the code was issued for, port
+  included.</li>
 <li><strong>Dynamic client registration is a decision of the tenant.</strong> A tenant that names no
   <code>client_registration.mode</code> has no registration endpoint at all, in its discovery document as on the
   wire. One that names a mode says who may register: whoever holds an initial access token it issued,
@@ -5618,7 +5623,7 @@ on pages of the interaction plane, none of which is on that list.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 18:07:32 UTC">November 29, 2026</span>
   </span>
 
     
