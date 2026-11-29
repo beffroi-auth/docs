@@ -22,12 +22,14 @@ what decides where it goes.
 | Marker | Routed to | What it is |
 |---|---|---|
 | `App\Message\Command` | `async_priority_medium` | A write whose result the request does not need |
+| `App\Message\VersionRaise` | `version_raises` | A raise of the versions of the persons or the groups on the other side of a change of membership, written in the transaction of that change |
 | `App\Message\Event`, and every event of the core, of OpenID Connect and of SAML | `async_priority_low` | Something that happened. The events of the packages are routed by the interface they all implement, so an event added to one of them leaves the process without a line of configuration |
 | `App\Message\Notification` | `async_notifications` | Something the provider carries to a third party it does not own |
 | `App\Message\Query` | `sync` | A read |
 | `App\Message\SyncMessage` | `sync` | A write the protocol needs the result of before it answers |
 
-No message of the application implements `Query` or `SyncMessage`. A class implements one marker and never two:
+No message of the application implements `Query` or `SyncMessage`, and a raise of a version is never a
+`Command` as well. A class implements one marker and never two:
 Messenger sends a message to every transport its class, its parents and its interfaces are routed to, so a
 message with two markers would be handled twice. The core announces its events in PSR-14, and its dispatcher
 puts each one on `event.bus`, once the handler in progress has committed when one is raised inside a handler:
@@ -39,7 +41,8 @@ What the lanes carry out:
 |---|---|
 | `async_priority_low` | Every act written to the journal; where a session was seen from, enriched; the tokens of an ended session revoked, and again for a refresh that was in flight; the clients of an ended session handed a logout token to carry; the date a client was last used; what a client was given of a person; the archive a person asked for, built; the part of a SAML service provider in a session, recorded; the client of an answered backchannel request handed its notification to carry |
 | `async_priority_medium` | A password that just signed somebody in, looked up in a list of compromised passwords; the language a person chose, written on their account; and every step of [the schedule](#what-time-does-on-its-own) |
-| `async_notifications` | A logout token posted to a client (Back-Channel Logout 1.0 §2.5), and one issued for a client whose key could not be obtained when its session ended; a backchannel request whose client is told it was answered (CIBA Core §10.2); a person told that a request waits for them, or that a way of signing in to their account changed, through each channel the deployment wires, [web push](web-push.md), a mail or a text; the code that confirms an address, by mail or by text |
+| `async_notifications` | A logout token posted to a client (Back-Channel Logout 1.0 §2.5), and one issued for a client whose key could not be obtained when its session ended; a backchannel request whose client is told it was answered (CIBA Core §10.2); a person told that a request waits for them, or that a way of signing in to their account changed, through each channel the deployment wires, [web push](web-push.md), a mail or a text, a change of their address or their number told as well to the one it replaced; the code that confirms an address, by mail or by text |
+| `version_raises` | The version of each person, or of each group, that a change of membership raises on the side it did not write: a hundred identifiers a message at most |
 
 ## The contract of the provider
 
@@ -70,11 +73,14 @@ would break the asynchronous half of the provider, and nothing in a browser woul
 | `sync` | `sync://` | Not at all |
 | `async_priority_high`, `async_priority_medium`, `async_priority_low` | `BEFFROI_MESSENGER_DSN`, or the file `BEFFROI_MESSENGER_DSN_FILE` names, `{lane}` in it replaced by the name of the lane; `doctrine://default?queue_name={lane}` when neither is set | Four times, one second before the first, each wait four times the one before, thirty seconds at most |
 | `async_notifications` | The same | On the schedule of `App\Messenger\NotificationRetryPolicy`, the waits exact. A notice of a change to the credentials of an account, on the one `beffroi.notices` sets: by default thirty times, a minute before the first, each wait twice the one before, an hour at most. Every other message, on the one `beffroi.back_channel_logout` sets: by default six times, two seconds before the first, each wait three times the one before, sixty seconds at most |
+| `version_raises` | `doctrine://default?table_name=messenger_messages&queue_name=version_raises` | Thirty times, a minute before the first, each wait twice the one before, an hour at most: thirty-one attempts over twenty-five hours |
 | `failed`, the failure transport | `doctrine://default?table_name=messenger_messages&queue_name=failed` | |
 
 The failure transport is a queue of the table `messenger_messages` of the database, whatever
-`BEFFROI_MESSENGER_DSN` names: a failure transport on the broker that failed is one nobody reads. The contract
-routes no message to `async_priority_high`.
+`BEFFROI_MESSENGER_DSN` names: a failure transport on the broker that failed is one nobody reads. So is
+`version_raises`, so that a raise is a row of the transaction of the change that asks for it, leaving once that
+change is committed and never when it rolls back, and its schedule rides out an outage of the database a lane
+would not wait for. The contract routes no message to `async_priority_high`.
 
 **The serializer.** `beffroi.messenger.serializer` is the default serializer of every transport, the failure
 transport included: what it writes is the subject of [the last section](#what-leaves-the-process-is-sealed).
@@ -83,6 +89,7 @@ transport included: what it writes is the subject of [the last section](#what-le
 
 **Nothing, for a deployment.** `config/packages/messenger.yaml` declares no transport: every lane is the
 database, through the default connection, and a provider runs with no broker, each lane a queue of its own.
+A migration creates the table of the queues, as the owner of the tables, and no transport creates it.
 `BEFFROI_MESSENGER_DSN` moves every lane to one DSN at once, and keeps them four: `{lane}` in it is where the
 name of each lane goes, and a DSN that names no `{lane}` is refused when the transport of a lane is built.
 
@@ -98,6 +105,7 @@ messenger:
         async_priority_medium: 'sync://'
         async_priority_low: 'sync://'
         async_notifications: 'sync://'
+        version_raises: 'sync://'
         failed: 'sync://'
 ```
 
@@ -135,14 +143,24 @@ hours is back.
 `logout_token.given_up`, and a notice one channel did not deliver in any of its sends is
 `credential_change.not_told`, an act of the person, which their page of acts shows.
 
+**A raise that ran out of its attempts waits in the failure transport**, and the version of each person or
+group it names, with its last change, stays behind the change of membership until it is retried from there.
+`beffroi:doctor` counts those messages by the class their header carries in the clear, without opening one,
+and is red while any is left. `messenger:failed:retry` replays them once what failed is mended: a raise made
+twice is a version a weak tag tolerates (RFC 9110 §8.8.1).
+
 ## The worker
 
-The application runs one worker, which consumes the schedule and then the lanes, the notifications first so
-that a relying party learns of a logout without waiting behind a batch of enrichments:
+The application runs one worker, which consumes the schedule, then the lanes and the queue of the raises of a
+version, the notifications first so that a relying party learns of a logout without waiting behind a batch of
+enrichments:
 
 ``` bash
-bin/console messenger:consume scheduler_beffroi async_notifications async_priority_high async_priority_medium async_priority_low --time-limit=3600 --memory-limit=256M
+bin/console messenger:consume scheduler_beffroi async_notifications async_priority_high version_raises async_priority_medium async_priority_low --time-limit=3600 --memory-limit=256M
 ```
+
+A worker that names its transports names `version_raises` among them: a raise nobody consumes waits in its
+queue, and the versions it would raise stay behind.
 
 One process at a time consumes `scheduler_beffroi`: the steps of the schedule are idempotent, not
 concurrent. The lanes may have more consumers than one. A worker asks the key management service once per key
@@ -194,18 +212,35 @@ service.
 - **A tenant that holds no such key writes no message at all**, rather than one in the clear, which is why it
   is the first key a tenant is given.
 
-**The headers of the transport say what the message is without opening it**: `type`, the class of the
-message, and one `X-Message-Stamp-` header per class of stamp, among them the slug of the tenant the message
-was written for. So `messenger:failed:show` names, dates and explains a failed message without its body
-being opened, and nothing of a person is in any of them. What decides is not a header: the protected header
-of the JWE names the tenant as well, and being the authenticated data of the body, a header swapped on a
-transport makes the opening fail rather than succeed somewhere else.
+**Four stamps travel in the clear, and the rest is sealed with the body.** A stamp is written in a header
+of its own, `X-Message-Stamp-` followed by its class, only when it is read before a body opens or when a body
+never does, and none of the four carries anything of the message:
 
-**A body that does not open is a failure of that message**, which goes to the failure transport with the
+| Stamp | What it says |
+|---|---|
+| `App\Messenger\TenantStamp` | The slug of the tenant the body opens under |
+| `RedeliveryStamp` | How many times the message was retried |
+| `BusNameStamp` | The bus a worker hands it to |
+| `SentToFailureTransportStamp` | The transport a failure came from |
+
+Beside them, `type` names the class of the message. Every other stamp, of Messenger or of the provider, named
+or not, is sealed to the same message key as the body, together, in one header, `X-Message-Sealed-Stamps`:
+among them the error details Messenger adds when a handler fails, whose message can name a person. The seal is
+bound to the body it was written with, so a seal copied from another message, or from an earlier write of a
+message whose body was sealed again, does not open with it. A row of the failure transport therefore says in
+the clear what failed, for which tenant, how many times and on which transport, and why only to a process that
+opens it with the key management service, `messenger:failed:show` among them. What decides is not a header:
+the protected header of the JWE names the tenant as well, and being the authenticated data of the body, a
+header swapped on a transport makes the opening fail rather than succeed somewhere else.
+
+**A message that does not open is a failure of that message**, and ends in the failure transport with the
 headers it arrived with: a body that is not a JWE, a message written for another tenant than the one the
-process serves, a key that has retired, a body that opens as another class than its header names, a header of
-a stamp that does not read back as a stamp of the class it names. A header is read with that class alone and
-what a stamp of Messenger holds besides scalars, so a row written into the table of a transport builds no other
-object in the worker. A key
+process serves, a key that has retired, a body that opens as another class than its header names, a seal of
+its stamps that does not open or that was written with another body. A header of a stamp, in the clear or
+sealed, that does not read back as a stamp of the class it names fails its message at every write, the other
+stamps kept, so that the message goes through the retry strategy of its transport; when that header is the
+count of its retries, the message goes to the failure transport at once, since retried without its count it
+would be retried forever. A header is read with that class alone and what a stamp of Messenger holds besides
+scalars, so a row written into the table of a transport builds no other object in the worker. A key
 management service that does not answer is a failure of the process and not of the message, and is not turned
 into a failed message nobody would replay.

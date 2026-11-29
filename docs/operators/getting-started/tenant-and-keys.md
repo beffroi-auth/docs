@@ -41,6 +41,11 @@ token a tenant issued names it, so an environment that gives a tenant another is
 command and by the provider, which serves nothing while its row and its environment disagree. Another issuer
 is another tenant, under another slug.
 
+A tenant the command creates holds no person, and is recorded as indexed under the build that created it. The
+image then runs `beffroi:user:reindex --when-due` at each start, which derives the blind indexes of the persons
+again only when a later build changes what they derive; an application run otherwise runs it after every
+upgrade: [the blind indexes](../application/console-commands.md#the-blind-indexes).
+
 ## Its first keys
 
 ``` bash

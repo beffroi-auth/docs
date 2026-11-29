@@ -1,6 +1,6 @@
 ---
 title: Console commands
-description: 'What the commands of the application need explained beyond their help: the rotation of a key, the data keys, the chains of records, the role of the database, and the doctor.'
+description: 'What the commands of the application need explained beyond their help: the rotation of a key, the data keys, the blind indexes of the persons, the chains of records, the role of the database, and the doctor.'
 ---
 
 # Console commands
@@ -9,8 +9,8 @@ The application has commands for the tenant, the statistics of the instance, the
 groups, clients, keys, data keys, the chains of records, the role of the database, the metadata of SAML peers,
 the databases of addresses and the metadata of FIDO. [The reference](../reference/console-commands.md) lists
 every one of them; `bin/console <command> --help` gives its arguments and options. This page explains the ones
-a help screen does not: the rotation of a key, the data keys, the chains of records, the role of the database,
-and the doctor.
+a help screen does not: the rotation of a key, the data keys, the blind indexes of the persons, the chains of
+records, the role of the database, and the doctor.
 
 ## What every command shares
 
@@ -25,9 +25,14 @@ Run "beffroi:tenant:synchronize" first.
 **A command that reads is never the command that writes.** `beffroi:user:show` reads and
 `beffroi:user:profile` writes; `beffroi:data-keys:list` reads and `beffroi:data-keys:rewrap` writes.
 
-**What a command does is an act like any other**, written to the journal with the console as where it came
+**A command that names a person takes their username or their identifier**, the UUID `beffroi:user:show`
+prints: a person whose username no lookup finds, set aside by [the reindex](#the-blind-indexes), is named by
+their identifier still.
+
+**What a command does is an act of the host**, written to the journal with the console as where it came
 from: `beffroi-console/<command> (<user>@<host>)`, the user being the one behind `sudo` before the one of the
-shell. A step of the schedule is written as `beffroi-scheduler/beffroi (<host>)`.
+shell. A step of the schedule is written as `beffroi-scheduler/beffroi (<host>)`. The person whose act it is
+reads its author by its role, and never the user of the shell nor the name of the host.
 
 **What a command did not write is printed as text.** A name a person, a client, an administrator or a
 directory chose, and what a remote source answered, reach the terminal without their control characters, the
@@ -173,6 +178,56 @@ envelopes sealed under its master key are not touched.
 
 [:beffroi-arrow-right: Key management](key-management.md#moving-to-another-client)
 
+## The blind indexes
+
+The username and the address of a person are sealed, and each is found by a tag beside it, its blind index
+([persistence](persistence.md#what-a-sealed-column-changes-about-a-query)). A tag is derived from the value
+folded as the provider compares it: a username by its enforced form under the UsernameCaseMapped profile of
+PRECIS (RFC 8265 §3.3), so that `Alice`, `ALICE` and `alice` are one person, and an address by its local part
+read unquoted when it is quoted whole (RFC 5322 §3.2.4), in Normalization Form C (RFC 6532 §3.1) and in lower
+case, and its domain by the IDNA of UTS #46. The tenant records what its tags were last derived under: the
+derivation of the build, and the version of Unicode of the `intl` extension the process reads.
+
+``` bash
+bin/console beffroi:user:reindex
+```
+
+**`beffroi:user:reindex`** walks every person of the tenant, a hundred at a time, and derives their tags
+again under the derivation of this build. One run at a time walks a tenant, whatever the processes that start
+it. `--when-due` walks it only when the tenant was not last indexed under this derivation and this version of
+Unicode, which the server of the image runs at every start, after `beffroi:tenant:synchronize`: a deployment
+that does not run the entrypoint of the image runs the command once after each upgrade. A tenant the build
+creates holds no person, and is recorded at its creation.
+
+**Until the tags are derived, nobody is created or renamed.** A person whose username is not in its enforced
+form is found under it as written only, the console refuses a creation or a rename, the administration API
+answers `503 temporarily_unavailable`, and a first sign-in through an upstream provider is refused:
+
+``` text
+No person is created or renamed in the tenant "default" until its usernames are all compared by their enforced form: run "beffroi:user:reindex".
+```
+
+**The command names three sets of persons, by their identifier, and then ends with the status 3.** The tags
+of every person are derived by then, except for the persons whose usernames compare as one, each given a tag
+drawn at random:
+
+| Who | What it means | What makes it right |
+|---|---|---|
+| A person whose username the profile refuses, written before it was enforced | They sign in under it as written, until they are renamed and at the latest until 1.0.0 | `beffroi:user:rename <identifier> <username>` |
+| Persons whose usernames the profile compares as one, `Alice` and `alice` written by 0.1 for two persons | No lookup finds any of them, and nobody else takes the username they share, until they are renamed: the command says which of them held the enforced form | `beffroi:user:rename <identifier> <username>` for all of them but one, then the command again |
+| A person whose address quotes a part of its local part, such as `"alice".x@example.com`, written before such an address was refused (RFC 5322 §3.4.1) | The address is read and folded as written | Another address, written by an administrator through `PATCH /users/<identifier>` of the administration API, then the command again |
+
+The status 3 is no failure of the deployment: the entrypoint of the image lets the server start on it, and
+stops the container on any other failure. The run records how many persons it named, which [the doctor](#the-doctor) reads.
+
+**`beffroi:user:rename`** gives a person another username, an act of the host with its line of history. The
+profile refuses what it refuses, and another person of the tenant whose username compares as the new one, or
+a username the reindex found held by several persons, refuses the rename.
+
+``` bash
+bin/console beffroi:user:rename 0196f1a4-7c1e-7b3a-9d2e-5a8c4f0e1b27 alice.martin
+```
+
 ## The chains of records
 
 The journal, the history of claims and what clients were given are three chains, `journal`, `claim_history`
@@ -238,22 +293,24 @@ before it answers, prints one line per point, explains the ones it does not answ
 red, so a deployment pipeline can ask the question. A point is a class tagged `beffroi.doctor_check`, so a
 point added is a class added; a run with nothing tagged fails rather than answering for nothing.
 
-The application tags five points, looked at in this order.
+The application tags ten points, classes of `App\Doctor`, looked at in this order, each printed under its title.
+A red point says what was found, what it costs, and what makes it green.
 
-- `App\Doctor\ClientsSignedWithHeldKeys` reads every client of the tenant, declared or registered, and is red
-  when one receives its ID tokens, its authorization responses or its UserInfo responses signed with an
-  algorithm the tenant holds no active key for, the default one counting for a client that names none: the
-  first of them it asks for would fail with a server error. Its finding names the client, the documents and the
-  algorithm, and says that `bin/console beffroi:keys:generate --algorithm=<algorithm>` draws the missing key.
-- `App\Doctor\ChainHoldsTogether`, once for each [chain of records](#the-chains-of-records), `journal`,
-  `claim_history` and `disclosures`, checks the last signature of the chain, the row it signs, the first row kept
-  and the rows written since, in a time that does not grow with the chain. It is red on a signature that does not
-  verify, at the first position that does not follow among the rows it reads, on rows outside a chain nobody has
-  signed yet, and on a break the daily walk of the whole chain found, until the chain is restored or signed anew. It is red as well when the schedule has
-  stopped: the chain last signed more than two passes ago, ten minutes, its first row waiting as long with no
-  signature, or the chain last walked whole more than two days ago.
-- `App\Doctor\NotificationsLanePatience` says whether the lane a logout token is sent on is retried on the
-  schedule the token is written for, the one `beffroi.back_channel_logout` sets.
+| Point | Red when | What makes it green |
+|---|---|---|
+| Clients: the keys their documents are signed with, `ClientsSignedWithHeldKeys` | A client of the tenant, declared or registered, receives its ID tokens, its authorization responses or its UserInfo responses signed with an algorithm the tenant holds no active key for, the default one counting for a client that names none: the first of them it asks for would fail with a server error | `bin/console beffroi:keys:generate --algorithm=<algorithm>`, which draws the missing key |
+| Usernames: compared by their enforced form, `UsernamesComparedByTheirForm` | No reindex of this build derived the tags of the tenant, or the last one named persons whose username the profile refuses or compares as one | `bin/console beffroi:user:reindex`, then `bin/console beffroi:user:rename <identifier> <username>` for each person it named, and the reindex again |
+| Addresses: quoted whole or not at all, `AddressesQuotedWholeOrNotAtAll` | No reindex of this build walked the tenant, or the last one found persons whose address quotes a part of its local part | Another address for each of them, through `PATCH /users/<identifier>` of the administration API, then the reindex |
+| Passwords: hashed as typed before the profile, `PasswordsHashedAsTypedLeft` | Never: it counts the passwords hashed as they were typed, before the OpaqueString profile, which every sign-in of the tenant verifies in two forms until the last is replaced at the sign-in of its person | |
+| Passwords: admitted under the Unicode of this build, `PasswordsUnderTheUnicodeOfTheBuild` | The process reads another version of Unicode than the one the tenant was last indexed under: a password posed under the one may be refused under the other | Every process of the deployment, the console included, on the same image |
+| The chain "<chain>": each row linked to the one before it, and signed, `ChainHoldsTogether`, once for each [chain of records](#the-chains-of-records), `journal`, `claim_history` and `disclosures` | A signature that does not verify, the first position that does not follow among the rows it reads, rows outside a chain nobody has signed yet, a break the daily walk of the whole chain found, until the chain is restored or signed anew; or the schedule stopped: the chain last signed more than two passes ago, ten minutes, its first row waiting as long with no signature, or the chain last walked whole more than two days ago | The chain restored or signed anew, or a worker that consumes the schedule |
+| The raises of a version waiting in the failure transport, `ParkedVersionRaises` | A raise of the versions of persons or groups ran out of its attempts and waits in the failure transport, counted by the class its header carries in the clear | What failed mended, then `bin/console messenger:failed:retry` on them |
+| Back-channel logout: how long a logout token is retried, `NotificationsLanePatience` | The notifications are routed to a lane retried on another schedule than the one a logout token is written for, the one `beffroi.back_channel_logout` sets, or to no lane at all | The lane the application declares, `async_notifications`, on the schedule of that section |
+
+The chains check the last signature of each chain, the row it signs, the first row kept and the rows written
+since, in a time that does not grow with the chain. The two points of the passwords read the version of Unicode
+the last reindex recorded: a password is prepared by the OpaqueString profile of PRECIS (RFC 8265 §4.2), and
+what it may hold is derived from the Unicode of the `intl` extension the process runs (RFC 8264 §13.4).
 
 On a deployment that holds a key for every algorithm its clients are signed with, and keeps the lane of
 notifications the application declares, `async_notifications`, with the defaults of that section, the first
@@ -268,7 +325,6 @@ point and the last read:
 ```
 
 The two figures are the budget a logout token is written for; [Messenger](messenger.md#what-the-application-writes)
-says what that budget bounds. The last point is red when the notifications are routed to a lane retried on
-another schedule, or to no lane at all.
+says what that budget bounds.
 
 [:beffroi-arrow-right: Messenger](messenger.md)

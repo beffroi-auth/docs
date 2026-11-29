@@ -37,6 +37,7 @@ beffroi:
 | Section | What it decides | In the image |
 |---|---|---|
 | [`tenant`](#tenant) | The issuer, the name and the look of the tenant, the claims its people change, its `acr` vocabulary, the scopes of its APIs, the groups that administer it and its administration API, and what the enrolment of its passkeys asks | Required. `BEFFROI_ISSUER`, `BEFFROI_TENANT_SLUG` and the `BEFFROI_TENANT_*` variables |
+| [`directories`](#directories) | The directory that pushes the persons and the groups of the tenant by SCIM, and the domains it answers for | `BEFFROI_DIRECTORIES`, `{}`: none |
 | [`keys`](#keys) | The client that seals the keys, where they are kept, what binds the data keys, and how keys rotate | Required. `op` and `var/keys` written in the file, `BEFFROI_KMS_KEY_ID`, `BEFFROI_DATA_KEY_SECRETS` and three variables of rotation |
 | [`webauthn`](#webauthn) | Where the FIDO metadata are kept | `var/webauthn` written in the file, no variable |
 | [`mutual_tls`](#mutual_tls) | The host that asks a client for its certificate, and the authorities whose certificates `tls_client_auth` accepts | `BEFFROI_MTLS_ORIGIN`, empty: no mutual TLS; `BEFFROI_MTLS_CERTIFICATE_AUTHORITIES`, `[]` |
@@ -65,6 +66,7 @@ beffroi:
 | [`client_registration`](#client_registration) | Whether and how a client registers itself | `BEFFROI_REGISTRATION_*`, an empty mode: no registration endpoint |
 | [`outbound`](#outbound) | The networks of the deployment a request whose URL a third party chose may reach | `BEFFROI_OUTBOUND_REACHABLE_PRIVATE_NETWORKS`, `[]`: none |
 | [`saml`](#saml) | The SAML roles of the tenant, the peers of each and the SAML keys | `BEFFROI_SAML_*`: an identity provider, no peer |
+| [`scim`](#scim) | Whether the tenant serves the endpoints of SCIM under `/scim/v2` | `BEFFROI_SCIM`, `false`: off |
 
 ## When a mistake is caught
 
@@ -124,7 +126,7 @@ same way.
 | `security` | The password hasher of `App\Security\SecurityUser`, which is `App\Security\CorePasswordHasher`, the hasher of the core |
 | `rate_limiter` | Four limiters. `beffroi_code_attempts`, `beffroi_password_attempts` and `beffroi_password_change_attempts`: five attempts per person in a sliding window of one minute, counted under the lock factory `lock.factory`. `beffroi_archive_requests`: five requests for an archive per person in a sliding window of one hour |
 | `framework` | Eight cache pools on `cache.app`: `beffroi.client_keys`, `beffroi.issuer_keys`, `beffroi.client_assertions`, `beffroi.issuer_assertions`, `beffroi.software_statements`, `beffroi.request_objects`, `beffroi.dpop` and `beffroi.load` |
-| `messenger` | The three buses, their middleware, the routing of every message, the serializer that seals a body, and the transports: the four lanes on `BEFFROI_MESSENGER_DSN`, a queue of the database per lane unless it names another, and the failure transport in the database |
+| `messenger` | The three buses, their middleware, the routing of every message, the serializer that seals a body, and the transports: the four lanes on `BEFFROI_MESSENGER_DSN`, a queue of the database per lane unless it names another, and two queues of the database whatever it names: the raises of a version, `version_raises`, and the failure transport |
 | `scheduler` | `use_messenger_routing: true`, so that the recurring messages of the provider are routed by their class like every other message |
 
 The kernel registers the extension itself: `App\Kernel` uses `App\DependencyInjection\BeffroiKernelTrait`,
@@ -190,6 +192,24 @@ runs every time it starts and which refuses another issuer than the one the row 
 tenant](configuration.md#the-tenant) says which values it writes there.
 
 [:beffroi-arrow-right: Tenants](../tenant/tenants.md)
+
+## `directories`
+
+The directory that pushes the persons and the groups of the tenant by SCIM, one at most, keyed by the name a
+person reads beside what it holds of them, with the e-mail domains it answers for. The file reads it as a JSON
+document:
+
+``` yaml title="config/packages/beffroi.yaml"
+beffroi:
+    directories: '%env(json:BEFFROI_DIRECTORIES)%'
+```
+
+`.env` declares none, `{}`. The name is the identity of the directory, which each person it creates names as
+their source, so a deployment names it once. A second directory, a blank name, a directory without a domain or
+a domain that is no name of the DNS is refused when the service that reads the declaration is built, and no service of the image reads it
+yet, the writes of a directory not being built.
+
+[:beffroi-arrow-right: The directory of the tenant](../scim/directories.md)
 
 ## `keys`
 
@@ -767,3 +787,20 @@ beffroi:
 published seven days before it is used and works a year, and the metadata of both roles tell a peer to read
 them again every day: the `cacheDuration` is shorter than the staging delay of the SAML keys, or the provider
 refuses it.
+
+## `scim`
+
+Whether the tenant serves SCIM 2.0 under `/scim/v2`, on the protocol plane. The switch is a variable, read when
+the container builds what the module changes, as the roles of SAML are:
+
+``` yaml title="config/packages/beffroi.yaml"
+beffroi:
+    scim:
+        enabled: '%env(bool:BEFFROI_SCIM)%'
+```
+
+`.env` turns it off. Off, nothing of the module is built, and every path under `/scim/v2` answers `404` as a
+path the provider does not know, whatever its method. On, the endpoints are routed and every operation answers
+`501`, the resources of a directory not being built.
+
+[:beffroi-arrow-right: SCIM](../scim/index.md)

@@ -43,8 +43,9 @@ configuration](../application/configuration.md) lists the variables.
   if it is not longer than the retirement window of its use. An unknown key is refused at any level of the tree.
 - **required** means the configuration is refused without it. **none** means the option is absent until it
   is written, and the last column says what its absence decides.
-- **A list a variable carries whole**, the trusted issuers, the authorities of software statements and the
-  peers of each SAML role, is one JSON document of the shape its table gives, `{}` for none. Its table gives
+- **A list a variable carries whole**, the directory of the tenant, the trusted issuers, the authorities of
+  software statements and the peers of each SAML role, is one JSON document of the shape its table gives, `{}`
+  for none. Its table gives
   the options of one entry, and their **default** is what an entry gets for an option it leaves out. The two
   sections no variable sets, `clients` and `self_client`, give the default of the tree the same way.
 - **A keyed section** holds one entry per key, and the key is a value, the `iss` of a trusted issuer for
@@ -82,6 +83,18 @@ one the row was written with, as [the tenant](../application/configuration.md#th
 | `passkey_attestation_roots` | `BEFFROI_TENANT_PASSKEY_ATTESTATION_ROOTS` | list of strings | `[]`: none | The roots of the enterprise attestations the tenant admits, one certificate in PEM each, read under `enterprise` only, a root named under `none` or `direct` being refused: an attestation that chains up to one of them carries the serial number of its authenticator (WebAuthn Level 3 §8.2.2) or is refused. A certificate of no certificate authority is refused (RFC 5280 §4.2.1.9), and so is `enterprise` with no root of either list |
 | `passkey_attestation_own_roots` | `BEFFROI_TENANT_PASSKEY_ATTESTATION_OWN_ROOTS` | list of strings | `[]`: none | The authorities of the tenant itself, the ones that sign the identities of its own devices, in PEM, under `enterprise` only. Under them no serial number is asked |
 | `passkey_compromised_models` | `BEFFROI_TENANT_PASSKEY_COMPROMISED_MODELS` | map of AAGUID to a day | `{}`: none | The models whose last status report in the FIDO metadata is a security notification (FIDO Metadata Service v3.1.1 §3.1.4.2) the tenant still enrols under `direct` and `enterprise`, each the AAGUID of its authenticator to the last day it does, as `{"<AAGUID>":"2027-03-31"}`, in UTC and included. A passkey of such a model enrols until then and is marked under alert |
+
+## `directories`
+
+The directory that pushes the persons and the groups of the tenant by SCIM (RFC 7643, RFC 7644), one entry at
+most, keyed by its name: none by default. `BEFFROI_DIRECTORIES` carries the section whole, and `.env` writes
+`{}`. A declaration that does not hold together is refused when the service that reads it is built, which no
+service of the image is yet: [the directory of the tenant](../scim/directories.md).
+
+| Option | Type | Default | What it decides |
+|---|---|---|---|
+| The key | string, plain text of 255 characters at most, never blank | | The name of the directory, what a person reads on the pages of their account beside what it holds of them and in their journal beside what it did, kept exactly as written. It is the identity of the directory, which each person it created names as their source: a directory declared under another name is another directory. A second entry is refused |
+| `domains` | list of strings | required | The e-mail domains the directory answers for, one at least: each a name of the DNS of two labels at least, read without regard to case, a name outside ASCII written as its A-label, and the whole part of an address after its `@`. An address it pushes is verified when its domain is one of them, and unverified otherwise |
 
 ## `keys`
 
@@ -348,13 +361,13 @@ one](../../developers/oidc/clients.md#registering-one)).
 | `tos_uri` | string | none | The terms of service of the client, linked from the consent page |
 | `contacts` | list of strings | none | Ways to reach the people responsible for the client, typically e-mail addresses, each plain text of 255 characters at most. No page shows them |
 | `secret` | string | none | The secret of a client authenticating with `client_secret_basic`, `client_secret_post` or `client_secret_jwt`, which need one, and that every other method refuses: 32 visible ASCII characters at least, generated rather than chosen. It is hashed when the client is first read, except for `client_secret_jwt`, which verifies a MAC with the secret itself |
-| `redirect_uris` | list of strings | none | Where the browser may be sent back, each compared byte for byte with the `redirect_uri` of a request (RFC 6749 §3.1.2.3). A public client writes plain `http` on `127.0.0.1` or `[::1]` only, never on a name, and such a URI matches on whatever port the request names (RFC 8252 §7.3). A client registered for `authorization_code` registers one at least, and a client registered for no such grant registers none |
+| `redirect_uris` | list of strings | none | Where the browser may be sent back, each compared byte for byte with the `redirect_uri` of a request (RFC 6749 §3.1.2.3), but for the port of a URI in plain `http` on `127.0.0.1` or `[::1]`, which matches on whatever port the request names, for a confidential client as for a public one (RFC 8252 §7.3). A URI is `https`; plain `http` on a loopback host, which a public client writes as `127.0.0.1` or `[::1]` and never as a name (RFC 8252 §8.3); or the private-use scheme of a native application, whose name holds a period and which a single slash follows, as `com.example.app:/callback`, with no host and no fragment (RFC 8252 §7.1, §8.4). A client registered for `authorization_code` registers one at least, and a client registered for no such grant registers none |
 | `post_logout_redirect_uris` | list of strings | none | Where the browser may be sent after a logout, compared byte for byte with the `post_logout_redirect_uri` of the request (OIDC RP-Initiated Logout 1.0 §3), under the rules of `redirect_uris` |
 | `grant_types` | list of strings | `authorization_code` and `refresh_token` | What the client may ask for at the token endpoint (RFC 7591 §2), among the wired grants: `authorization_code`, `refresh_token`, `client_credentials`, `urn:ietf:params:oauth:grant-type:device_code`, `urn:openid:params:grant-type:ciba`, `urn:ietf:params:oauth:grant-type:token-exchange` and `urn:ietf:params:oauth:grant-type:jwt-bearer` in the application. `refresh_token` goes with a grant that issues one, and `client_credentials`, the backchannel authentication grant, the token exchange and the JWT bearer grant with a method that authenticates the client |
 | `response_types` | list of strings | none | What the client asks the authorization endpoint to answer with (OIDC Registration §2): `code`, and nothing else. Left out, it is the one its grants answer with; `code` without `authorization_code` is refused |
 | `scope` | string | `openid profile email` | The closed list of scopes the client may ask for, space-delimited (RFC 7591 §2, RFC 6749 §3.3). A scope it did not register is refused with `invalid_scope` |
 | `token_endpoint_auth_method` | string | the first wired method, `client_secret_basic` | How the client authenticates (OIDC Core §9), among the wired methods: `client_secret_basic`, `client_secret_post`, `private_key_jwt`, `client_secret_jwt` and `none` in the application, then `self_signed_tls_client_auth` while `mutual_tls.origin` names a host, and `tls_client_auth` while it names a host and `mutual_tls.certificate_authorities` an authority. `none` makes a public client |
-| `requires_consent` | boolean | `true` | *Deployment.* Whether the person is asked to consent. `false` is for a first-party application, which is never shown the consent page, `prompt=consent` included |
+| `requires_consent` | boolean | `true` | *Deployment.* Whether the person is asked to consent. `false` is for a first-party application, which is never shown the consent page, `prompt=consent` included. It is refused for a public client that registers a redirect URI other than `https`, where any program of the device may receive its code (RFC 8252 §8.6) |
 | `requires_pkce` | boolean | `true` | *Deployment.* Whether an authorization request of the client carries a PKCE challenge, `S256` being the only method. `false` is for a confidential client that cannot send one, and is refused for a public client; a challenge the client sends is verified all the same |
 | `require_pushed_authorization_requests` | boolean | `false` | The client starts an authorization request only by pushing it (RFC 9126 §6), and any other request of it is refused on a page before its redirect URI is read. The discovery document announces the requirement when every client of the tenant carries it |
 | `require_sender_constrained_tokens` | boolean | `false` | *Deployment.* A token request of the client proves a certificate its tokens are bound to (RFC 8705 §3) or a DPoP key (RFC 9449 §5), or it is refused rather than answered with bearer tokens (FAPI 2.0 Security Profile §5.3.2.1) |
@@ -378,7 +391,7 @@ one](../../developers/oidc/clients.md#registering-one)).
 | `jwks` | JWK Set | none | The public keys of the client, inline (RFC 7591 §2). One of `jwks` and `jwks_uri`, never both, is required of a client that authenticates with `private_key_jwt` or `self_signed_tls_client_auth`, names a `request_object_signing_alg` other than `none`, or asks for an encrypted response. The set holds 100 keys at most and public keys only: a symmetric key, a key carrying a private member (OIDC Registration §2) and an RSA key of less than 2048 bits (RFC 7518 §3.3, §4.3) are refused, and so is a key an encrypted response is addressed to that cannot receive a JWE under its algorithm (RFC 7518 §4) |
 | `jwks_uri` | string | none | Where the client publishes its JWK Set instead (RFC 7591 §2), read with no redirect followed, under the bounds of `client_authentication` and the rules of `jwks` |
 | `subject_type` | string | the first wired kind, `public` | The kind of `sub` the client sees for a person (OIDC Core §8): `public` or `pairwise` in the application. A `pairwise` client has a sector: its `sector_identifier_uri`; or the one host of its redirect URIs and of its `initiate_login_uri`, when no grant it is registered for hands it identifiers without a redirection, as the device authorization grant and backchannel authentication do; or else the host of its `jwks_uri`, when it authenticates with a key published there, `private_key_jwt` or `self_signed_tls_client_auth` |
-| `sector_identifier_uri` | string | none | A URL whose host is the sector of the client's pairwise subjects (OIDC Core §8.1). The document behind it is read when a client registers itself (OIDC Registration §5), and never for a declared client |
+| `sector_identifier_uri` | string | none | A URL whose host is the sector of the client's pairwise subjects (OIDC Core §8.1). The document behind it is read when a client registers itself (OIDC Registration §5), and never for a declared client. A pairwise client whose redirect URIs name no one host registers it, as does one sent back to a private-use scheme, which names none |
 | `initiate_login_uri` | string | none | Where a third party sends a person to have the client begin a login (OIDC Core §4): `https` on every host, a loopback host included (OIDC Registration §2) |
 | `request_object_signing_alg` | string | any wired algorithm | The JWS algorithm the request objects of the client are signed with (OIDC Registration §2), among the wired ones. Left out, any of them verifies an object, and an unsigned object is refused. `none` is the one exception: the objects of the client carry no signature and are read all the same. Only a declared client names it: a client that registers itself is refused it, and a client with `require_signed_request_object` cannot name it |
 | `backchannel_token_delivery_mode` | string | none | How the client learns that a backchannel authentication request was answered (CIBA Core §4): `poll` or `ping` in the application. There is no default: a client that names none is not a client of that flow, and the backchannel authentication endpoint refuses it |
@@ -535,3 +548,13 @@ providers](../saml/upstream-identity-providers.md) is how one is declared.
 | `address_parameter` | string | none | The query parameter of its single sign-on service that takes the address a person typed, `login_hint` for Microsoft Entra ID: one to 64 unreserved characters of RFC 3986, and none of the parameters of the binding. Left out, no address is sent |
 | `groups.attribute` | string, not empty | required in the block | The attribute that carries the groups of a person |
 | `groups.map` | map of value to group name | none | The group of the tenant each value of that attribute stands for, compared exactly, 256 values at most. A value the map does not name is no group, and no group is ever created from one |
+
+## `scim`
+
+SCIM 2.0 (RFC 7643, RFC 7644): the endpoints under `/scim/v2`, on the protocol plane, which a directory of the
+tenant pushes its persons and groups to. [SCIM](../scim/index.md) says what each one answers while the
+resources of a directory are not built.
+
+| Option | Variable | Type | In the image | What it decides |
+|---|---|---|---|---|
+| `enabled` | `BEFFROI_SCIM` | boolean | `false` | Whether the tenant serves SCIM, read when the container builds what the module changes. Off, nothing of the module is built, and every path under `/scim/v2` answers `404` as a path the provider does not know, whatever its method |

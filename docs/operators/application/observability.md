@@ -31,9 +31,12 @@ A row holds what follows and nothing else, no field a caller could fill with a s
 | Where it came from: the address, the user agent and the place derived from them | Sealed under the data key of the tenant, in a family of its own |
 | The person it was done in the name of, by the subject their account carries, when it names one | In the clear: a subject names a person without saying anything about them |
 | The client it concerned, by the identifier it was registered under, when it concerns one. A refused authentication of a client names the client the request named when the tenant holds it, and none otherwise | In the clear |
-| The administrator who did it through the administration API, by the subject their account carries, when one did | In the clear, as the subject is |
+| Who did it, its author, of one of seven kinds: the person, an administrator of the tenant by the subject of their account, a client by its identifier, a directory or an upstream provider by the name the deployment declares it under, an unauthenticated caller, or the host, which every console command and every timed step is. An act written before acts named their author names its administrator when one did it, and nobody otherwise | In the clear, as the subject is |
 | Why a refusal refused and the method it refused, in words the provider gives them, when the act is a refusal: a reason such as `invalid_credential`, `too_many_attempts`, `unknown_client` or `untrusted_certificate`, and a method such as `pwd` or `client_secret_basic` | In the clear: they say nothing of a person |
 | The identifier of the row | A UUIDv7, so the journal sorts by time on its primary key |
+
+[Who did it](../../administrators/people/journal.md#who-did-it) says which acts each kind of author does, and
+the document that names it.
 
 **The reads that hand a person over to a third party are acts too**: an introspection that tells a resource
 server who a token names, `introspection.answered`, and a UserInfo answer, `userinfo.answered`. An
@@ -42,8 +45,9 @@ nothing. The reads an administrator makes of a person through the administration
 as well, each naming the administrator: `administration.person_read`, `administration.sessions_read`,
 `administration.journal_read`, `administration.consents_read`, and `administration.membership_read` once for
 each member of a group read. A write of the API that changes nothing and answers with the person is the read
-`administration.person_read`, and the logout tokens sent for a session an administrator ended,
-`logout_token.issued` and `logout_token.given_up`, name that administrator. A read refused because the
+`administration.person_read`, and the logout tokens sent for an ended session, `logout_token.issued` and
+`logout_token.given_up`, name whoever ended it, an administrator among them. The end of a session is also, for
+each client whose tokens it revoked, the act `session_tokens.revoked` of the person. A read refused because the
 administrator spent [their budget of persons](security.md#attempts-and-budgets) delivers nobody and is the act
 `administration.read_refused`, in the journal of the administrator.
 
@@ -56,7 +60,9 @@ bin/console beffroi:user:journal alice --from=2026-01-01 --to=2026-01-31 --act=t
 
 `--from` and `--to` are two days in UTC, both included, `--act` is repeatable, `--client` narrows to one
 application, and `--format=json` writes the document a request about what happened in somebody's name is
-answered with. A period that reaches past what the deployment keeps is answered with how long it keeps an act
+answered with. It writes of each act its name, its moment, its client, where it came from and its author, and
+neither the reason nor the method of a refusal, which the administration API does not write either: those are
+read in the columns `reason` and `method` of `beffroi_journal`. A period that reaches past what the deployment keeps is answered with how long it keeps an act
 and the day that reaches, never with an empty table that looks complete.
 
 ## Where a request came from
@@ -68,7 +74,9 @@ and the day that reaches, never with an empty table that looks complete.
 | The place | Derived from the address on the lane of the events, from the GeoLite2 City and ASN databases, and written back on the session that recorded it |
 
 A console command records `beffroi-console/<command> (<user>@<host>)` in place of a user agent, and a timed
-step `beffroi-scheduler/<schedule> (<host>)`, with no address in either.
+step `beffroi-scheduler/<schedule> (<host>)`, with no address in either. The record, the administration API
+and `beffroi:user:journal` keep it; the page of the acts of the person and their archive leave out the user
+agent of a request without an address, and tell the host by its role.
 
 **A provenance says from where and not only from which address.** The databases are read locally: what leaves
 the provider is a request for a file once a week, carrying the licence key of the deployment and nothing of
@@ -112,13 +120,14 @@ and the role that keeps the processes from rewriting a row in
 
 ## The logs
 
-The logs are for failures. In production, Monolog writes JSON to the standard error of the process, in three
+The logs are for failures. In production, Monolog writes JSON to the standard error of the process, in four
 handlers:
 
 | Handler | What it writes |
 |---|---|
-| `main` | Every channel but deprecations and `chain`, held in a buffer of the fifty latest records and written, with what follows, once one of them is an error. An error that is a `404` or a `405` is not one |
+| `main` | Every channel but deprecations, `chain` and `registration`, held in a buffer of the fifty latest records and written, with what follows, once one of them is an error. An error that is a `404` or a `405` is not one |
 | `chain` | The signed head of a [chain](#the-chains), at `notice`, as it comes and never held back for an error: one line naming the chain, the tenant and the position signed, with the hash of that position and the JWS itself, which `beffroi:chain:verify --against` reads |
+| `registration` | The members of its metadata a client sent that the provider does not understand, left out of its registration or of its replacement (RFC 7591 §2), at `notice`, as they come, once the registration holds: one line, `The client "{client_id}" sent members this provider does not understand, left out of its registration (RFC 7591 section 2): {members}`, the client and each member, quoted, in its context, and never a value |
 | `deprecation` | The deprecations, as they come |
 
 A console command also writes its log lines on its own output, the `event` and `doctrine` channels aside. In

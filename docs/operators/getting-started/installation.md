@@ -23,7 +23,8 @@ serve it.
 
 No message broker is needed. The writes the protocol does not need the result of are dispatched
 asynchronously, to four lanes that are queues of the database, `doctrine://default?queue_name={lane}` in
-`BEFFROI_MESSENGER_DSN`, where they wait for a worker that consumes them (`messenger:consume`).
+`BEFFROI_MESSENGER_DSN`, and to the queue of the raises of a version, where they wait for a worker that
+consumes them (`messenger:consume`).
 
 ## The application
 

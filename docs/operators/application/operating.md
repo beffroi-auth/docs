@@ -33,11 +33,18 @@ container of the image, or with `castor console` on the development stack.
    of every process with the new value, the first server that starts writing the row. A changed
    `BEFFROI_ISSUER` is refused, and stops the server before it serves: the issuer of a tenant does not change, every token issued so far names it, and another issuer is
    another tenant, under another `BEFFROI_TENANT_SLUG`.
-3. **Two questions for the pipeline**, both of which write nothing and fail when the answer is no:
+3. **The blind indexes** of the persons are derived again when the build changed what they derive, its
+   version of Unicode included: the server of the image runs `beffroi:user:reindex --when-due` every time it
+   starts, after the row of the tenant, and nobody is created or renamed until it has run. It ends with the
+   status 3 when it names persons an administrator renames or gives another address, which lets the server
+   start; [the blind indexes](console-commands.md#the-blind-indexes) say what to do about each. Every process of
+   a deployment, the console included, runs the same image: a password posed under one version of Unicode may
+   be refused under another.
+4. **Two questions for the pipeline**, both of which write nothing and fail when the answer is no:
    `beffroi:keys:list --check` opens the keys in use and the ones about to be with the key management
    service, and fails on one it cannot open or that has worked past its age with nothing staged behind it;
    `beffroi:doctor` says whether the deployment holds together, one line per point it looks at.
-4. **The discovery document**, last: `<issuer>/.well-known/openid-configuration` answers once the routes are
+5. **The discovery document**, last: `<issuer>/.well-known/openid-configuration` answers once the routes are
    where the issuer says they are. The application serves them at the root, so its issuer is an origin: an
    issuer with a path is refused by `beffroi:tenant:synchronize` and by every request that reads the tenant,
    and behind a proxy that forwards a prefix, the first request that needs the endpoints fails with an
@@ -131,10 +138,13 @@ blind index with them.
 ## When something fails
 
 **`beffroi:doctor` is what to ask first.** It reads, writes nothing, and is safe on a provider serving
-traffic. What it looks at is what is wired, and in this application that is five points: whether every client
-is signed for with an algorithm the tenant holds an active key for; for each of the three chains of records,
-whether it follows from its last signature and was signed and walked on time; and whether a logout token is
-retried for as long as it stays verifiable. No variable sends the notifications to another transport or retries
+traffic. What it looks at is what is wired, and in this application that is ten points: whether every client
+is signed for with an algorithm the tenant holds an active key for; whether the last reindex of this build
+left usernames to rename or addresses to write again; how many passwords are still hashed as they were typed,
+which is never red; whether the process reads the version of Unicode the tenant was last indexed under; for
+each of the three chains of records, whether it follows from its last signature and was signed and walked on
+time; whether a raise of a version waits in the failure transport; and whether a logout token is retried for
+as long as it stays verifiable. [The doctor](console-commands.md#the-doctor) says what makes each one green. No variable sends the notifications to another transport or retries
 them on another schedule, so the last point holds on a deployment of the image; a configuration of the
 application that did either would keep a provider that works and logout tokens a client may refuse when they
 arrive late, after a rotation or after the client restarts, which nothing else shows.
@@ -152,19 +162,23 @@ that consumes the schedule, whose log says at `error` why a chain was not signed
 **A message that fails is tried again, then kept.** The three lanes of the provider's own writes retry it on
 the numbers the application prepends to Messenger. The lane of the notifications retries a notice of a change
 to the credentials of an account on the schedule of the notices, about a day, and every other message on the
-schedule of the back-channel logout, which is also how long a logout token stays verifiable.
+schedule of the back-channel logout, which is also how long a logout token stays verifiable. The queue of the
+raises of a version retries on a schedule of its own, which no variable sets, about a day as well.
 
 | Lanes | Retries | First wait | Multiplier | Longest wait |
 |---|---|---|---|---|
 | `async_priority_high`, `async_priority_medium`, `async_priority_low` | 4 | 1 second | 4 | 30 seconds |
 | `async_notifications`, a notice of a change to the credentials | 30 | 60 seconds | 2 | 3600 seconds |
 | `async_notifications`, every other message | 6 | 2 seconds | 3 | 60 seconds |
+| `version_raises` | 30 | 60 seconds | 2 | 3600 seconds |
 
 A logout token or a notice the lane gives up on is an act of the journal, `logout_token.given_up` or
 `credential_change.not_told`. What is still failing after that lands in the failure transport, `failed`, a
-queue of the table `messenger_messages`. Its body stays sealed there; the class of the message, its stamps and
-its tenant are in the clear, so that `messenger:failed:show` names a failed message, dates it and says why
-without opening it. The message key it is sealed to waits for it, unless it is retired by force or rotated as
+queue of the table `messenger_messages`. Its body stays sealed there, and so do its stamps, the error details
+of the handler that failed among them: the class of the message, its tenant, the count of its retries, its bus
+and the transport it failed on are in the clear, and `messenger:failed:show` says why it failed once it opens
+the message with the key management service ([what leaves the process is
+sealed](messenger.md#what-leaves-the-process-is-sealed)). The message key it is sealed to waits for it, unless it is retired by force or rotated as
 compromised: `messenger:failed:retry` replays it however long it waited, and `messenger:failed:remove` lets the
 key retire.
 
@@ -177,7 +191,9 @@ answer starts all the same, the worker as a thread of the server: it writes so t
 `error`, and opens each key at its first use.
 
 **A spent load budget is a `429`**, with a `Retry-After` and `Cache-Control: no-store`, and an act of the
-journal, `load.budget_spent`.
+journal, `load.budget_spent`, whose reason is the budget, `origin` or `client`, whose method is the name of the
+route it refused, and which names the client a budget of a client was counted on. A route named past the 64
+characters of a word of the journal names none.
 
 ## What to back up
 

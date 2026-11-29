@@ -1,6 +1,5 @@
 ---
 title: Migration
-status: draft
 description: What changes between versions, and what to do about it.
 ---
 
@@ -9,8 +8,9 @@ description: What changes between versions, and what to do about it.
 This section holds one page per version that asks something of you, with the changes listed and the way to
 make them.
 
-There is nothing here yet: `0.1.0` is the first release, so no version has to be migrated from. The first
-page will appear with the first release that changes a public interface.
+| Page | What it covers |
+|---|---|
+| [From 0.1 to 0.2](0.2.md) | `0.2.x`, in development: the steps of an upgrade, the queue the worker adds, the blind indexes derived again, who is locked out, and the breaks for code on the packages |
 
 ## What to expect
 
@@ -19,8 +19,7 @@ page will appear with the first release that changes a public interface.
 - **A migration page describes the version it belongs to**, read from the version selector at the top of the
   page. It never describes a version you are not reading.
 - **A database change ships as a Doctrine migration**, never as a sentence telling you to run some SQL.
-- **A removal is announced before it happens.** A deprecation in one minor version, the removal in the next
-  major one.
+- **A removal is announced before it happens**, by a deprecation in an earlier version.
 
 ## Coming from another provider
 
@@ -35,5 +34,6 @@ Three things exist, and one does not.
   that link.
 - **A password hash cannot be imported.** No command takes one: a password is set from its value, and a person
   without one poses a passkey from an [enrolment ticket](../administrators/people/credentials/passkeys.md) or signs in through
-  their organisation. Importing the people of a directory as they are is what [SCIM](../administrators/scim/index.md) will
-  serve.
+  their organisation. Importing the people of a directory as they are is the work of
+  [SCIM](../administrators/scim/index.md), whose endpoints the application routes and whose resources are not
+  built yet ([SCIM for operators](../operators/scim/index.md)).

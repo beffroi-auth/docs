@@ -25,13 +25,13 @@ titles below are the ones the English catalogue carries.
 | Page | Path | What is on it |
 |---|---|---|
 | Pending requests | `/account/approvals` | What somebody is waiting on an answer for right now. It is first because every other card says what the account holds and this one says that a request is open |
-| Your information | `/account/profile` | What the provider holds of this person: the name they sign in with, the two dates of the record, and one line per claim of OIDC Core §5.1 |
+| Your information | `/account/profile` | What the provider holds of this person: the name they sign in with, the two dates of the record, and one line per claim of OIDC Core §5.1, with, beside each field the source of the person holds, the directory or the identity provider that holds it |
 | Your passkeys | `/account/passkeys` | Their passkeys, with the name each one was given, its dates and its state |
 | Two-factor authentication | `/account/two-factor` | The authenticator application, when there is one, and how many backup codes are left |
 | Allowed applications | `/account/consents` | One line per client in force, with the scopes, the authorization details and the claims asked for by name it holds, and a page per application behind it |
 | Open sessions | `/account/sessions` | Where this person is signed in at this moment, what each session proved, and where it was last seen |
 | Your password | `/account/password` | When the password was last written, and the form that replaces it |
-| Account activity | `/account/acts` | What the journal holds of the account: who signed in as them and with what, the attempts that were refused, what signed out, what changed of the account and of its means of signing in, and which of those changes no channel could tell them of, the applications they agreed to and the consents taken back, what they did of their own record, the codes sent to confirm an address and those withheld past their budget, and what an administrator of their organisation consulted or changed of them, said by that role alone and never by a name, a place or a client. A read they made of themselves through the administration API is not listed. Its card counts the refusals among the last twenty attempts to sign in as them, since a failure is what somebody comes to look for: a refusal leaves the count once twenty attempts have followed it |
+| Account activity | `/account/acts` | What the journal holds of the account: who signed in as them and with what, the attempts that were refused, what signed out, what changed of the account and of its means of signing in, and which of those changes no channel could tell them of, the applications they agreed to and the consents taken back, what they did of their own record, the codes sent to confirm an address and those withheld past their budget, and what an administrator of their organisation consulted or changed of them. Each act says who did it, narrowed by that kind: "You", "An administrator of your organisation" and "This service" by their role alone, never by a name, a place or a client, a directory or an identity provider by the name the deployment declares it under, and an application or "Someone who was not signed in" by where the act came from. A read they made of themselves through the administration API is not listed. Its card counts the refusals among the last twenty attempts to sign in as them, since a failure is what somebody comes to look for: a refusal leaves the count once twenty attempts have followed it |
 | Notifications | `/account/notifications` | The browsers this provider reaches by web push, to tell this person of a request that waits for them and of a change to the ways their account signs in, and the channels each notification goes out on, among browsers, mail and SMS while the deployment wires them |
 | Your data | `/account/archive` | The one file holding everything the provider knows of them, and where their last request for it has got to |
 
@@ -62,8 +62,8 @@ two joiners Persian and the Indic scripts write words with, and 255 characters a
 the web, which is an absolute `https` or `http` URL, 64 for a telephone number, and 1024 for the two parts of a
 postal address that hold lines, `formatted` and `street_address`, which take line breaks and nothing else of
 the kind. What those lines said before, when they
-changed, and whether the person changed them or an administrator of their organisation did, who is never
-named, is at `/account/profile/changes`.
+changed, and who changed them, the person, an administrator of their organisation, who is never named, or
+another author told as on the page of the acts, is at `/account/profile/changes`.
 
 ### What the password page says
 

@@ -33,18 +33,18 @@ it.
     | Table | What a row is |
     |---|---|
     | `beffroi_tenant` | The tenant: its issuer, its slug, its name, its look, the claims its people may change, its `acr` vocabulary, the floor of its logins, what the enrolment of its passkeys asks and the contact it gives its people |
-    | `beffroi_user` | A person: the subject, in the clear and unique in the tenant, the username, the e-mail address, the telephone number, the postal address, the claims of the profile and the source that created them |
-    | `beffroi_password_credential` | The password of a person, its hash typed by its algorithm, and when a list of compromised passwords was last asked about it and when it was found there |
+    | `beffroi_user` | A person: the subject, in the clear and unique in the tenant, the username, the e-mail address, the telephone number, the postal address, the claims of the profile, the source that created them, and a version, at 1 when created and raised once by each change |
+    | `beffroi_password_credential` | The password of a person, its hash typed by its algorithm, whether it was hashed over the bytes as typed, before the OpaqueString profile of PRECIS, and when a list of compromised passwords was last asked about it and when it was found there |
     | `beffroi_passkey_credential` | A passkey: the credential record of WebAuthn, its name, what its enrolment proved of the model of its authenticator, the serial number an enterprise attestation carried, whether the model was under a security alert the tenant admitted, and its revocation |
     | `beffroi_totp_credential` | An authenticator application: its secret, the last time step accepted and the hashed backup codes |
     | `beffroi_enrolment_ticket`, `beffroi_password_ticket`, `beffroi_totp_ticket` | A ticket that opens once, without a session, the enrolment of a passkey, the setting of a password, or the set-up of an authenticator application in place of the one held, by a hash of its value |
     | `beffroi_linked_identity` | Who a person is at an upstream provider, and what that provider said of them |
-    | `beffroi_group`, `beffroi_group_membership` | The groups of the tenant and who belongs to them, each with its source |
+    | `beffroi_group`, `beffroi_group_membership` | The groups of the tenant and who belongs to them, each with its source, and of a group its version and the date of its last change. A change of membership raises the version of both sides, the one it writes in its own transaction and the other through [`version_raises`](messenger.md#the-contract-of-the-provider) |
     | `beffroi_push_subscription` | A browser of a person the provider can reach by [web push](web-push.md) |
     | `beffroi_authentication_session` | A session: what it proved, from where it was opened and last seen, when it ends and why it ended |
     | `beffroi_session` | The session of a browser, which carries the link to its authentication session: the SHA-256 of the identifier its cookie carries, its data sealed under a data key of the tenant, when it was last written and when it expires. No mapping describes it: it is the table of the session handler of the application, created by a migration and declared to the schema the ORM assembles |
-    | `beffroi_journal` | One act of the provider |
-    | `beffroi_claim_change` | What a claim of a person said before they or an administrator changed it, what it says now, and the administrator who changed it when one did |
+    | `beffroi_journal` | One act of the provider, and its author |
+    | `beffroi_claim_change` | What a claim of a person said before it changed, what it says now, and the author of the change |
     | `beffroi_personal_archive` | The archive a person asked for of everything the provider holds of them |
 
 === "OpenID Connect"
@@ -60,6 +60,7 @@ it.
     | `beffroi_device_authorization_request` | A device authorization request, by the hash of the code the device polls with |
     | `beffroi_backchannel_authentication_request` | A backchannel authentication request, by the hash of the identifier the client comes back with |
     | `beffroi_refresh_token`, `beffroi_refresh_token_family` | A refresh token by its hash, and the lineage every token of a grant names |
+    | `beffroi_announced_session_end` | That the tokens the end of a session revoked were announced, so that a revocation run again announces nothing, deleted with the session |
     | `beffroi_access_token`, `beffroi_client_access_token`, `beffroi_subject_access_token` | An opaque access token by its hash: one somebody signed in for, one a client holds for itself, one whose subject was named by what the client presented |
     | `beffroi_pairwise_subject` | The identifier one sector sees a person under |
     | `beffroi_disclosure` | What a client was given of a person, at one act of the protocol |
@@ -79,6 +80,7 @@ it.
     | Table | What a row is |
     |---|---|
     | `beffroi_data_key` | A data key of a tenant, wrapped by its master key, with the client and the master key that wrapped it. No mapping describes it: it is the table of the data key store, created by a migration of the application and declared to the schema the ORM assembles, so that a comparison of the schema does not offer to drop it |
+    | `beffroi_blind_index_derivation` | What the [blind indexes](console-commands.md#the-blind-indexes) of the persons of a tenant were last derived under, the derivation and the version of Unicode, when, how many persons the reindex named, and the tags of the usernames it found held by several persons. Declared to the schema the same way |
 
 === "Chains"
 
@@ -112,14 +114,15 @@ before it reads those columns with the type they had.
 ## A value object in one column
 
 **A value object a column holds whole goes in one column**, with a DBAL type of the application: the tree
-declares thirty-nine of them, `beffroi_subject`, `beffroi_scopes`, `beffroi_request_context` or
+declares forty-one of them, `beffroi_subject`, `beffroi_scopes`, `beffroi_request_context` or
 `beffroi_password_hash` among them. What the column holds is written by the object itself, in the package
 that owns it, and read back through its constructor, so a row edited by hand into something the object
 refuses fails when it is loaded, as a conversion error naming the type, and never further down.
 
 **Some of them read the wiring back.** A stored password hash names its algorithm, a confirmation of
 RFC 8705 or RFC 9449 names its kind, an `authorization_details` names its type, a PKCE challenge names its
-method, and the `acr` vocabulary and the floor of a tenant name their predicates. Each is read back as the
+method, the `acr` vocabulary and the floor of a tenant name their predicates, the author of an act or of a
+change names its kind, and the source of a person the kind of what created them. Each is read back as the
 class the application wires under that name, so a row naming something the application no longer wires fails
 at load rather than being read as something else: a password algorithm leaves the wiring once no hash of it
 is left, or every row holding one fails to load.
@@ -172,15 +175,17 @@ lists, moves to another client and erases.
 - **It cannot be searched.** Every value is sealed under a random initialisation vector, so two writes of the
   same username give two ciphertexts and `WHERE username = ?` matches nothing.
 - **What is searched is a blind index**, a keyed tag of the value in a column beside it, equal for equal
-  values. Four columns carry one: `beffroi_user.username` in `username_index`, `beffroi_user.email` in
-  `email_index`, folded whole, local part and domain, and the pair `provider` and `subject` of
+  values. Four columns carry one: `beffroi_user.username` in `username_index`, by its enforced form under
+  the profile of PRECIS, `beffroi_user.email` in `email_index`, folded whole, local part and domain, and the
+  pair `provider` and `subject` of
   `beffroi_linked_identity` in `provider_index` and `subject_index`. The unique constraints are held on those
   columns, a constraint on a sealed column refusing nothing. The key of the tags is one per tenant, a data key
   of its own that never rotates.
 - **The tag is written by the application, on the flush of the entity manager**, in the same statement as the
   value. A row written through DBAL, or changed by a bulk `UPDATE`, keeps whatever tag it had, and a search
   then finds the row by what it used to hold. `beffroi:user:reindex` derives the tags of every person of the
-  tenant again.
+  tenant again, and the server of the image does it at its start whenever the build changed what a tag
+  derives ([the blind indexes](console-commands.md#the-blind-indexes)).
 - **The column is unbounded binary.** The `length` a mapping gives a sealed column is the length the model
   checks, not the width of the column, and an option that describes the stored value no longer holds: no
   query reads into the JSON of `beffroi_user.address`, which is a ciphertext.
