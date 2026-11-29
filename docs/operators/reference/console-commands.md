@@ -102,7 +102,8 @@ request under article 15 of the GDPR is answered with. Each act names its author
 person, an administrator of the tenant by the subject of their account, a client by its identifier, a
 directory or an upstream provider by the name the deployment declares it under, an unauthenticated caller, or
 the host. The JSON writes it as an object, `{"kind": "administrator", "subject": "<subject>"}` for instance. An
-act written before acts named their author names its administrator when one did it, and no author otherwise. A period that reaches past what the deployment keeps is
+act written before acts named their author names its administrator when one did it, and no author otherwise.
+Neither the table nor the JSON writes the reason or the method of a refusal. A period that reaches past what the deployment keeps is
 answered with how long it keeps an act and the day that reaches, never with an empty table that looks
 complete.
 

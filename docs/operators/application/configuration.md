@@ -235,7 +235,7 @@ The SAML key is the key of both roles, rotated by the three figures above whiche
 | Variable | In `.env` | What it decides |
 |---|---|---|
 | `BEFFROI_SCIM` | `false` | Whether the tenant serves [SCIM](../scim/index.md) under `/scim/v2`, on the protocol plane, `true` or `false`. Off, every path under `/scim/v2` answers `404` |
-| `BEFFROI_DIRECTORIES` | `{}` | [The directory](../scim/directories.md) that pushes the persons and the groups of the tenant, one at most, keyed by its name, with the e-mail domains it answers for, as `'{"Entra ID":{"domains":["acme.example"]}}'`. The name is the identity of the directory, and never changes. A second directory, a blank name or a domain that is no name of the DNS is refused when the service that reads the declaration is built, which no service of the image is yet |
+| `BEFFROI_DIRECTORIES` | `{}` | [The directory](../scim/directories.md) that pushes the persons and the groups of the tenant, one at most, keyed by its name, with the e-mail domains it answers for, as `'{"Entra ID":{"domains":["acme.example"]}}'`. The name is the identity of the directory, and never changes. A second directory, a blank name, a directory without a domain or a domain that is no name of the DNS is refused when the service that reads the declaration is built, which no service of the image is yet |
 
 ## The journal and the load
 

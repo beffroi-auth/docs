@@ -35,6 +35,9 @@ A row holds what follows and nothing else, no field a caller could fill with a s
 | Why a refusal refused and the method it refused, in words the provider gives them, when the act is a refusal: a reason such as `invalid_credential`, `too_many_attempts`, `unknown_client` or `untrusted_certificate`, and a method such as `pwd` or `client_secret_basic` | In the clear: they say nothing of a person |
 | The identifier of the row | A UUIDv7, so the journal sorts by time on its primary key |
 
+[Who did it](../../administrators/people/journal.md#who-did-it) says which acts each kind of author does, and
+the document that names it.
+
 **The reads that hand a person over to a third party are acts too**: an introspection that tells a resource
 server who a token names, `introspection.answered`, and a UserInfo answer, `userinfo.answered`. An
 introspection that describes nobody, because the token is inactive or held by a client for itself, writes
@@ -57,7 +60,9 @@ bin/console beffroi:user:journal alice --from=2026-01-01 --to=2026-01-31 --act=t
 
 `--from` and `--to` are two days in UTC, both included, `--act` is repeatable, `--client` narrows to one
 application, and `--format=json` writes the document a request about what happened in somebody's name is
-answered with. A period that reaches past what the deployment keeps is answered with how long it keeps an act
+answered with. It writes of each act its name, its moment, its client, where it came from and its author, and
+neither the reason nor the method of a refusal, which the administration API does not write either: those are
+read in the columns `reason` and `method` of `beffroi_journal`. A period that reaches past what the deployment keeps is answered with how long it keeps an act
 and the day that reaches, never with an empty table that looks complete.
 
 ## Where a request came from

@@ -33,8 +33,9 @@ the configuration tree, as the other lists the environment carries are, and an e
 | The name, the key | What the person reads on the pages of their account beside what the directory holds of them, and in their journal beside what it did. Plain text of 255 characters at most, never blank, kept exactly as written |
 | `domains` | The e-mail domains the directory answers for, one at least. Each is a name of the DNS of two labels at least, of letters, digits and hyphens, read without case, a name outside ASCII written as its A-label. A domain is the whole part of an address after its `@`, and no name under it: `acme.example` does not answer for `eu.acme.example` |
 
-The domains decide what an address the directory pushes is: marked verified when its domain is one of them,
-and kept unverified otherwise, for the person to confirm. A phone number it pushes is never marked verified.
+The domains decide whether an address the directory gives a person is verified, and the name is what the
+person and the journal read: [the directory](../../administrators/scim/directory.md) says what a person it
+creates is held to.
 
 ## The name is the identity
 
@@ -42,14 +43,11 @@ and kept unverified otherwise, for the person to confirm. A phone number it push
 directory declared under another name is another directory, and the persons of the first are then held by a
 name nothing declares.
 
-**An address a person of a directory holds is held by nobody else.** No local person is created with it, at
-the console or through the administration API, and the API gives it to none: the console refuses it, and the
-API answers `409 conflict`.
-
 ## What its declaration is held to
 
-Three declarations are refused: a second directory, a name that is blank or not plain text, and a domain that
-is no name of the DNS. The refusal names the tenant or the directory, and the rule:
+Four declarations are refused: a second directory, a name that is blank or not plain text, a directory without
+a domain, its `domains` missing or empty, and a domain that is no name of the DNS. Each refusal says the rule
+it applies, as:
 
 ``` text
 The tenant "default" declares 2 directories, and a tenant has one at most: the directory of another product replaces it, and its persons move to it with their "sub".

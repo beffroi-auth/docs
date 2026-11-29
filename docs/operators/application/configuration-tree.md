@@ -205,8 +205,8 @@ beffroi:
 ```
 
 `.env` declares none, `{}`. The name is the identity of the directory, which each person it creates names as
-their source, so a deployment names it once. A second directory, a blank name or a domain that is no name of
-the DNS is refused when the service that reads the declaration is built, and no service of the image reads it
+their source, so a deployment names it once. A second directory, a blank name, a directory without a domain or
+a domain that is no name of the DNS is refused when the service that reads the declaration is built, and no service of the image reads it
 yet, the writes of a directory not being built.
 
 [:beffroi-arrow-right: The directory of the tenant](../scim/directories.md)
