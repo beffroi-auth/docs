@@ -20,8 +20,9 @@ One issue, one branch, one pull request. The branch is named `type/<issue>-<slug
 no final period (issue #N)`.
 
 Target the branch of the version your change belongs to: a fix goes to the oldest branch it applies to, a
-feature to the newest. The quality gate runs on every pull request: the test suite, static analysis at the
-maximum level, the architecture rules, the formatter, and mutation testing on the lines you changed.
+feature to the newest. The quality gate runs on every pull request: the test suite on PHP 8.4, 8.5 and 8.6, then,
+on PHP 8.5, static analysis at the maximum level, the architecture rules, the formatter, and mutation testing on
+the lines you changed.
 
 Tests have a fixed shape in this project. One test verifies one behaviour, laid out in `// Given`,
 `// When` and `// Then` blocks, and its name cites the section of the specification it verifies.

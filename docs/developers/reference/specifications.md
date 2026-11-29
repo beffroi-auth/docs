@@ -69,6 +69,34 @@ code here.
 | RFC 5280 | The X.509 certificate around a SAML key | [The identity provider](../../operators/saml/identity-provider.md) |
 | Unicode Technical Standard #46 | The IDNA a domain of an address goes through before it is compared | [Signing in through an organisation](../../operators/saml/federated-sign-in.md) |
 
+## SCIM 2.0
+
+| Specification | What it brings | Page |
+|---|---|---|
+| RFC 7644 §3.13, §8.1 | The base path `/scim/v2`, ending in its version, and every answer in `application/scim+json` | [Endpoints](endpoints.md#scim-20) |
+| RFC 7644 §3.8, RFC 8259, RFC 7493 §2.3 | A body read as JSON in UTF-8 within its bounds, a name an object holds twice refused | [The SCIM package](../scim/package.md#reading-a-body) |
+| RFC 7643 §2.1, RFC 7644 §3.10, RFC 8141 §2 | The names of attributes, in US-ASCII, with the URN of their schema and the attribute notation | [The SCIM package](../scim/package.md#reading-a-body) |
+| RFC 7644 §3.4.2.2 | The filter language, whole, within its bounds | [The SCIM package](../scim/package.md#the-filter) |
+| RFC 7644 §3.12 | The error document, its `status`, its `scimType` and its `detail` | [The SCIM package](../scim/package.md#reading-a-body) |
+| The Unicode Standard §3.13 (D145), UAX #15 §13 | The canonical caseless match a case insensitive string compares by, and the Stream-Safe Text Format a string of a filter is held to | [The SCIM package](../scim/package.md#the-filter) |
+
+SCIM is half built. The resources a directory writes, `/Users` and `/Groups` (RFC 7644 §3.3 to §3.6), their
+pagination (§3.4.2.4), their versions (§3.14), the token of a directory (§2) and the discovery endpoints (§4) are not
+served yet: every route answers `501`. `/Bulk` (§3.7), the search by `POST` (§3.4.3) and `/Me` (§3.11) are not
+served, and answer `501` too.
+
+## Usernames, passwords and addresses
+
+| Specification | What it brings | Page |
+|---|---|---|
+| RFC 8265 §3.3 | The UsernameCaseMapped profile of PRECIS, which RFC 7644 §5 requires of a `userName`: a username prepared, enforced and compared by it, two usernames being one when their enforced forms are identical (§3.3.4) | [Users](../../administrators/people/users.md) |
+| RFC 8265 §4.2 | The OpaqueString profile, which RFC 7644 §5 requires of a `password`: a password prepared and enforced by it before it is hashed and before it is verified | [Passwords](../../administrators/people/credentials/passwords.md) |
+| RFC 8264 | The PRECIS framework both profiles stand on, its classes derived from the version of Unicode the intl extension of the process reads (§13.4) | [Passwords](../../administrators/people/credentials/passwords.md) |
+| RFC 5892 Appendix A | The contextual rules under which a username or a password holds a joiner, a middle dot or another code point allowed only in its context | [Users](../../administrators/people/users.md) |
+| RFC 5893 §2 | The Bidi Rule a username written right to left follows | [Users](../../administrators/people/users.md) |
+| RFC 5322 §3.2.4, §3.4.1 | A local part quoted whole compared as its unquoted spelling, and a local part quoted in part refused | [Users](../../administrators/people/users.md) |
+| RFC 6532 §3.1 | The local part of an address brought to Normalization Form C before it is lowercased, when two addresses are compared | [Users](../../administrators/people/users.md) |
+
 ## Credentials
 
 | Specification | What it brings | Page |
@@ -111,6 +139,7 @@ compromised values rather than a composition rule. [Passwords](../../administrat
 
 ## What is not implemented yet
 
-SCIM (RFC 7643, RFC 7644) is planned, and has a page saying what is decided so far: [SCIM](../../administrators/scim/index.md).
-OpenID Federation, the shared signals family, verifiable credentials and the other drafts are tracked without
-a date, and none of them is announced as coming.
+SCIM (RFC 7643, RFC 7644) is half built: [the SCIM package](../scim/package.md) says what it holds, and
+[SCIM](../../administrators/scim/index.md) what a tenant can do with it. OpenID Federation, the shared signals
+family, verifiable credentials and the other drafts are tracked without a date, and none of them is announced as
+coming.

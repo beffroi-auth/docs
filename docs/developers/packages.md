@@ -6,15 +6,17 @@ description: The packages of Beffroi and its application, what each one depends 
 # Packages
 
 Beffroi is developed as one monorepo, [`beffroi-auth/beffroi`](https://github.com/beffroi-auth/beffroi), and
-split read-only into eight repositories, one per part, so you can read the history of one part without the
-rest. Seven parts are packages published on Packagist. The application, `beffroi/beffroi`, is not: it is
-deployed from its image, `ghcr.io/beffroi-auth/beffroi`.
+split read-only into nine repositories, one per part, so you can read the history of one part without the
+rest. Eight parts are packages, and seven of them are published on Packagist: `beffroi/scim`, which no release
+carries yet, is not. The application, `beffroi/beffroi`, is not a package: it is deployed from its image,
+`ghcr.io/beffroi-auth/beffroi`.
 
 | Package | Namespace | What it is | Repository |
 |---|---|---|---|
 | `beffroi/core` | `Beffroi\Core` | The identity model: tenants, people, credentials, linked identities, groups, sessions, keys | [beffroi-auth/core](https://github.com/beffroi-auth/core) |
 | `beffroi/oidc` | `Beffroi\Oidc` | OAuth 2.0 and OpenID Connect | [beffroi-auth/oidc](https://github.com/beffroi-auth/oidc) |
 | `beffroi/saml` | `Beffroi\Saml` | SAML 2.0, the identity provider and the service provider of a tenant | [beffroi-auth/saml](https://github.com/beffroi-auth/saml) |
+| `beffroi/scim` | `Beffroi\Scim` | SCIM 2.0, the service provider a directory pushes the persons and the groups of a tenant to; [half built](scim/package.md) | [beffroi-auth/scim](https://github.com/beffroi-auth/scim) |
 | `beffroi/saml2-model` | `Beffroi\Saml2\Model` | The SAML 2.0 messages, assertions and metadata, read strictly and written | [beffroi-auth/saml2-model](https://github.com/beffroi-auth/saml2-model) |
 | `beffroi/saml2-bindings` | `Beffroi\Saml2\Bindings` | The HTTP-Redirect and HTTP-POST bindings | [beffroi-auth/saml2-bindings](https://github.com/beffroi-auth/saml2-bindings) |
 | `beffroi/xml-security` | `Beffroi\Xml` | A safe DOM, XML Signature and XML Encryption | [beffroi-auth/xml-security](https://github.com/beffroi-auth/xml-security) |
@@ -71,15 +73,17 @@ deployed from its image, `ghcr.io/beffroi-auth/beffroi`.
 
 The direction never reverses. The core knows nothing of the protocols, the protocols know nothing of each
 other nor of Symfony, and the application is the only place where a `Request`, a container or a Doctrine
-entity manager appears.
+entity manager appears. SCIM is a protocol like the other two.
 
 ``` mermaid
 graph RL
   app["beffroi/beffroi<br/><small>the application</small>"] --> oidc["beffroi/oidc"]
   app --> saml["beffroi/saml"]
+  app --> scim["beffroi/scim"]
   app --> core["beffroi/core"]
   oidc --> core
   saml --> core
+  scim --> core
   saml --> bindings["beffroi/saml2-bindings"]
   bindings --> model["beffroi/saml2-model"]
   model --> xml["beffroi/xml-security"]
@@ -88,7 +92,7 @@ graph RL
 The terminal client, `beffroi/tui`, depends on none of them: it is a client of the administration API of an
 instance, and reads it over HTTP like any other client of the provider.
 
-Inside the pure-PHP packages of the provider, the core and the two protocols, the same rule is drawn again,
+Inside the pure-PHP packages of the provider, the core and the three protocols, the same rule is drawn again,
 in four layers: `Domain` holds the model and its rules, `Port` the interfaces the outside implements,
 `Application` the use cases that orchestrate them, and `Bridge` the implementations that need a library. A
 static analysis of the dependency graph fails the build when a package or a layer reaches where it should
@@ -98,7 +102,7 @@ not.
 
 | What | Which |
 |---|---|
-| PHP | 8.4 or later, with `intl`; `zip` for the application; `dom`, `libxml` and `openssl` for the XML of SAML, `zlib` for its HTTP-Redirect binding; `dom`, `filter`, `iconv`, `libxml`, `mbstring`, `openssl`, `simplexml`, `sodium` and `zlib` for the PHAR of the terminal client, whose executables carry their own PHP |
+| PHP | 8.4 or later, with `intl`, and the tests run on 8.4, 8.5 and 8.6; `mbstring` for SCIM; `zip` for the application; `dom`, `libxml` and `openssl` for the XML of SAML, `zlib` for its HTTP-Redirect binding; `dom`, `filter`, `iconv`, `libxml`, `mbstring`, `openssl`, `simplexml`, `sodium` and `zlib` for the PHAR of the terminal client, whose executables carry their own PHP |
 | Symfony | 8.2, for the application and the terminal client |
 | Database | PostgreSQL, through Doctrine ORM |
 | Licence | MIT, for every package and for the application |

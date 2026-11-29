@@ -225,10 +225,10 @@ Each rule below is checked where the client is read, and a registration that bre
 its grants do not call for, or call for and lack; the rule a public client's loopback addresses follow answers
 `invalid_client_metadata`, as every other one does.
 
-- The `client_id` is printable ASCII with no space at either end (RFC 6749 appendix A.1). A client of
-  `client_credentials` or of the token exchange is named where a subject is expected, the `sub` of its own
-  tokens or the `act` of an exchanged one, so its identifier is 1 to 255 visible ASCII characters with no
-  space at all (OIDC Core §2).
+- The `client_id` is printable ASCII with no space at either end (RFC 6749 appendix A.1), 255 characters at
+  most, the identifier every act the client does names it by. A client of `client_credentials` or of the token
+  exchange is named where a subject is expected, the `sub` of its own tokens or the `act` of an exchanged one,
+  so its identifier holds no space at all (OIDC Core §2).
 - The `client_name` is not empty, and neither is any of the `contacts`. The name, the `contacts`, the
   `software_id` and the `software_version` are plain text: valid UTF-8, with no control, format, line or
   paragraph separator character but the zero-width non-joiner and joiner, which Persian and the Indic scripts
