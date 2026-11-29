@@ -43,9 +43,9 @@ component of Symfony, and nothing else: nothing of HTTP, of Doctrine or of anoth
 of another module sees them. Deptrac fails the build otherwise.
 
 It knows no HTTP object. The application reads the request and hands the module its `Content-Type`, its
-`Content-Encoding` and the stream of its body; the module gives back a `ScimAnswer`, a status, its headers and a
-JSON document, which the application writes as `application/scim+json` with `Cache-Control: no-store`
-(RFC 7644 §8.1).
+`Content-Encoding` and the stream of its body; the module gives back a `ScimAnswer`, a status, a JSON document
+and its headers, which the application writes. Every answer is `application/scim+json` (RFC 7644 §8.1) with
+`Cache-Control: no-store` (RFC 9111 §5.2.2.5), and no header handed to an answer replaces either.
 
 The law of the package is [`spec/scim.md`](https://github.com/beffroi-auth/beffroi/blob/0.2.x/src/scim/spec/scim.md):
 its invariants, the mapping of every attribute of `User`, `EnterpriseUser` and `Group` onto the identity model,
