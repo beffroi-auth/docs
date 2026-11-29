@@ -52,8 +52,8 @@ can name the person:
 bin/console beffroi:user:link alice example-issuer 248289761001
 ```
 
-The arguments are the username of the person, the source as `identity_provider` names it, and the subject that
-source gives them, compared byte for byte. Running the command again refreshes the link. A subject no link
+The arguments are the username of the person, or their identifier, the source as `identity_provider` names it,
+and the subject that source gives them, compared byte for byte. Running the command again refreshes the link. A subject no link
 resolves, or that resolves to a disabled account, is refused like an assertion of an unknown issuer.
 
 ## Registering the client

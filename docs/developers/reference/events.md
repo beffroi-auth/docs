@@ -25,9 +25,11 @@ raises the event takes its author as an argument, and its caller names it. An ev
 
 An event is routed to the transport `async_priority_low`, a queue of the database, every one of them by the
 interface they all implement, so an event added to a package leaves the process without a line of
-configuration. Its body is a JWE to the message key of the tenant; what stays readable on the transport is the
-class of the event, its stamps and the slug of its tenant. Nothing listens in the process that raised it, and
-an event nothing listens to is announced all the same.
+configuration. Its body is a JWE to the message key of the tenant. What stays readable on the transport is the
+class of the event and four stamps, each read before a body opens or when it never does: the tenant, the count of
+its retries, the bus and the transport a failure came from. Every other stamp is sealed with the body, in the
+header `X-Message-Sealed-Stamps`, and a seal copied from another message does not open with it. Nothing listens
+in the process that raised it, and an event nothing listens to is announced all the same.
 
 ## What listens
 

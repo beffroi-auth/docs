@@ -288,8 +288,9 @@ registered on the same two durations, and a client the configuration declares, w
 is never deleted.
 
 Each deletion, by the step, by the client itself, by `beffroi:client:delete` or by an administrator through the
-administration API, emits the same `RegisteredClientDeleted` event, which names the administrator when one
-deleted it. The administration API refuses a client the configuration declares, as the command does, and the
+administration API, emits the same `RegisteredClientDeleted` event, which names its
+[author](../core/authors.md): the client itself at its configuration endpoint, the administrator, or the host
+for the step and the command. The administration API refuses a client the configuration declares, as the command does, and the
 client the administrator acts through.
 
 ## Refusals

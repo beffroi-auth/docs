@@ -168,8 +168,8 @@ that resolves to a private, loopback, link-local or reserved address is not call
 
 A client that refuses the token, one still out of reach when the schedule runs out, and one whose token could
 not be issued by then are given up on, and that is said, never kept quiet: an act of the journal,
-`logout_token.given_up`, naming the client and the person, and the administrator who ended the session when
-one did, so that somebody can see that a client was left believing its user signed in.
+`logout_token.given_up`, naming the client, the person, and the [author](../core/authors.md) who ended the
+session, so that somebody can see that a client was left believing its user signed in.
 
 Five variables set the schedule of the delivery, here at the values of the image
 ([configuration](../../operators/application/configuration.md#notifications)):
@@ -228,7 +228,10 @@ operator at the console, may still end it, and its end is then announced as any 
 ## Every end of a session revokes what was issued under it
 
 However a session ends, the refresh tokens issued under it are revoked, rotated ones included, and its opaque
-access tokens removed, on the lane of the events and dated by the end. The provider does not wait for that
+access tokens removed, in one transaction on the lane `async_priority_medium`, dated by the end. Each client that
+lost a token there is one act of the person, `session_tokens.revoked`, naming the author of the end and how many
+refresh tokens and opaque access tokens the client lost, written once however many times the lane runs it. The
+provider does not wait for that
 lane to refuse them: it reads the session itself, so from the moment the session ended, UserInfo and
 introspection refuse every access token of it, an `at+jwt` included by its `sid`, and the token endpoint
 refuses its refresh tokens and its codes not exchanged yet with `invalid_grant`. A refresh token of the

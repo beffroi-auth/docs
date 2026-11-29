@@ -168,8 +168,10 @@ Among the refusals of the protocol, these are acts of the journal:
 | A budget spent, `429` | `load.budget_spent` | Nobody |
 | A logout token its client refused | `logout_token.given_up` | The person and the client |
 
-An act says which act it is, when it happened, the address and the user agent of the request with the place
-derived from the address, and the person and the client it names. A refused client authentication also says
+An act says which act it is, who did it, when it happened, the address and the user agent of the request with
+the place derived from the address, and the person and the client it names. Its [author](../core/authors.md) is
+the client that presented the code or the refresh token, or that spent its budget, an unauthenticated caller for
+the other refusals, and whoever ended the session for `logout_token.given_up`. A refused client authentication also says
 why and which method the request presented, both in words of the provider and never in a value of the
 request: a reason such as `unknown_client`, `invalid_secret`, `invalid_assertion`, `replayed_assertion` or
 `untrusted_certificate`. The other refusals of the protocol are answered, and leave nothing in the journal.
