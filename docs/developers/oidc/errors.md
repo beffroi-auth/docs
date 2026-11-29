@@ -83,7 +83,7 @@ token refused because it was not issued here is told so and nothing more.
 | `unsupported_response_mode` | `400` | `/authorize`, `/par` | At the authorization endpoint, in the default mode |
 | `access_denied` | `400` | `/authorize`, when the person refuses on the consent page, the identity provider of their organisation authenticated nobody, or the request names the administration API of the tenant and the person does not administer it; `/token`, when the person denied a device code or a backchannel request | At the authorization endpoint |
 | `login_required` | `400` | `/authorize`, under `prompt=none`, when the person is not signed in as the request demands | Always |
-| `consent_required` | `400` | `/authorize`, under `prompt=none`, when no consent covers the request | Always |
+| `consent_required` | `400` | `/authorize`, under `prompt=none`, when no consent covers the request, which no consent does for a public client sent back to a redirect URI other than HTTPS (RFC 8252 §8.6) | Always |
 | `account_selection_required` | `400` | `/authorize`, when the request asks for an account to be selected, `prompt=select_account`, and the identity provider of the organisation, asked to authenticate again, answers for the person it already holds a session of (OIDC Core §3.1.2.6) | Always |
 | `unmet_authentication_requirements` | `400` | `/authorize`, for an essential `acr` the provider cannot meet | Always |
 | `invalid_request_object` | `400` | `/authorize` and `/par`, for a request object that cannot be read, is not signed as the client registered, or does not verify (RFC 9101 §6.3) | Never: a page at the authorization endpoint |
@@ -161,15 +161,18 @@ Among the refusals of the protocol, these are acts of the journal:
 | Refusal | Act | Whom the act names |
 |---|---|---|
 | A client that fails to authenticate, `invalid_client`, or `invalid_request` when the authentication cannot be read | `client_authentication.failed` | The client the request named, when the tenant holds it, and nobody otherwise |
-| The `request_uri` of a pushed request that grants nothing, `invalid_request_uri` | `pushed_request.refused` | Nobody |
+| The `request_uri` of a pushed request that grants nothing, `invalid_request_uri` | `pushed_request.refused` | The client that presented it, when the tenant holds it, and nobody otherwise |
 | An authorization code presented a second time, `invalid_grant`; the tokens issued from it are revoked | `authorization_code.replayed` | The person |
 | A rotated refresh token presented again, `invalid_grant`; its family is revoked | `refresh_token.reuse_detected` | The person and the client |
 | A refresh token of a session that has ended and that the end has not revoked yet, `invalid_grant`. Once revoked, it is refused as any revoked token is, and that writes nothing | `refresh_token.outlived_its_session` | The person and the client |
-| A budget spent, `429` | `load.budget_spent` | Nobody |
+| A budget spent, `429` | `load.budget_spent` | The client whose budget it was, and nobody for the budget of an origin |
 | A logout token its client refused | `logout_token.given_up` | The person and the client |
 
-An act says which act it is, when it happened, the address and the user agent of the request with the place
-derived from the address, and the person and the client it names. A refused client authentication also says
+An act says which act it is, who did it, when it happened, the address and the user agent of the request with
+the place derived from the address, and the person and the client it names. Its [author](../core/authors.md) is
+the client that presented the code or the refresh token, or that spent its budget, an unauthenticated caller for
+the other refusals, and whoever ended the session for `logout_token.given_up`. A refused client authentication also says
 why and which method the request presented, both in words of the provider and never in a value of the
 request: a reason such as `unknown_client`, `invalid_secret`, `invalid_assertion`, `replayed_assertion` or
-`untrusted_certificate`. The other refusals of the protocol are answered, and leave nothing in the journal.
+`untrusted_certificate`. A refused pushed request says why too, `unknown_request_uri` for one, and a spent budget
+says which budget, `origin` or `client`, as its reason, and the name of the route it refused as its method. The other refusals of the protocol are answered, and leave nothing in the journal.

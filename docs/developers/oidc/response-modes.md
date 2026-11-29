@@ -32,6 +32,11 @@ Core §3.1.2.6). A mode the provider does not serve is refused with `unsupported
 refusal travels in `query`, the mode the provider falls back on to say it. A request that names no mode is
 answered in `query`.
 
+A form is posted to a web page, so a mode that posts one, `form_post` or `form_post.jwt`, never reaches a
+redirect URI of a private-use scheme (RFC 8252 §7.1): a request that asks for one there is refused with
+`invalid_request`, in `query`, the first mode wired that reaches it. A deployment that wires only modes that
+post a form refuses such a request on a page.
+
 The mode inside a [request object](request-objects.md) or a [pushed request](pushed-authorization-requests.md)
 is the mode, as any other parameter of it is.
 

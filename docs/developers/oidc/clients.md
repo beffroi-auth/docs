@@ -97,7 +97,7 @@ page the configuration declares, or a software statement signs, is shown whereve
 |---|---|
 | `redirect_uris` | Where the answer of the authorization endpoint may go, compared byte for byte with the `redirect_uri` of a request (RFC 6749 §3.1.2.3) |
 | `post_logout_redirect_uris` | Where a browser may be sent after a logout, compared the same way |
-| `initiate_login_uri` | Where the provider sends a browser to have this client begin a login (OIDC Core §4), from `/initiate-login?client_id=...`, with the `iss` of the tenant, and the `sub` of the person signed in as `login_hint` only when the client may be told of her: she gave it a consent still in force, or the configuration declares it `requires_consent: false`. HTTPS, on a loopback host as anywhere else |
+| `initiate_login_uri` | Where the provider sends a browser to have this client begin a login (OIDC Core §4), from `/initiate-login?client_id=...`, with the `iss` of the tenant, and the `sub` of the person signed in as `login_hint` only when the client may be told of her: the configuration declares it `requires_consent: false`, or she gave it a consent still in force and the client is confidential or registers HTTPS redirect URIs only (RFC 8252 §8.6). HTTPS, on a loopback host as anywhere else |
 
 ### What it may ask for
 
@@ -141,7 +141,9 @@ page the configuration declares, or a software statement signs, is shown whereve
 | `userinfo_encrypted_response_alg`, `userinfo_encrypted_response_enc` | Its UserInfo answer encrypted to one of its keys |
 | `authorization_signed_response_alg` | The algorithm of its [signed authorization responses](response-modes.md). Left out, `RS256` |
 | `authorization_encrypted_response_alg`, `authorization_encrypted_response_enc` | Its signed authorization responses encrypted to one of its keys |
-| `requires_consent` | *Deployment.* `true` by default. `false` names a first-party application, which no [consent page](consent.md) is shown for |
+| `introspection_signed_response_alg` | The algorithm the JWT answers of the [introspection endpoint](introspection-and-revocation.md#a-signed-answer) are signed with (RFC 9701 §6). Left out, `RS256` when the tenant holds a key for it, and otherwise the first algorithm the tenant holds one for. Never `none` |
+| `introspection_encrypted_response_alg`, `introspection_encrypted_response_enc` | Its introspection answers signed, then encrypted to one of its keys, whatever its `Accept` header asks |
+| `requires_consent` | *Deployment.* `true` by default. `false` names a first-party application, which no [consent page](consent.md) is shown for, and is refused at the start for a public client that registers a redirect URI other than HTTPS (RFC 8252 §8.6) |
 
 What encryption a client may register, and which of its keys a document is addressed to, is on [the page
 about encryption](tokens/encryption.md).
@@ -201,7 +203,15 @@ exemption in its registration policy.
 Every URL a client registers, whatever the provider does with it, is held to one rule: an absolute URI, with
 no fragment and no credentials, whose host is a name of letters, digits, hyphens and dots or an IP address,
 in HTTPS. Plain HTTP is accepted on a loopback host only, `localhost`, a name under `.localhost`, an address
-of `127.0.0.0/8` or `[::1]`. A custom scheme is not an address the provider sends anybody to, and is refused.
+of `127.0.0.0/8` or `[::1]`. Any other scheme is refused, but for the redirect URIs below.
+
+A redirect URI and a post-logout redirect URI may also be of a private-use scheme, which RFC 8252 §7.1 has the
+provider offer a native application: `com.example.app:/oauth2redirect/example-provider`. Its scheme is one other
+than `http` and `https` whose name holds a period, the reverse of a domain name the application controls (RFC 8252
+§8.4, RFC 7595 §3.8); a single slash follows it, since it names no authority (RFC 3986 §3.2); it carries no
+fragment, and nothing but what a path and a query admit (RFC 3986 §3.3, §3.4). `myapp:/callback`,
+`com.example.app://callback` and `com.example.app:callback` are refused, each with a message naming its
+section.
 
 Three members depart from it, each for its own reason. `initiate_login_uri` is HTTPS on a loopback host too,
 OIDC Registration §2 giving it no exception. `request_uris` may carry a fragment, which OIDC Core §6.2 gives
@@ -211,11 +221,13 @@ certificate is compared with, and only has to be non-empty.
 
 **A redirect URI matches byte for byte**, a trailing slash or a letter in another case included, and a
 registered query is part of what matches. The one exception is the loopback redirection of a native
-application (RFC 8252 §7.3), and it belongs to a **public** client only: a redirect URI registered in plain
-HTTP on `127.0.0.1` or `[::1]` matches the same URI on any port, the path and the query compared byte for
-byte. A public client therefore registers the loopback interface by its address and never by a name: plain
-HTTP anywhere but on `127.0.0.1` and `[::1]` is refused for it (RFC 8252 §8.3). A confidential client keeps
-the port it registered. The same holds for `post_logout_redirect_uris`.
+application (RFC 8252 §7.3), for a public client as for a confidential one: a redirect URI registered in plain
+HTTP on `127.0.0.1` or `[::1]` matches the same URI on any port, the scheme, the host, the path and the query
+compared byte for byte. A name, `localhost` among them, is held to the exact URI, and the token endpoint
+compares the URI the code holds, port included (RFC 6749 §4.1.3). A public client therefore registers the
+loopback interface by its address and never by a name: plain HTTP anywhere but on `127.0.0.1` and `[::1]` is
+refused for it (RFC 8252 §8.3). A private-use URI matches byte for byte, `com.example.App:/…` being another URI.
+The same holds for `post_logout_redirect_uris`.
 
 ## What a registration has to hold
 
@@ -225,10 +237,10 @@ Each rule below is checked where the client is read, and a registration that bre
 its grants do not call for, or call for and lack; the rule a public client's loopback addresses follow answers
 `invalid_client_metadata`, as every other one does.
 
-- The `client_id` is printable ASCII with no space at either end (RFC 6749 appendix A.1). A client of
-  `client_credentials` or of the token exchange is named where a subject is expected, the `sub` of its own
-  tokens or the `act` of an exchanged one, so its identifier is 1 to 255 visible ASCII characters with no
-  space at all (OIDC Core §2).
+- The `client_id` is printable ASCII with no space at either end (RFC 6749 appendix A.1), 255 characters at
+  most, the identifier every act the client does names it by. A client of `client_credentials` or of the token
+  exchange is named where a subject is expected, the `sub` of its own tokens or the `act` of an exchanged one,
+  so its identifier holds no space at all (OIDC Core §2).
 - The `client_name` is not empty, and neither is any of the `contacts`. The name, the `contacts`, the
   `software_id` and the `software_version` are plain text: valid UTF-8, with no control, format, line or
   paragraph separator character but the zero-width non-joiner and joiner, which Persian and the Indic scripts
@@ -266,8 +278,9 @@ its grants do not call for, or call for and lack; the rule a public client's loo
   `request_object_signing_alg: none`, the one value under which an unsigned request object is read.
 - `backchannel_logout_session_required` needs a `backchannel_logout_uri`, and
   `frontchannel_logout_session_required` a `frontchannel_logout_uri`.
-- An encryption names its `alg` and its `enc` together. OIDC Registration §2 would default the `enc` to
-  `A128CBC-HS256`, which the provider is not wired with, so it takes no default.
+- An encryption names its `alg`. An `alg` without its `enc` takes `A128CBC-HS256`, the default OIDC
+  Registration §2, JARM §3 and RFC 9701 §6 name, when the provider is wired with it, and is refused otherwise:
+  the application is not wired with it, so a pair comes together.
 - A `pairwise` client has a sector: its `sector_identifier_uri`, its redirect URIs and its
   `initiate_login_uri` all on one host, or the host of a `jwks_uri` whose key it authenticates with
   ([pairwise subjects](pairwise-subjects.md#the-sector)).

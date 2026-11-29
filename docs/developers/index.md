@@ -15,7 +15,7 @@ a person does with their account is in [the documentation for users](../users/in
 |---|---|
 | [Connect an application](connect/your-first-client.md) | Registering a client, then signing people in to a Symfony or a Laravel application |
 | [OAuth 2.0 and OpenID Connect](oidc/index.md) | What each endpoint reads and answers: clients and their authentication, the authorization request, the grants, the tokens, discovery, logout and every error |
-| [The packages](packages.md) | The packages Beffroi is made of, which one you need, and the ports and events of the identity core |
+| [The packages](packages.md) | The packages Beffroi is made of, which one you need, the authors, ports and events of the identity core, and the SCIM package |
 | [The profiler panel](profiler.md) | What the provider received, decided and emitted during a request, in the Symfony profiler |
 | [Reference](reference/endpoints.md) | Every route, every event, and the specifications Beffroi implements |
 | [Contributing](contributing.md) | Reporting a problem, sending a patch, and building this documentation |

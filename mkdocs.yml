@@ -303,9 +303,11 @@ nav:
           - developers/packages.md
           - Identity core:
               - developers/core/index.md
+              - developers/core/authors.md
               - developers/core/ports.md
               - developers/core/events.md
           - developers/saml/packages.md
+          - developers/scim/package.md
       - developers/profiler.md
       - Reference:
           - developers/reference/endpoints.md

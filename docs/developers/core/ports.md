@@ -46,12 +46,19 @@ being in it, and a list a role switches takes as well the services of that role 
 | `beffroi.message_sealing_algorithm` | `JoseMessageSealingAlgorithmInterface` | `JoseMessageSealingAlgorithms` |
 | `beffroi.application_server_algorithm` | `JoseApplicationServerAlgorithmInterface` | `JoseApplicationServerAlgorithms`: the services carrying the tag, none in the application, and `Vapid` while web push is on, which `BEFFROI_WEB_PUSH_SUBJECT` decides |
 | `beffroi.claim` | `ClaimInterface` | `WiredClaims`, the claims a person may describe themselves with and an upstream profile may fill |
+| `beffroi.author_kind` | `AuthorKindInterface` | `Authors`, which reads back the [author](authors.md) of an act of any wired kind and lists the kinds |
+| `beffroi.creator_kind` | `CreatorKindInterface` | `StoredUserSource`, which reads back the creator a source of a person names |
 
 ## Identity
 
 | Port | Methods | What it answers | Wired to |
 |---|---|---|---|
-| `UserRepositoryInterface` | `find`, `findBySubject`, `findByUsername`, `findAllByEmail`, `save` | The users of a tenant, a username and an address being found by their blind indexes | `DoctrineUserRepository` (application) |
+| `UserRepositoryInterface` | `find`, `findBySubject`, `findByUsername`, `findAllByEmail`, `save` | The users of a tenant, a username and an address being found by their blind indexes: a username as written first, then by its form under the UsernameCaseMapped profile (RFC 8265 §3.3.4). `save` throws `UsernameUniquenessPendingException` for a person new or renamed while the usernames of the tenant are not all compared by that form yet | `DoctrineUserRepository` (application) |
+| `ReservedUsernamesInterface` | `isReserved` | A username nobody is given though no lookup finds anybody under it: the one two persons share when the profile compares their usernames as one, until they are told apart | `DoctrineUserRepository` (application) |
+| `ExclusiveAddressesInterface` | `exclusivelyFor` | What writes an address, run alone among every process of a deployment for that address of the tenant, in every spelling a lookup by address finds alike | `LockedAddresses` (application), under the locks of the deployment, named by the blind index of the address |
+| `DirectoriesInterface` | `of`, `named` | The directory a tenant declares, one at most, or nothing for a name nothing declares | `ConfigurationDirectories` (core), from `beffroi.directories` |
+| `AuthorReaderInterface` | `fromDocument` | An [author](authors.md) read back from the document it wrote, refused when it names no wired kind | `Authors` (core) |
+| `KindsOfAuthorInterface` | `kinds` | The names the wired kinds of author give themselves, in the order they are wired | `Authors` (core) |
 | `TenantRepositoryInterface` | `save` | Where what a tenant decided of itself is written, the floor of its logins and the contact it gives its people | `DoctrineTenantRepository` (application) |
 | `AmbientTenantInterface` | `provide` | The tenant of the unit of work in progress, for what is not a use case, such as a column type; it names that tenant or throws | `TenantProvider` (application) |
 | `LinkedIdentityRepositoryInterface` | `find`, `save` | A linked identity by its provider and its subject | `DoctrineLinkedIdentityRepository` (application) |
@@ -71,7 +78,8 @@ being in it, and a list a role switches takes as well the services of that role 
 | Port | Methods | What it answers | Wired to |
 |---|---|---|---|
 | `GroupRepositoryInterface` | `findByName`, `save` | The groups of a tenant, by their exact name | `DoctrineGroupRepository` (application) |
-| `GroupMembershipRepositoryInterface` | `save`, `remove` | Where a membership is written and taken back | `DoctrineGroupMembershipRepository` (application) |
+| `GroupMembershipRepositoryInterface` | `save`, `remove` | Where a membership is written and taken back, `remove` answering false when another write took it back first | `DoctrineGroupMembershipRepository` (application) |
+| `VersionRaisesInterface` | `raiseThePersons`, `raiseTheGroups` | The versions of the other side of a membership, raised once the unit of work that changed it is committed, by an increment of their own recorded in that unit and retried (RFC 7644 §3.14, RFC 9110 §8.8.1) | `QueuedVersionRaises` (application), on the transport `version_raises`, a queue of the database |
 | `GroupsOfAPersonInterface` | `of` | The memberships of one person with their sources | `DoctrineGroupMembershipRepository` (application) |
 | `GroupsOfATenantInterface` | `of`, `find` | The groups of a tenant, all of them or one by its identifier | `DoctrineGroupRepository` (application) |
 | `MembersOfAGroupInterface` | `membersOf`, `countMembersOf` | The members of one group a page at a time, or how many it holds, which delivers none of them | `DoctrineGroupMembershipRepository` (application) |
@@ -87,6 +95,8 @@ being in it, and a list a role switches takes as well the services of that role 
 | `PasswordHasherInterface` | `hash`, `verify`, `needsRehash` | What a use case does with a password | `PasswordHasherRegistry` (core) |
 | `AlgorithmPasswordHasherInterface` | `supports`, `hash`, `verify`, `needsRehash` | A hasher of named algorithms, which only the registry calls | `NativePasswordHasher` and `Pbkdf2PasswordHasher`, which verifies the PBKDF2 hashes an import brings and makes none (core), tagged |
 | `PasswordAlgorithmsInterface` | `all`, `named`, `defaultAlgorithm` | The algorithms a hash may name, the first naming the hasher of every new one | `WiredPasswordAlgorithms` (core) |
+| `PasswordsHashedAsTypedInterface` | `remainIn` | Whether a tenant still holds a password hashed as it was typed, before the OpaqueString profile applied (RFC 8265 §4.2): until none is left, the sign-ins of the tenant verify both forms | `DoctrineCredentialRepository` (application) |
+| `CanCountPasswordsHashedAsTypedInterface` | `countIn` | How many of them a tenant holds | `DoctrineCredentialRepository` (application) |
 | `PasswordAttemptLimiterInterface` | `attempt`, `reset` | How many passwords may be tried on a person in a window, counted atomically and shared by every process of a deployment | `RateLimitedAttempts` (application), five a minute, under the locks of the database |
 | `CodeAttemptLimiterInterface` | `mayAttempt`, `attempt` | How many codes a person may try in a window, counted the same way | `RateLimitedAttempts` (application), five a minute, under the locks of the database |
 | `TotpUsesInterface` | `acceptStep`, `spendBackupCode` | The use of a code of an authenticator application or of a backup code, recorded atomically: of two requests presenting one code at once, one is accepted and the other refused as replayed (RFC 6238 §5.2) | `DoctrineTotpUses` (application) |
@@ -108,7 +118,9 @@ being in it, and a list a role switches takes as well the services of that role 
 | `AddressConfirmationRepositoryInterface` | `find`, `unspentOf`, `save`, `forget` | The confirmations of one kind of address a person asked for, each kind in a store of its own | `DoctrineEmailConfirmationRepository` and `DoctrinePhoneNumberConfirmationRepository` (application) |
 | `AddressConfirmationSenderInterface` | `send` | Where the code and the link of a confirmation go, to the address they establish and to it alone | `QueuedAddressConfirmationSender` (application), which puts it on the lane of notifications |
 | `ConfirmationSendLimiterInterface` | `spend` | How many confirmations go out for a person and to an address, each counted on a budget of its own, atomically and for every process of a deployment | `RateLimitedConfirmationSends` (application), from the `BEFFROI_CONFIRMATION_SENDS_*` variables |
-| `CredentialChangeNotifierInterface` | `tell` | Where a change to the ways a person signs in is handed once it is done, to be [told to that person](../../administrators/people/credentials/index.md#what-the-person-is-told): the act, the kind of the credential when it changed one, when, and the person, and no identifier of what changed | `QueuedCredentialChangeNotifier` (application), which puts it on the lane of notifications |
+| `CredentialChangeNotifierInterface` | `tell` | Where a change to the ways a person signs in, or to the address or the phone number that reach her, is handed once it is done, to be [told to that person](../../administrators/people/credentials/index.md#what-the-person-is-told): the act, the kind of the credential or the claim it changed, when, and the person, and no identifier nor value of what changed; told at the moment it is given, at once when none is | `QueuedCredentialChangeNotifier` (application), which puts it on the lane of notifications |
+| `ReplacedChannelNotifierInterface` | `tellTheReplaced` | Where a change of the address or of the phone number is handed to be told to the one it replaced, which no longer reaches the person once the change is written; a change that replaced none is told to none | `QueuedCredentialChangeNotifier` (application) |
+| `ChannelChangeWindowInterface` | `toldAt`, `toldToTheReplacedAt` | When a change of a channel is told, counted in windows for the channels of the person and for each value replaced apart: at once for the change that opens a window, at its end for the next one, with that one for any other; it throws when the window cannot be counted, and the change is then told at once | `RateLimitedChannelChangeWindow` (application), two changes an hour, from constants no configuration reaches |
 
 ## Sessions
 
@@ -164,6 +176,7 @@ being in it, and a list a role switches takes as well the services of that role 
 | `ActsOfAPersonInterface` | `lastOf`, `everyActOf` | The acts of one person, the last of some names or all of them in pages | `DoctrineJournal` (application) |
 | `CanPageActsOfAPersonInterface` | `pageOfActs` | One page of the journal of a person | `DoctrineJournal` (application) |
 | `CanCountActsInterface` | `countActsSince` | How many acts of each name the journal of a tenant holds since a moment, and nothing of whose they are | `DoctrineJournal` (application) |
+| `HoldsActsNamingNoAuthorInterface` | `holdsActsNamingNoAuthor` | Whether, among the acts a question asks, the journal of a person holds one written before acts named their author, which no kind of author lists | `DoctrineJournal` (application) |
 | `ChainOfRowsInterface` | `lockedHead`, `head`, `linkedAfter`, `rowsOutsideTheChain`, `forgetUpTo` | The three chains of a tenant, the journal, the history of the claims and what clients were given: each row linked to the one before it, its head locked while a row is appended, read back to be checked, and forgotten from its start past its retention | `DoctrineChains` (application) |
 | `RelinkableChainsInterface` | `relink` | A chain linked again as the database holds it, once a person has read what its check found; refused when the store may not rewrite its links | `DoctrineChains` (application) |
 | `SignedCheckpointsInterface` | `last`, `keep` | The last signed head of each chain, kept where the role of the database cannot write | `FileChainCheckpoints` (application), beside the keys of the tenant |
@@ -183,7 +196,8 @@ The bridge of the core holds nineteen stores in memory, for tests and for an int
 the core without the stores of the application: `InMemoryUserRepository`, `InMemoryCredentialRepository`,
 `InMemoryAuthenticationSessionRepository`, `InMemoryTenantKeyRepository` and their siblings; the journal and the
 chains have none. Beside them, `InMemoryTotpUses` and `InMemoryPasskeyUses` record the use of a code or a passkey
-on the credential they are handed. The bridge holds three implementations that answer nothing, `NullBreachedPasswords`,
+on the credential they are handed, and `InMemoryVersionRaises` raises the versions of the other side of a
+membership at once. The bridge holds three implementations that answer nothing, `NullBreachedPasswords`,
 which asks no list, `NullGeoLocator`, which finds no place, and `NullUserAgentParser`, which reads no device, two
 sources fixed for tests, `FixedUuidGenerator` and `FixedRandomness`, and the clock of the platform,
 `PlatformMonotonicClock`. The protocol has ports of its own, which [the ports of the protocol](../oidc/ports.md)
