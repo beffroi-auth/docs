@@ -366,8 +366,12 @@ nav:
           - administrators/people/authentication-sessions.md
           - administrators/people/groups.md
           - administrators/people/linked-identities.md
+          - administrators/people/journal.md
       - SCIM:
           - administrators/scim/index.md
+          - administrators/scim/endpoints.md
+          - administrators/scim/directory.md
+          - administrators/scim/filters.md
   - Users:
       - users/index.md
       - users/signing-in.md

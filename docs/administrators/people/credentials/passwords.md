@@ -53,9 +53,24 @@ its issuing as well. A disabled account gets no ticket.
 
 ## What a password has to be
 
-A prospective password is refused rather than warned about when it is too short, longer than 4096 bytes, too easy
-to guess, or held by a list of compromised values. Nothing else is asked of it: it is never refused for holding
-no digit, no capital or no symbol, the composition rules NIST SP 800-63B §3.1.1.2 asks a verifier not to impose.
+**A password is prepared by the OpaqueString profile of PRECIS** (RFC 8265 §4.2), the profile RFC 7644 §5 asks of a
+`password`, wherever it is set or typed: at the console, on the page of the account, through a password ticket and
+at the sign-in. Every space of Unicode, a no-break space or an ideographic space among them, becomes a space, and
+the password is brought to Normalization Form C, so a letter written with a combining accent is the composed one;
+its case and its width are kept. What the rules below measure, what is hashed and verified, and what the list of
+compromised passwords is asked about is that form, and the confirmation is compared to it, so a password is one
+password however it is typed.
+
+The profile refuses a password that holds a control character, an ignorable code point, such as the variation
+selector U+FE0F that follows many emoji or the zero width joiner inside an emoji made of several, a code point
+Unicode does not assign, or one of private use: "This password contains an invisible character or an emoji made of
+several symbols. Choose another one." What it admits follows the version of Unicode of the PHP that runs it, so
+every process of a deployment runs the same image.
+
+A prospective password is refused rather than warned about when it is empty, too short, longer than 4096 bytes as
+typed or once prepared, too easy to guess, or held by a list of compromised values. Nothing else is asked of it: it
+is never refused for holding no digit, no capital or no symbol, the composition rules NIST SP 800-63B §3.1.1.2 asks
+a verifier not to impose.
 
 **How short is too short is two numbers**, and the floor of the logins of the tenant decides which one applies.
 NIST SP 800-63B §3.1.1.2 asks fifteen characters of a password that is the whole of a login and lets a verifier
@@ -98,8 +113,8 @@ BEFFROI_BREACHED_PASSWORDS_TIMEOUT=2
 | `BEFFROI_BREACHED_PASSWORDS_ENDPOINT` | empty | A range endpoint in the shape of Pwned Passwords, to which the first five hexadecimal characters of the SHA-1 of a password are appended. Empty, nobody is asked |
 | `BEFFROI_BREACHED_PASSWORDS_TIMEOUT` | `2` | How long one request to the list may take, in seconds with decimals, the whole exchange; 0.1 at the least |
 
-**The list is asked by range.** The first five hexadecimal characters of the SHA-1 of the password go out, the
-thirty-five that are left are compared locally against every suffix the range answers, the answer is asked
+**The list is asked by range.** The first five hexadecimal characters of the SHA-1 of the prepared password go out,
+the thirty-five that are left are compared locally against every suffix the range answers, the answer is asked
 padded so that its length says nothing of the range either, and no API key is needed. Nothing of the person who
 typed it goes with the request.
 
@@ -115,10 +130,10 @@ answered without anything leaving.
 ## A password already in use
 
 A password that passed every rule the day it was written turns up in a list published a month later. So, after a
-login verified the password, a login that goes on to a code included, the SHA-1 of what was typed is handed to a
-lane that no sign-in waits on, when the deployment names a list and the password was not looked up in the last
-thirty days. What the lane learns is written on the password: found, with the date, or not found. A list that
-could not be asked writes nothing: the lane tries again, the password stays due, and the next login asks again.
+login verified the password, a login that goes on to a code included, the SHA-1 of the prepared password is handed
+to a lane that no sign-in waits on, when the deployment names a list and the password was not looked up in the last
+thirty days. What the lane learns is written on the password: found, with the date, or not found. A list that could
+not be asked writes nothing: the lane tries again, the password stays due, and the next login asks again.
 
 What the list was found to hold is read on [the password page of the
 account](../../../operators/application/account.md#what-the-password-page-says) rather than in the one request that
@@ -144,6 +159,22 @@ A hash that is not of the algorithm and the parameters the hasher makes, another
 is replaced at the next successful login, and the act `password.rehashed` goes to the journal of the person: the
 password did not change, its hash did.
 
+**A hash of the bytes as they were typed**, rather than of the prepared password, is marked so, `hashed_as_typed`.
+While the tenant holds one, every sign-in of the tenant verifies the prepared form, then the bytes as typed when
+they differ, whatever the account. The sign-in of a person whose hash is marked so replaces it by a hash of the
+prepared form, `password.rehashed`, whichever form verified, so that none is left; once none is, one form is
+verified. `beffroi:doctor` counts the ones the tenant still holds.
+
+## A password the profile refuses
+
+A password set as it was typed may hold what the profile refuses. It verifies against no hash, not even a hash of
+those very bytes, so its holder no longer signs in with it, and the login page answers them as it answers a wrong
+password. Each attempt is an act of their [journal](../journal.md), `authentication.failed` by an unauthenticated
+caller, written with the reason `disallowed_character`, which no answer of the administration API carries. An
+administrator gives them a password ticket, `p` in the Users section of the [terminal
+client](../../terminal-client.md#users) or `POST /users/{id}/password-ticket`, and they set a password the profile
+admits.
+
 No command takes a hash: a password is set from its value, and a person who has none is given a passkey by an
 [enrolment ticket](passkeys.md#a-first-passkey-from-a-ticket), a password by a password ticket, or signs in
 through their organisation. An
@@ -158,17 +189,20 @@ The login page and the use case of the core play one order, written once:
 
 1. A tenant whose floor reads nothing a password proves refuses every password, before anybody is named and
    without paying a hash, the answer depending on nobody's account.
-2. The person is named by the username typed. A username nobody holds is refused.
+2. The person is named by the username typed, [under any spelling](../users.md#the-username) the profile of
+   usernames makes one. A username nobody holds is refused.
 3. The attempt is counted against that person: five in a sliding window of one minute, the sixth refused. A
    username nobody holds is counted nowhere, so a limiter cannot be filled with what an attacker types.
-4. The hash is verified. A refusal reached before this step, an unknown username, too many attempts or a person
-   who holds no password, still pays the verification of a hash the hasher made of a value nobody knows, so the
-   time of the answer does not say whether the account exists. A hash the hasher would replace, of another
-   algorithm or other parameters, is verified in no less time than that decoy takes, measured in the process
-   that answers, so its answer does not say it either.
+4. A password the profile refuses is refused, then the hash is verified. A refusal reached before this step, an
+   unknown username, too many attempts, a person who holds no password or a password the profile refuses, still
+   pays the verification of a hash the hasher made of a value nobody knows, once for each form a password of the
+   tenant is verified under, so the time of the answer does not say whether the account exists. A hash the hasher
+   would replace, of another algorithm or other parameters, is verified in no less time than that decoy takes,
+   measured in the process that answers, so its answer does not say it either.
 5. A disabled account, and a person of a federated domain, are refused after the password, as a wrong password is.
 6. The count of attempts is emptied, the password dated as used and stored again when its hash is not the one the
-   hasher makes, and the act `password.used` written. A person who holds an active TOTP is then held at the code page rather than signed in:
+   hasher makes or is of the bytes as typed, and the act `password.used` written. A person who holds an active TOTP
+   is then held at the code page rather than signed in:
    [authentication sessions](../authentication-sessions.md#opening-one) say what follows.
 
 Every refusal of these steps is announced with the request it came from, and written to the journal as a refused

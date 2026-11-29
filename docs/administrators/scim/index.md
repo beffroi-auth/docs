@@ -1,42 +1,46 @@
 ---
 title: SCIM
-status: draft
-description: Receiving what a directory pushes, and keeping it synchronised. Planned, not implemented.
+description: Provisioning from a directory under SCIM 2.0, what an instance serves of it, the directory the operator declares, and what is not built.
 ---
 
 # SCIM
 
-!!! warning "Not implemented yet"
+SCIM 2.0 (RFC 7643, RFC 7644) is how a directory, Microsoft Entra ID or Okta among them, pushes the persons and the
+groups of an organisation into a provider, keeps them in step and deactivates them the day they leave, so that
+nobody creates a person by hand. Beffroi is the service provider of the protocol, the side a directory pushes to.
 
-    No SCIM endpoint is served at this point. This page says what is decided, so that nobody has to guess
-    from an empty section. It will be replaced by the documentation of the endpoints the day they exist.
+!!! warning "A directory cannot push anything yet"
 
-SCIM is how a directory pushes its people into a provider instead of being asked for them: Entra ID and
-Okta both speak it, and for a company already running one, provisioning through SCIM is what makes an
-identity provider usable without anyone creating a single user by hand.
+    The endpoints are served behind their switch and read the body of a request, but none of them reads or writes a
+    person or a group: the token a directory authenticates with, and the resources it writes, are not built. Every
+    request is answered with an error.
 
-## What it will serve
+## What is built
 
-The receiving half, first: `/Users` and `/Groups` as RFC 7644 defines them, over the schema of RFC 7643.
-Beffroi is the target of the provisioning, which is what Entra and Okta know how to drive, and what their
-own validators judge.
+| Part | State |
+|---|---|
+| The package `beffroi/scim` | The reading of the body of a request and of its names, and the filter language of RFC 7644 §3.4.2.2 within its bounds. Its sources are in the monorepo `beffroi-auth/beffroi`, mirrored read only into `beffroi-auth/scim` |
+| [The endpoints](endpoints.md) under `/scim/v2` | Served once the operator turns them on, each answering an error document: `501` for what it would do, after the body of a write is read within its bounds |
+| [The directory](directory.md) | Declared by the operator, with its name and the domains it answers for. The core holds the rules of a person it creates, the source they name and the author of the act |
+| [Filters](filters.md) | In the package. No endpoint reads a `filter` |
+| The token of a directory | Not built: no request names a directory, and none is asked for a token |
+| The resources a directory writes | Not built: creating, reading, replacing, patching, deactivating and deleting a person or a group, and the memberships it gives |
+| Discovery, `/ServiceProviderConfig`, `/ResourceTypes` and `/Schemas` | Not built: each answers `501` |
 
-## What is already decided
+## What the identity model holds already
 
-- **Groups carry a source.** The identity model holds, for every membership, where it came from: written in
-  this provider, asserted by an upstream identity provider, or pushed by a directory. A directory may not
-  quietly take over a group somebody created here, and what it pushed must be distinguishable from what was
-  written by hand. That is a property of the [groups](../people/groups.md) model, and it exists before SCIM
-  does.
-- **The provenance model is the one federation uses.** What SCIM pushes and what a federated sign-in brings
-  back are the same question asked twice: who told us this, and may they change it. A person already names
-  the source that created them, and what a source holds a manual description does not change: a directory
-  will be one more source, under the same rule.
-- **The connector is judged from outside.** The success criterion is the Entra and Okta connectors, and their
-  validators, against this provider. Not a test suite of our own.
+- **A membership carries its source**, `local`, `upstream_claims` or `scim`, and an administrator takes back no
+  membership a directory gave ([groups](../people/groups.md#where-a-membership-comes-from)).
+- **A person names the source that created them**, a directory being one of them, and what a source holds, a
+  manual description does not change ([the source](../people/users.md#the-source-that-created-a-person)).
+- **A person and a group count a version and date their last change**, the values `meta.version` and
+  `meta.lastModified` stand for in SCIM (RFC 7644 §3.14, RFC 7643 §3.1). No answer carries them.
+- **A username is compared as RFC 7644 §5 asks of a `userName`**, by the UsernameCaseMapped profile of PRECIS
+  ([the username](../people/users.md#the-username)), and a password is prepared by the OpaqueString profile it asks
+  of a `password` ([passwords](../people/credentials/passwords.md#what-a-password-has-to-be)).
 
-## What it will not do
+## What it does not do
 
-Beffroi will not push to other directories, and will not be a SCIM client. Signing a person in against the
-identity provider of their organisation is federation, not provisioning, and it has [its own
+Beffroi pushes to no other directory and is no SCIM client. Signing a person in against the identity provider of
+their organisation is federation, not provisioning, and it has [its own
 place](../../operators/saml/upstream-identity-providers.md) in the SAML section.
