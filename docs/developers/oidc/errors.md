@@ -83,7 +83,7 @@ token refused because it was not issued here is told so and nothing more.
 | `unsupported_response_mode` | `400` | `/authorize`, `/par` | At the authorization endpoint, in the default mode |
 | `access_denied` | `400` | `/authorize`, when the person refuses on the consent page, the identity provider of their organisation authenticated nobody, or the request names the administration API of the tenant and the person does not administer it; `/token`, when the person denied a device code or a backchannel request | At the authorization endpoint |
 | `login_required` | `400` | `/authorize`, under `prompt=none`, when the person is not signed in as the request demands | Always |
-| `consent_required` | `400` | `/authorize`, under `prompt=none`, when no consent covers the request | Always |
+| `consent_required` | `400` | `/authorize`, under `prompt=none`, when no consent covers the request, which no consent does for a public client sent back to a redirect URI other than HTTPS (RFC 8252 §8.6) | Always |
 | `account_selection_required` | `400` | `/authorize`, when the request asks for an account to be selected, `prompt=select_account`, and the identity provider of the organisation, asked to authenticate again, answers for the person it already holds a session of (OIDC Core §3.1.2.6) | Always |
 | `unmet_authentication_requirements` | `400` | `/authorize`, for an essential `acr` the provider cannot meet | Always |
 | `invalid_request_object` | `400` | `/authorize` and `/par`, for a request object that cannot be read, is not signed as the client registered, or does not verify (RFC 9101 §6.3) | Never: a page at the authorization endpoint |

@@ -74,8 +74,10 @@ answer carries no secret. PKCE is what protects it, and a public client cannot b
 
 A native application receives its code on the loopback interface, named by its IP literal, `127.0.0.1` or
 `[::1]`, and never by a name (RFC 8252 §8.3), on whatever port it opened: for a public client, a loopback
-redirect URI is the one comparison that ignores the port (RFC 8252 §7.3). A custom URI scheme is refused
-(RFC 8252 §7.1), so a mobile application registers an `https` URI it claims (RFC 8252 §7.2).
+redirect URI is the one comparison that ignores the port (RFC 8252 §7.3). Since any program of the machine can
+listen there, the person is asked for her consent at every request such a client sends back to the loopback
+interface (RFC 8252 §8.6). A custom URI scheme is refused (RFC 8252 §7.1), so a mobile application registers an
+`https` URI it claims (RFC 8252 §7.2), on which a consent in force is read as for any client.
 
 ## What the provider refuses
 

@@ -8,7 +8,7 @@ description: When a person is asked what a client may obtain, what the consent p
 A consent is what a person agreed to let one client obtain about them: a set of scopes, the claims agreed to
 by name, and the [authorization details](authorization-details.md) the client asked for beyond them. It is
 recorded once per person and client, and a request that asks for no more than it covers is answered without
-asking again. A person reads their consents and takes any of them back from [the pages of their
+asking again, unless it comes from a public client sent back to a redirect URI that proves nothing of it. A person reads their consents and takes any of them back from [the pages of their
 account](../../operators/application/account.md), an operator does the same at the console, and an administrator through the
 administration API.
 
@@ -24,6 +24,13 @@ The question is asked during an [interaction](interactions.md), once the person 
 - **Any other client** is asked about when no consent of this person is in force for it, when the one in
   force does not cover every scope of the request, every authorization detail of it or every claim it asks
   for by name, and whenever the request says `prompt=consent`.
+- **A public client sent back to a redirect URI other than HTTPS**, the loopback interface, is asked about at
+  every request, whatever consent is in force: any program of the machine can take its `client_id`, listen
+  on a loopback port and receive the code, so the redirect URI proves nothing of who receives it
+  (RFC 8252 §7.3, §8.6). The consent given on such a request is recorded as any other, and a request of the
+  same client on an HTTPS redirect URI, like any request of a confidential client, keeps the consent in
+  force. Such a client cannot be declared `requires_consent: false`: the start fails, naming the client, the
+  redirect URI and RFC 8252 §8.6.
 - **With `prompt=none`**, a request that would have shown the page is answered `consent_required` at the
   redirect URI instead (OIDC Core §3.1.2.6).
 

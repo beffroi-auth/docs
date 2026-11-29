@@ -97,7 +97,7 @@ page the configuration declares, or a software statement signs, is shown whereve
 |---|---|
 | `redirect_uris` | Where the answer of the authorization endpoint may go, compared byte for byte with the `redirect_uri` of a request (RFC 6749 §3.1.2.3) |
 | `post_logout_redirect_uris` | Where a browser may be sent after a logout, compared the same way |
-| `initiate_login_uri` | Where the provider sends a browser to have this client begin a login (OIDC Core §4), from `/initiate-login?client_id=...`, with the `iss` of the tenant, and the `sub` of the person signed in as `login_hint` only when the client may be told of her: she gave it a consent still in force, or the configuration declares it `requires_consent: false`. HTTPS, on a loopback host as anywhere else |
+| `initiate_login_uri` | Where the provider sends a browser to have this client begin a login (OIDC Core §4), from `/initiate-login?client_id=...`, with the `iss` of the tenant, and the `sub` of the person signed in as `login_hint` only when the client may be told of her: the configuration declares it `requires_consent: false`, or she gave it a consent still in force and the client is confidential or registers HTTPS redirect URIs only (RFC 8252 §8.6). HTTPS, on a loopback host as anywhere else |
 
 ### What it may ask for
 
@@ -141,7 +141,7 @@ page the configuration declares, or a software statement signs, is shown whereve
 | `userinfo_encrypted_response_alg`, `userinfo_encrypted_response_enc` | Its UserInfo answer encrypted to one of its keys |
 | `authorization_signed_response_alg` | The algorithm of its [signed authorization responses](response-modes.md). Left out, `RS256` |
 | `authorization_encrypted_response_alg`, `authorization_encrypted_response_enc` | Its signed authorization responses encrypted to one of its keys |
-| `requires_consent` | *Deployment.* `true` by default. `false` names a first-party application, which no [consent page](consent.md) is shown for |
+| `requires_consent` | *Deployment.* `true` by default. `false` names a first-party application, which no [consent page](consent.md) is shown for, and is refused at the start for a public client that registers a redirect URI other than HTTPS (RFC 8252 §8.6) |
 
 What encryption a client may register, and which of its keys a document is addressed to, is on [the page
 about encryption](tokens/encryption.md).
