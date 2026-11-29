@@ -22,7 +22,7 @@ are read from the query of a `GET` and from the form body of a `POST`.
 |---|---|
 | `id_token_hint` | An ID token the provider issued: signed by a key the tenant publishes, with no `typ` in its header, its `iss` the issuer, a `sub`, an `exp`, an `iat` and an `auth_time`, and a `sid` when it carries one ([ID tokens](tokens/id-tokens.md#where-an-id-token-comes-back)). Its `exp` is not compared with the clock, a hint describing a session that may be long past. It names the client, by the first of its audiences that is a client of the tenant |
 | `client_id` | The client, when the request names it. With a hint, it must be one of the audiences of the hint |
-| `post_logout_redirect_uri` | Where the browser goes once the logout is done: one of the `post_logout_redirect_uris` the client registered, compared byte for byte (§3). It needs a client, named by the hint or by `client_id` |
+| `post_logout_redirect_uri` | Where the browser goes once the logout is done: one of the `post_logout_redirect_uris` the client registered, compared byte for byte (§3), the port of a loopback address on `127.0.0.1` or `[::1]` aside ([clients](clients.md#the-addresses-a-client-registers)). It needs a client, named by the hint or by `client_id` |
 | `state` | Given back with the redirection, printable ASCII |
 | `ui_locales` | The language of the pages the browser is shown, 100 language tags at most |
 | `logout_hint` | Read as text without control characters, and carried to the confirmation page. It decides nothing |
@@ -64,9 +64,10 @@ is signed out. When no client of the session registered a front-channel URI and 
 in under it, the browser goes straight there, with a `302` to the `post_logout_redirect_uri` when there is
 one.
 
-The confirmation page names, in its `form-action`, the origin of the `post_logout_redirect_uri` and of the
-single logout service of each SAML service provider the chain would go to: a browser checks that directive
-over every redirection of a submission.
+The confirmation page names, in its `form-action`, the origin of the `post_logout_redirect_uri`, or its scheme
+for a private-use URI, which has no origin (CSP Level 3 §2.3.1), and the origin of the single logout service
+of each SAML service provider the chain would go to: a browser checks that directive over every redirection of
+a submission.
 
 **A request posted from another site** arrives without the session cookie, which is `SameSite=Lax`, and
 would find no session to end. The provider posts it again from its own origin first, so that the session it
@@ -168,8 +169,8 @@ that resolves to a private, loopback, link-local or reserved address is not call
 
 A client that refuses the token, one still out of reach when the schedule runs out, and one whose token could
 not be issued by then are given up on, and that is said, never kept quiet: an act of the journal,
-`logout_token.given_up`, naming the client and the person, and the administrator who ended the session when
-one did, so that somebody can see that a client was left believing its user signed in.
+`logout_token.given_up`, naming the client, the person, and the [author](../core/authors.md) who ended the
+session, so that somebody can see that a client was left believing its user signed in.
 
 Five variables set the schedule of the delivery, here at the values of the image
 ([configuration](../../operators/application/configuration.md#notifications)):
@@ -228,7 +229,10 @@ operator at the console, may still end it, and its end is then announced as any 
 ## Every end of a session revokes what was issued under it
 
 However a session ends, the refresh tokens issued under it are revoked, rotated ones included, and its opaque
-access tokens removed, on the lane of the events and dated by the end. The provider does not wait for that
+access tokens removed, in one transaction on the lane `async_priority_medium`, dated by the end. Each client that
+lost a token there is one act of the person, `session_tokens.revoked`, naming the author of the end and how many
+refresh tokens and opaque access tokens the client lost, written once however many times the lane runs it. The
+provider does not wait for that
 lane to refuse them: it reads the session itself, so from the moment the session ended, UserInfo and
 introspection refuse every access token of it, an `at+jwt` included by its `sid`, and the token endpoint
 refuses its refresh tokens and its codes not exchanged yet with `invalid_grant`. A refresh token of the

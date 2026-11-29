@@ -160,11 +160,48 @@ logout services of the identity provider refuse every message, nobody being decl
 | `GET` `POST` | `/saml/slo` | `beffroi_interaction_saml_single_logout` | Single logout, a request or an answer, over both bindings, SAML Profiles §4.4 |
 | `GET` | `/saml/slo/continue` | `beffroi_interaction_saml_single_logout_continue` | The next step of a logout the provider tells the service providers of a session about |
 | `GET` | `/saml/sp/metadata` | `beffroi_protocol_saml_service_provider_metadata` | The metadata of the service provider of the tenant, whose URL is its entity ID unless the deployment names another |
-| `GET` | `/saml/sp/metadata/{identityProvider}` | `beffroi_protocol_saml_service_provider_metadata_for_identity_provider` | The same, with the encryption certificates meant for one upstream identity provider, named by its entity ID in base64url |
+| `GET` | `/saml/sp/metadata/{identityProvider}` | `beffroi_protocol_saml_sp_metadata_for_identity_provider` | The same, with the encryption certificates meant for one upstream identity provider, named by its entity ID in base64url |
 | `GET` | `/saml/sp/sign-on` | `beffroi_interaction_saml_upstream_sign_on` | Where the login page sends a browser to an upstream identity provider, under a reference drawn for that login |
 | `POST` | `/saml/sp/acs` | `beffroi_interaction_saml_assertion_consumer_service` | The assertion consumer service, over HTTP-POST, SAML Profiles §4.1.4 |
 
 [:beffroi-arrow-right: SAML 2.0](../../operators/saml/index.md)
+
+## SCIM 2.0
+
+The routes of SCIM are under `/scim/v2`, the version segment right before the endpoint (RFC 7644 §3.13), and belong
+to the protocol plane. `BEFFROI_SCIM` turns them on, and is off by default: while it is off, every path under
+`/scim/v2` answers `404`, as a path no route serves, whatever its method. While it is on, no token of a directory is
+read yet and no operation is served: a write reads its body within the bounds of
+[the SCIM package](../scim/package.md#reading-a-body), and every route answers the error document of RFC 7644 §3.12,
+`501` once nothing else refused the request. [The endpoints of SCIM](../../administrators/scim/endpoints.md) say what
+each route answers.
+
+| Method | Path | Route | Specification |
+|---|---|---|---|
+| `GET` | `/scim/v2/Users` | `beffroi_protocol_scim_users` | RFC 7644 §3.4.2 |
+| `POST` | `/scim/v2/Users` | `beffroi_protocol_scim_user_creation` | RFC 7644 §3.3 |
+| `GET` | `/scim/v2/Users/{id}` | `beffroi_protocol_scim_user` | RFC 7644 §3.4.1 |
+| `PUT` | `/scim/v2/Users/{id}` | `beffroi_protocol_scim_user_replacement` | RFC 7644 §3.5.1 |
+| `PATCH` | `/scim/v2/Users/{id}` | `beffroi_protocol_scim_user_patch` | RFC 7644 §3.5.2 |
+| `DELETE` | `/scim/v2/Users/{id}` | `beffroi_protocol_scim_user_deletion` | RFC 7644 §3.6 |
+| `GET` | `/scim/v2/Groups` | `beffroi_protocol_scim_groups` | RFC 7644 §3.4.2 |
+| `POST` | `/scim/v2/Groups` | `beffroi_protocol_scim_group_creation` | RFC 7644 §3.3 |
+| `GET` | `/scim/v2/Groups/{id}` | `beffroi_protocol_scim_group` | RFC 7644 §3.4.1 |
+| `PUT` | `/scim/v2/Groups/{id}` | `beffroi_protocol_scim_group_replacement` | RFC 7644 §3.5.1 |
+| `PATCH` | `/scim/v2/Groups/{id}` | `beffroi_protocol_scim_group_patch` | RFC 7644 §3.5.2 |
+| `DELETE` | `/scim/v2/Groups/{id}` | `beffroi_protocol_scim_group_deletion` | RFC 7644 §3.6 |
+| `GET` | `/scim/v2/ServiceProviderConfig` | `beffroi_protocol_scim_service_provider_config` | RFC 7644 §4, RFC 7643 §5 |
+| `GET` | `/scim/v2/ResourceTypes` | `beffroi_protocol_scim_resource_types` | RFC 7644 §4, RFC 7643 §6 |
+| `GET` | `/scim/v2/ResourceTypes/{name}` | `beffroi_protocol_scim_resource_type` | RFC 7644 §4, RFC 7643 §6 |
+| `GET` | `/scim/v2/Schemas` | `beffroi_protocol_scim_schemas` | RFC 7644 §4, RFC 7643 §7 |
+| `GET` | `/scim/v2/Schemas/{urn}` | `beffroi_protocol_scim_schema` | RFC 7644 §4, RFC 7643 §7 |
+| any | `/scim/v2/Bulk` | `beffroi_protocol_scim_bulk` | RFC 7644 §3.7, never served |
+| any | `/scim/v2/.search` | `beffroi_protocol_scim_search` | RFC 7644 §3.4.3, never served |
+| any | `/scim/v2/Users/.search` | `beffroi_protocol_scim_user_search` | RFC 7644 §3.4.3, never served |
+| any | `/scim/v2/Groups/.search` | `beffroi_protocol_scim_group_search` | RFC 7644 §3.4.3, never served |
+| any | `/scim/v2/Me` | `beffroi_protocol_scim_me` | RFC 7644 §3.11, never served |
+
+[:beffroi-arrow-right: SCIM](../../administrators/scim/index.md)
 
 ## The administration plane
 

@@ -117,8 +117,8 @@ code](grants/authorization-code.md)).
 
 `redirect_uri` is required, and compared byte for byte with the redirect URIs the client registered (RFC 6749
 §3.1.2.3): a trailing slash, the case of a letter or a parameter of the query make another URI. The one
-exception is the loopback redirection of a public native client, whose port may differ (RFC 8252 §7.3),
-which [clients](clients.md) describes. The answer goes to the URI the request named, the parameters added to
+exception is the loopback redirection of a native client on `127.0.0.1` or `[::1]`, whose port may differ
+(RFC 8252 §7.3), which [clients](clients.md#the-addresses-a-client-registers) describes. The answer goes to the URI the request named, the parameters added to
 the query it already has, and the token request repeats that URI exactly.
 
 ## The answer

@@ -69,21 +69,26 @@ it with.
 ### A signed answer
 
 A request whose `Accept` header names `application/token-introspection+jwt` is answered with a JWT of that
-type (RFC 9701 §4, §5), whatever the client registered:
+type (RFC 9701 §4, §5). A client that registered `introspection_encrypted_response_alg` and
+`introspection_encrypted_response_enc` (RFC 9701 §6) is answered that JWT encrypted to one of its keys, a nested
+JWT, whatever its `Accept` header asks: what it registered binds it, as for UserInfo.
 
 | Where | Member | Value |
 |---|---|---|
 | Header | `typ` | `token-introspection+jwt` |
-| Header | `alg`, `kid` | The algorithm the provider signs with by default, `RS256` in the application, and the key that signed |
+| Header | `alg`, `kid` | The algorithm the client registered in `introspection_signed_response_alg`, or, when it names none, `RS256` while the tenant holds a key for it and otherwise the first algorithm the tenant holds one for; and the key that signed |
 | Claims | `iss` | The issuer |
 | Claims | `aud` | The client that asked |
 | Claims | `iat` | When the request was received |
 | Claims | `token_introspection` | The members above, `{"active": false}` included |
 
-The answer is signed and not encrypted. A resource server verifies it against the JWK Set of the provider,
-whose URL it reads in the `jwks_uri` of the discovery document. The document announces in
-`introspection_signing_alg_values_supported` the one algorithm the answer is signed with, the default one, and
-only while the tenant holds an active key for it.
+Encrypted, the JWE carries `typ` `token-introspection+jwt` too, and `cty` `JWT` (RFC 8725 §3.11, RFC 7519 §5.2),
+and is addressed as [the other encrypted documents](tokens/encryption.md) are. A resource server verifies the
+signature against the JWK Set of the provider, whose URL it reads in the `jwks_uri` of the discovery document.
+The document announces in `introspection_signing_alg_values_supported` every algorithm the tenant holds an active
+key for, and in `introspection_encryption_alg_values_supported` and
+`introspection_encryption_enc_values_supported` the encryption the provider is wired with (RFC 9701 §7). A client
+the configuration declares cannot set these members, and is answered under the defaults.
 
 Either answer is served with `Cache-Control: no-store` and `Pragma: no-cache`, as `application/json` or as
 `application/token-introspection+jwt`.
