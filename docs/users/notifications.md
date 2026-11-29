@@ -9,8 +9,9 @@ The sign-in service of your organisation tells you of two things:
 
 - **Request to approve**: a request waits for your answer on [Pending requests](requests.md);
 - **Change to how you sign in**: a passkey or an authenticator app was added to your account or removed from it, a
-  password was set or changed, a link to add a passkey to your account was issued, or your backup codes were
-  renewed. You are told whoever made the change, you included.
+  password was set or changed, a link to add a passkey to your account was issued, your backup codes were renewed,
+  or [your email address or your phone number changed](#a-change-of-your-email-address-or-phone-number). You are
+  told whoever made the change, you included.
 
 It reaches you by the channels your organisation offers, among **Browsers**, **Email** and **Text message**. An email
 goes only to an email address that is verified, and a text only to a phone number that is verified: [Your
@@ -32,6 +33,24 @@ organisation followed by **a change to how you sign in**.
 
 If you did not make the change: look at [Account activity](activity.md), end the sessions you do not recognise on
 [Open sessions](sessions.md), and contact your organisation.
+
+## A change of your email address or phone number
+
+Your email address or your phone number changes when it is added, replaced or removed, and when it stops being
+verified. Confirming it changes nothing, and nor does the same email address written with other capitals.
+
+The message says **The email address of your account was changed on**, or **The phone number of your account was
+changed on**, followed by the date, then the same lines as any other change. It names neither the previous value nor
+the new one.
+
+It goes to every channel of your account. It also goes to the address or the number the change replaced, by email or
+by text message as your organisation sends them, when that one was verified until the change: you hear of it there
+even when somebody else took your address or your number. An email to the previous address is encrypted to the key
+you gave for it, if you gave one on [Encrypted email](information.md#encrypted-email).
+
+When your email address changes several times within an hour, the first change is told at once, the second at the end
+of that hour, and the ones after it in that hour send no message of their own. The same holds for your phone number,
+and for each address or number a change replaced.
 
 ## A message that could not be delivered
 

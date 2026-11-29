@@ -30,7 +30,8 @@ The line of the browser you are reading the page on says **this browser**.
   more than one session is open.
 
 What the applications were given under an ended session is withdrawn, and those that can be told are told.
-[Allowed applications](applications.md) says what remains valid until it expires.
+[Account activity](activity.md) lists **Application signed out with the session**, with its name, for each application
+that lost its access that way. [Allowed applications](applications.md) says what remains valid until it expires.
 
 Some changes end sessions on their own: changing your password ends every session but the one you changed it from,
 and a new password or a new authenticator app set up from a link your organisation sent ends every session of your

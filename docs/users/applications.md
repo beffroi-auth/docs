@@ -77,4 +77,4 @@ requests](requests.md). As the page says, **Access already issued stays valid un
 it.** The next time the application asks, the page **Authorise** asks you again.
 
 Agreeing and taking back are both listed in [Account activity](activity.md), as **Application allowed** and
-**Application access revoked**.
+**Application access revoked**, with the name of the application.
