@@ -25,7 +25,8 @@ Your organisation decides which details you may correct. They can include your n
 username**, **Date of birth**, **Gender**, **Language**, **Time zone**, **Profile page**, **Picture**, **Website**
 and **Phone number**. Your username, your email address and your postal address are never changed here; ask your
 organisation. When you sign in through your organisation's own sign-in service, the details it fills cannot be
-changed here either: they follow what your organisation holds.
+changed here either: they follow what your organisation holds, and the page says beside each **Held by the identity
+provider** followed by the name of that service.
 
 A detail you may correct is a field. Type in it, and press **Save**, which appears beside the field while you point
 at it or type in it. **Empty a field to remove it.** **Date of birth** takes a full date; when your account holds
@@ -42,8 +43,12 @@ What you choose under **Language** is the language of the pages of your account 
 ## Change history
 
 **Change history** lists, for each change: the **Detail**, what it said **Before**, what it says **After**, **When**
-it changed, and **By**: **You**, or **An administrator of your organisation**, who is never named. **No change yet.**
-means nothing changed. Changes are kept for a period your organisation sets.
+it changed, and **By**: **You**; **An administrator of your organisation**, who is never named; or **This service**,
+when the sign-in service made it at the request of whoever runs it, such as giving your account another username.
+**No change yet.** means nothing changed. Changes are kept for a period your organisation sets.
+
+The fields above the table narrow it: a **Detail**; **By**, which offers **Anyone** and the same choices as
+[Account activity](activity.md#narrowing-the-list); and the dates under **When**.
 
 ## Confirming an email address or a phone number
 
@@ -71,7 +76,10 @@ sent before stays valid, and [Account activity](activity.md) lists **Confirmatio
 | **Too many codes sent. Try again later.** | Type the code you received last, or ask for another one later |
 | **This link was already used, has expired or was replaced. Send a new code from your account.** | Press **Send a code** on **Your information** again |
 
-A phone number you correct yourself is **not verified** until you confirm it.
+A phone number you correct yourself is **not verified** until you confirm it; saving the number exactly as your
+account holds it changes nothing, and it stays as it was. A change of your number, or of your email address, is
+[told to you](notifications.md#a-change-of-your-email-address-or-phone-number), and to the number or the address it
+replaced when that one was verified.
 
 ## Encrypted email
 
