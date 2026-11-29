@@ -14,12 +14,13 @@ the Compose file of the image, [`compose.prod.yaml`](../getting-started/the-stan
 
 `compose.prod.yaml` is one host: the server and the worker beside PostgreSQL, the lanes in the database, and
 Caddy terminating TLS for a public name, with a certificate it obtains itself. A deployment writes two files
-beside it. The first is the `.env` Compose reads, with the five variables the file requires, the role the
-processes connect to the database as, and the name of the second:
+beside it. The first is the `.env` Compose reads, with the tag of the image, the five variables the file
+requires, the role the processes connect to the database as, and the name of the second:
 
 ``` bash
 cat > .env <<EOF
 COMPOSE_FILE=compose.prod.yaml:compose.override.yaml
+BEFFROI_VERSION=0.2.x
 SERVER_NAME=op.example.com
 APP_SECRET=$(openssl rand -hex 32)
 POSTGRES_PASSWORD=$(openssl rand -hex 24)
@@ -179,7 +180,7 @@ header writes it at will: the address is worth what the filtering of the origin 
 
 ## Lists in JSON
 
-Fifteen lists of the configuration are a JSON document each, of the shape the
+Sixteen lists of the configuration are a JSON document each, of the shape the
 [configuration reference](../reference/configuration.md) gives the list. A document fits on one line in single
 quotes, or spreads over several in a literal block. Both processes read the tenant, so its lists are written
 under `x-deployment`:

@@ -43,8 +43,9 @@ configuration](../application/configuration.md) lists the variables.
   if it is not longer than the retirement window of its use. An unknown key is refused at any level of the tree.
 - **required** means the configuration is refused without it. **none** means the option is absent until it
   is written, and the last column says what its absence decides.
-- **A list a variable carries whole**, the trusted issuers, the authorities of software statements and the
-  peers of each SAML role, is one JSON document of the shape its table gives, `{}` for none. Its table gives
+- **A list a variable carries whole**, the directory of the tenant, the trusted issuers, the authorities of
+  software statements and the peers of each SAML role, is one JSON document of the shape its table gives, `{}`
+  for none. Its table gives
   the options of one entry, and their **default** is what an entry gets for an option it leaves out. The two
   sections no variable sets, `clients` and `self_client`, give the default of the tree the same way.
 - **A keyed section** holds one entry per key, and the key is a value, the `iss` of a trusted issuer for
@@ -82,6 +83,18 @@ one the row was written with, as [the tenant](../application/configuration.md#th
 | `passkey_attestation_roots` | `BEFFROI_TENANT_PASSKEY_ATTESTATION_ROOTS` | list of strings | `[]`: none | The roots of the enterprise attestations the tenant admits, one certificate in PEM each, read under `enterprise` only, a root named under `none` or `direct` being refused: an attestation that chains up to one of them carries the serial number of its authenticator (WebAuthn Level 3 §8.2.2) or is refused. A certificate of no certificate authority is refused (RFC 5280 §4.2.1.9), and so is `enterprise` with no root of either list |
 | `passkey_attestation_own_roots` | `BEFFROI_TENANT_PASSKEY_ATTESTATION_OWN_ROOTS` | list of strings | `[]`: none | The authorities of the tenant itself, the ones that sign the identities of its own devices, in PEM, under `enterprise` only. Under them no serial number is asked |
 | `passkey_compromised_models` | `BEFFROI_TENANT_PASSKEY_COMPROMISED_MODELS` | map of AAGUID to a day | `{}`: none | The models whose last status report in the FIDO metadata is a security notification (FIDO Metadata Service v3.1.1 §3.1.4.2) the tenant still enrols under `direct` and `enterprise`, each the AAGUID of its authenticator to the last day it does, as `{"<AAGUID>":"2027-03-31"}`, in UTC and included. A passkey of such a model enrols until then and is marked under alert |
+
+## `directories`
+
+The directory that pushes the persons and the groups of the tenant by SCIM (RFC 7643, RFC 7644), one entry at
+most, keyed by its name: none by default. `BEFFROI_DIRECTORIES` carries the section whole, and `.env` writes
+`{}`. A declaration that does not hold together is refused when the service that reads it is built, which no
+service of the image is yet: [the directory of the tenant](../scim/directories.md).
+
+| Option | Type | Default | What it decides |
+|---|---|---|---|
+| The key | string, plain text of 255 characters at most, never blank | | The name of the directory, what a person reads on the pages of their account beside what it holds of them and in their journal beside what it did, kept exactly as written. It is the identity of the directory, which each person it created names as their source: a directory declared under another name is another directory. A second entry is refused |
+| `domains` | list of strings | required | The e-mail domains the directory answers for, one at least: each a name of the DNS of two labels at least, read without regard to case, a name outside ASCII written as its A-label, and the whole part of an address after its `@`. An address it pushes is verified when its domain is one of them, and unverified otherwise |
 
 ## `keys`
 
@@ -535,3 +548,13 @@ providers](../saml/upstream-identity-providers.md) is how one is declared.
 | `address_parameter` | string | none | The query parameter of its single sign-on service that takes the address a person typed, `login_hint` for Microsoft Entra ID: one to 64 unreserved characters of RFC 3986, and none of the parameters of the binding. Left out, no address is sent |
 | `groups.attribute` | string, not empty | required in the block | The attribute that carries the groups of a person |
 | `groups.map` | map of value to group name | none | The group of the tenant each value of that attribute stands for, compared exactly, 256 values at most. A value the map does not name is no group, and no group is ever created from one |
+
+## `scim`
+
+SCIM 2.0 (RFC 7643, RFC 7644): the endpoints under `/scim/v2`, on the protocol plane, which a directory of the
+tenant pushes its persons and groups to. [SCIM](../scim/index.md) says what each one answers while the
+resources of a directory are not built.
+
+| Option | Variable | Type | In the image | What it decides |
+|---|---|---|---|---|
+| `enabled` | `BEFFROI_SCIM` | boolean | `false` | Whether the tenant serves SCIM, read when the container builds what the module changes. Off, nothing of the module is built, and every path under `/scim/v2` answers `404` as a path the provider does not know, whatever its method |

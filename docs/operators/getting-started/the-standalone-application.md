@@ -35,6 +35,9 @@ Its header lists what it needs and gives every command of the [first start](#the
   which it gives a value: `SERVER_NAME`, the host Caddy serves and obtains a certificate for, which makes the
   issuer `https://<host>`; `APP_SECRET`; `POSTGRES_PASSWORD`, written into a URL as it stands; and
   `BEFFROI_KMS_DSN` with `BEFFROI_KMS_KEY_ID`.
+- **It runs the tag of the image `BEFFROI_VERSION` names**, `0.1.x` when the variable is not set. The image
+  these pages document is `0.2.x`, the tag that follows the branch, which that `.env` names:
+  `BEFFROI_VERSION=0.2.x`.
 - **No client exists until `BEFFROI_REGISTRATION_MODE` is set** in that `.env`: the image declares none, a
   client registers itself (RFC 7591), and while the mode is empty the tenant serves no registration endpoint
   and its discovery document names no `registration_endpoint`. For the clients of an organisation, the mode is
@@ -87,8 +90,9 @@ one messages are sealed to. The worker is therefore started last. Each command r
 `compose.prod.yaml` and its `.env`.
 
 1. **The schema and the tenant.** The server waits for the database, plays the migrations as the role that
-   owns the tables, grants the role the processes connect as when it is another, and writes the row of the
-   tenant its environment describes (`beffroi:tenant:synchronize`) before FrankenPHP starts, every time it
+   owns the tables, grants the role the processes connect as when it is another, writes the row of the
+   tenant its environment describes (`beffroi:tenant:synchronize`) and derives the blind indexes of its
+   persons when they are due (`beffroi:user:reindex --when-due`) before FrankenPHP starts, every time it
    starts:
 
     ``` bash
@@ -137,7 +141,7 @@ one messages are sealed to. The worker is therefore started last. Each command r
     ```
 
 6. **The worker**, once the steps above are done: the same image, running `bin/console messenger:consume` on
-   the schedule and the four lanes of the provider.
+   the schedule, the four lanes of the provider and the queue of the raises of a version.
 
     ``` bash
     docker compose -f compose.prod.yaml up -d --wait
@@ -203,7 +207,9 @@ worker is created and left stopped, because it refuses to start without one.
    software statements the tenant accepts to what their keys publish, and under Vault it writes a new token into
    `BEFFROI_KMS_DSN` when the one there no longer works;
 2. it plays the migrations;
-3. it writes the row of the tenant with `beffroi:tenant:synchronize`;
+3. it writes the row of the tenant with `beffroi:tenant:synchronize`, then derives the blind indexes of the
+   persons when they are due, `beffroi:user:reindex --when-due`, as the image does, and stops on a failure
+   other than the status 3;
 4. it draws the keys of the tenant, the key messages are sealed to first, or checks with the key management
    service that the keys already there still open;
 5. it creates the user `alice` with a verified email address, describes her with the claims of the `profile`,

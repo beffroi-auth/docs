@@ -6,7 +6,7 @@ description: Every variable the application reads and what each one decides, the
 # Configuration
 
 Everything a deployment chooses is an environment variable: the issuer, the key management service, the
-database, the lifetimes, the look of the tenant, the roles it plays and the lists of its policy. The
+database, the lifetimes, the look of the tenant, the roles it plays, its directory and the lists of its policy. The
 configuration files hold what stays the same from one deployment to the next, and the clients.
 
 `apps/beffroi/.env` holds the value an image takes when the deployment names none, and the production image
@@ -75,7 +75,7 @@ file, and plays the migrations and the grant with the URL of the owner, or its f
 | `BEFFROI_DATA_KEY_SECRETS` | not set | The secrets every data key of personal data is bound to its row under, as a JSON list, the one that binds a new row first. Not set, `APP_SECRET` alone binds them. [Operating it](operating.md#data-keys) says how a rotation of `APP_SECRET` uses it |
 | `BEFFROI_LOCALES` | `[]` | The [languages](translations.md) the pages and the messages are served in, as a JSON list, `'["fr","en"]'`, `DEFAULT_LOCALE` among them. `[]` serves every language the application ships. A language without a catalogue, or a list that leaves out `DEFAULT_LOCALE`, is refused. The discovery document announces them in `ui_locales_supported` |
 | `BEFFROI_PLANE` | `provider` | The planes this process serves: `provider` (the interaction and protocol planes), `interaction` or `protocol`, and `administration`, the administration API alone, which the worker of `/etc/frankenphp/administration.Caddyfile` sets. In a process of the interaction or of the protocol plane, a route of the other answers `404` |
-| `BEFFROI_MESSENGER_DSN` | `doctrine://default?queue_name={lane}` | Where the four lanes go: one DSN for the four, `{lane}` in it standing for the name of each lane, so that each is a queue of its own. A DSN that names no `{lane}` is refused when the transport of a lane is built. The value of `.env` is a queue of the table `messenger_messages` per lane, which the transport creates the first time it reaches it. The image carries the transport of no broker, so a deployment of it keeps its lanes in the database. A message that fails stays in the database whatever this names |
+| `BEFFROI_MESSENGER_DSN` | `doctrine://default?queue_name={lane}` | Where the four lanes go: one DSN for the four, `{lane}` in it standing for the name of each lane, so that each is a queue of its own. A DSN that names no `{lane}` is refused when the transport of a lane is built. The value of `.env` is a queue of the table `messenger_messages` per lane, which a migration creates, no transport creating it. The image carries the transport of no broker, so a deployment of it keeps its lanes in the database. A message that fails, and a raise of the version of a person or a group, stay in the database whatever this names ([Messenger](messenger.md#the-contract-of-the-provider)) |
 | `BEFFROI_MTLS_ORIGIN` | empty | The origin of the host that asks for a client certificate, announced in `mtls_endpoint_aliases` (RFC 8705 §5). Empty, the provider serves no mutual TLS: no alias, neither `tls_client_auth` nor `self_signed_tls_client_auth`, and no token bound to a certificate. `tls_client_auth` also needs the next variable |
 | `BEFFROI_MTLS_CERTIFICATE_AUTHORITIES` | `[]` | The certificate authorities whose client certificates `tls_client_auth` accepts (RFC 8705 §2.1), as a JSON list of PEM certificates, `'["-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----\n"]'`. The listener hands the provider the leaf alone, so each is the authority that signs the client certificates itself, intermediate or root: a certificate one of them signed, valid when it is presented and carrying the name its client registered, authenticates that client, and revocation is not checked. A certificate of no certificate authority is refused (RFC 5280 §4.2.1.9). `[]`, `tls_client_auth` is neither announced nor registered, while `self_signed_tls_client_auth` and the tokens bound to a certificate follow `BEFFROI_MTLS_ORIGIN` alone |
 | `GEOIP_LICENSE_KEY` | empty | The licence key of the MaxMind account the GeoLite2 databases are downloaded under. Empty, nothing is downloaded, and every session and every act says an address and no place |
@@ -84,7 +84,7 @@ file, and plays the migrations and the grant with the URL of the owner, or its f
 
 ## The tenant
 
-Fifteen variables are lists of the configuration, seven of them here. Each is a JSON document of the shape the
+Sixteen variables are lists of the configuration, seven of them here. Each is a JSON document of the shape the
 list has in the [configuration tree](../reference/configuration.md), `[]` or `{}` for none. An empty variable
 is no JSON document, and is refused.
 
@@ -186,9 +186,9 @@ Every lifetime is a second at least.
 |---|---|---|
 | `BEFFROI_WEB_PUSH_SUBJECT` | `mailto:operator@op.localhost` | The contact a push service is given (RFC 8292 §2.1), a `mailto:` or `https:` URI at which the operator of the deployment can be reached. Naming one turns [web push](web-push.md) on, and empty turns it off: the tenant then hands out no key and reaches nobody by push. The one of `.env` is the development stack's, so a deployment names its own |
 | `BEFFROI_WEB_PUSH_TIMEOUT` | `3` | The seconds one push is given, a tenth of a second at least |
-| `BEFFROI_MAIL_DSN` | empty | The transport of `symfony/mailer` a mail leaves through, as `smtp://user:password@smtp.example.com:587`: SMTP, `smtp://` or `smtps://`, the one a mail leaves the image through, or the scheme of a bridge the application installs, none in the image. Naming one turns mail on, to the address of a person marked verified and to no other, and empty turns it off: no mail leaves the deployment. A DSN no installed factory reads writes no mail, and the log says why at each one. The relay has click tracking off for the domain a mail is sent from, or it rewrites the link to the page where the person answers |
+| `BEFFROI_MAIL_DSN` | empty | The transport of `symfony/mailer` a mail leaves through, as `smtp://user:password@smtp.example.com:587`: SMTP, `smtp://` or `smtps://`, the one a mail leaves the image through, or the scheme of a bridge the application installs, none in the image. Naming one turns mail on, to the address of a person marked verified, and to the address a change replaced when the person held it verified, and to no other; empty turns it off: no mail leaves the deployment. A DSN no installed factory reads writes no mail, and the log says why at each one. The relay has click tracking off for the domain a mail is sent from, or it rewrites the link to the page where the person answers |
 | `BEFFROI_MAIL_SENDER` | empty | The address a mail is written from, alone or behind a name, as `Example <no-reply@example.com>`. Without one, or with one that is no address, no mail is written, and the log says why at each one |
-| `BEFFROI_SMS_DSN` | empty | The texter transport of `symfony/notifier` a text leaves through, by the scheme of a bridge the application installs, the number or the name it is sent from among the options of the DSN. Naming one turns SMS on, to the number of a person marked verified and to no other, and empty turns it off. The image installs the bridge of Sweego and no other, `sweego://API_KEY@default?region=FR&campaign_type=transac&shorten_urls=false`, where `shorten_urls=false` keeps the links of a text as the provider wrote them: a DSN no installed factory reads sends nothing, and the log says why at each one |
+| `BEFFROI_SMS_DSN` | empty | The texter transport of `symfony/notifier` a text leaves through, by the scheme of a bridge the application installs, the number or the name it is sent from among the options of the DSN. Naming one turns SMS on, to the number of a person marked verified, and to the number a change replaced when the person held it verified, and to no other; empty turns it off. The image installs the bridge of Sweego and no other, `sweego://API_KEY@default?region=FR&campaign_type=transac&shorten_urls=false`, where `shorten_urls=false` keeps the links of a text as the provider wrote them: a DSN no installed factory reads sends nothing, and the log says why at each one |
 | `BEFFROI_BACK_CHANNEL_LOGOUT_TIMEOUT` | `5` | The seconds one attempt to send a logout token to a client is given, a tenth of a second at least (Back-Channel Logout 1.0 §2.5) |
 | `BEFFROI_BACK_CHANNEL_LOGOUT_RETRIES` | `6` | How many times a send that did not reach its client comes back, none at least |
 | `BEFFROI_BACK_CHANNEL_LOGOUT_RETRY_DELAY` | `2` | The wait before the first return, a second at least |
@@ -205,6 +205,11 @@ the pushes, the mails, the texts and the notifications of the backchannel flow a
 notice of a change to the credentials of an account, whatever its channel, comes back on the four
 `BEFFROI_NOTICE_*` figures instead: 31 attempts over 25 hours with the values of `.env`. A notice no attempt
 delivered is an act of the person.
+
+A change of the address or of the phone number of a person is such a notice, told to every channel that
+reaches them and to the address or the number it replaced. No variable sets how many are told: they are
+counted in windows of an hour, for the channels of the person and for each value replaced apart, the first
+change of a window told at once, the second at the end of the window, and those after it with the second.
 
 ## SAML
 
@@ -224,6 +229,13 @@ The routes and services of both roles are in every image. A role turned off serv
 names a peer of it is refused whole wherever it is read, the sign-in and the logout among them, until the role
 is turned on again or the list is emptied. With both off, the tenant draws no SAML key.
 The SAML key is the key of both roles, rotated by the three figures above whichever role is on.
+
+## SCIM
+
+| Variable | In `.env` | What it decides |
+|---|---|---|
+| `BEFFROI_SCIM` | `false` | Whether the tenant serves [SCIM](../scim/index.md) under `/scim/v2`, on the protocol plane, `true` or `false`. Off, every path under `/scim/v2` answers `404` |
+| `BEFFROI_DIRECTORIES` | `{}` | [The directory](../scim/directories.md) that pushes the persons and the groups of the tenant, one at most, keyed by its name, with the e-mail domains it answers for, as `'{"Entra ID":{"domains":["acme.example"]}}'`. The name is the identity of the directory, and never changes. A second directory, a blank name or a domain that is no name of the DNS is refused when the service that reads the declaration is built, which no service of the image is yet |
 
 ## The journal and the load
 

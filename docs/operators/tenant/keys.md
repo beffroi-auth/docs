@@ -111,7 +111,8 @@ retiring key is due.
 
 **A message key stays while a failed message needs it.** A message waits in the failure transport for as long
 as nobody replays or removes it, which no window counts. So a `MESSAGE-SEAL` key past its date is not retired
-while a message of the failure transport is sealed to it: the timed step leaves it retiring, and
+while a message of the failure transport is sealed to it, its body or the stamps sealed with it: the timed
+step leaves it retiring, and
 `beffroi:keys:retire <kid>` refuses it, saying what holds it, until `messenger:failed:retry` replays the message
 or `messenger:failed:remove` removes it. `--force` and a rotation `--compromised` retire it all the same, and the
 message then does not open.

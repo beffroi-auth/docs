@@ -60,7 +60,8 @@ records](../application/console-commands.md#the-chains-of-records) says when to 
 | `beffroi:user:link` | Say that a user of the tenant is a given subject at an upstream provider; run again to refresh it. |
 | `beffroi:user:password-ticket` | Issue the link that lets a person pose a new password without the one in use, and print it; spending it ends every session of theirs. |
 | `beffroi:user:profile` | Describe a user with the standard claims of OIDC Core section 5.1; what is not said is cleared, except what the upstream provider that created the user holds, which is kept, and saying that otherwise is refused; a run that says nothing writes nothing. To read a user, see beffroi:user:show. |
-| `beffroi:user:reindex` | Derive again the blind indexes of every person of the tenant, after the projection of one changed. |
+| `beffroi:user:reindex` | Derive the blind indexes of every person of the tenant under the projections of this build, and name the usernames to rename and the addresses to write again. |
+| `beffroi:user:rename` | Give a person another username, the profile of RFC 8265 refusing what it refuses and no other person of the tenant comparing as it; the person is named by their identifier when two usernames compare as one. |
 | `beffroi:user:revoke-consent` | Take back the consent a user gave a client, and the access it holds; the next authorization request asks again. |
 | `beffroi:user:revoke-credential` | Revoke a credential of a user by its identifier; the credential stays listed as revoked. |
 | `beffroi:user:revoke-session` | End a session of a user by its identifier; the relying parties of that session are told by the back-channel. |
@@ -68,6 +69,20 @@ records](../application/console-commands.md#the-chains-of-records) says when to 
 | `beffroi:user:set-password` | Set or replace the password of a user, asked on the terminal or read from the standard input. |
 | `beffroi:user:show` | Show a user: the identity with the source that created it, the standard claims that are set, the credentials with their kind, identifier, name, authenticator, what their enrolment proved of it and dates, and the groups with the source of each membership. |
 | `beffroi:user:totp-ticket` | Issue the link that lets a person set up an authenticator app in place of the one they hold, and print it; spending it ends every session of theirs. |
+
+**A person is named** by their username or by their identifier, the UUID `beffroi:user:show` prints. A
+username is prepared and compared by the UsernameCaseMapped profile of PRECIS (RFC 8265 §3.3), so that `Alice`
+and `alice` name one person, and `beffroi:user:create` and `beffroi:user:rename` refuse what the profile
+refuses: a space, a symbol or a punctuation mark outside ASCII, an emoji, a code point with a compatibility
+equivalent, and a username written right to left that breaks the Bidi Rule (RFC 5893 §2). The username is kept
+as it was written. `beffroi:user:reindex --when-due`, which the image runs at its start, derives the blind
+indexes only when this build or the version of its Unicode changed what they derive, and the command ends with
+the status 3 when it names persons to rename or to give another address:
+[the blind indexes](../application/console-commands.md#the-blind-indexes).
+
+**A password** set by `beffroi:user:set-password` is prepared by the OpaqueString profile of PRECIS (RFC 8265
+§4.2) before it is hashed: a password holding a control character, an ignorable code point, a code point
+Unicode does not assign or one of private use is refused.
 
 **A ticket** is a link that lets one person act once on their account without a session: pose a passkey,
 `beffroi:user:enrolment-ticket`; pose a new password without the one in use, `beffroi:user:password-ticket`;
@@ -83,7 +98,11 @@ user](../../administrators/people/users.md#a-disabled-user) says where they are 
 
 **The journal of a person** is read over `--from` and `--to`, two days in UTC, both included, narrowed with
 `--act`, repeatable, and `--client`, and written as a table or, with `--format=json`, as the document a
-request under article 15 of the GDPR is answered with. A period that reaches past what the deployment keeps is
+request under article 15 of the GDPR is answered with. Each act names its author, of one of seven kinds: the
+person, an administrator of the tenant by the subject of their account, a client by its identifier, a
+directory or an upstream provider by the name the deployment declares it under, an unauthenticated caller, or
+the host. The JSON writes it as an object, `{"kind": "administrator", "subject": "<subject>"}` for instance. An
+act written before acts named their author names its administrator when one did it, and no author otherwise. A period that reaches past what the deployment keeps is
 answered with how long it keeps an act and the day that reaches, never with an empty table that looks
 complete.
 

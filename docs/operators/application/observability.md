@@ -31,7 +31,7 @@ A row holds what follows and nothing else, no field a caller could fill with a s
 | Where it came from: the address, the user agent and the place derived from them | Sealed under the data key of the tenant, in a family of its own |
 | The person it was done in the name of, by the subject their account carries, when it names one | In the clear: a subject names a person without saying anything about them |
 | The client it concerned, by the identifier it was registered under, when it concerns one. A refused authentication of a client names the client the request named when the tenant holds it, and none otherwise | In the clear |
-| The administrator who did it through the administration API, by the subject their account carries, when one did | In the clear, as the subject is |
+| Who did it, its author, of one of seven kinds: the person, an administrator of the tenant by the subject of their account, a client by its identifier, a directory or an upstream provider by the name the deployment declares it under, an unauthenticated caller, or the host, which every console command and every timed step is. An act written before acts named their author names its administrator when one did it, and nobody otherwise | In the clear, as the subject is |
 | Why a refusal refused and the method it refused, in words the provider gives them, when the act is a refusal: a reason such as `invalid_credential`, `too_many_attempts`, `unknown_client` or `untrusted_certificate`, and a method such as `pwd` or `client_secret_basic` | In the clear: they say nothing of a person |
 | The identifier of the row | A UUIDv7, so the journal sorts by time on its primary key |
 
@@ -42,8 +42,9 @@ nothing. The reads an administrator makes of a person through the administration
 as well, each naming the administrator: `administration.person_read`, `administration.sessions_read`,
 `administration.journal_read`, `administration.consents_read`, and `administration.membership_read` once for
 each member of a group read. A write of the API that changes nothing and answers with the person is the read
-`administration.person_read`, and the logout tokens sent for a session an administrator ended,
-`logout_token.issued` and `logout_token.given_up`, name that administrator. A read refused because the
+`administration.person_read`, and the logout tokens sent for an ended session, `logout_token.issued` and
+`logout_token.given_up`, name whoever ended it, an administrator among them. The end of a session is also, for
+each client whose tokens it revoked, the act `session_tokens.revoked` of the person. A read refused because the
 administrator spent [their budget of persons](security.md#attempts-and-budgets) delivers nobody and is the act
 `administration.read_refused`, in the journal of the administrator.
 
@@ -68,7 +69,9 @@ and the day that reaches, never with an empty table that looks complete.
 | The place | Derived from the address on the lane of the events, from the GeoLite2 City and ASN databases, and written back on the session that recorded it |
 
 A console command records `beffroi-console/<command> (<user>@<host>)` in place of a user agent, and a timed
-step `beffroi-scheduler/<schedule> (<host>)`, with no address in either.
+step `beffroi-scheduler/<schedule> (<host>)`, with no address in either. The record, the administration API
+and `beffroi:user:journal` keep it; the page of the acts of the person and their archive leave out the user
+agent of a request without an address, and tell the host by its role.
 
 **A provenance says from where and not only from which address.** The databases are read locally: what leaves
 the provider is a request for a file once a week, carrying the licence key of the deployment and nothing of

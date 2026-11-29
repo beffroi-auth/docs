@@ -250,7 +250,9 @@ nav:
       - the-project/secure-by-default.md
       - the-project/conformance.md
       - the-project/versions.md
-      - migration/index.md
+      - Migration:
+          - migration/index.md
+          - migration/0.2.md
   - Developers:
       - developers/index.md
       - Connect an application:
@@ -347,6 +349,9 @@ nav:
           - operators/saml/upstream-identity-providers.md
           - operators/saml/federated-sign-in.md
           - operators/saml/microsoft-entra-id.md
+      - SCIM:
+          - operators/scim/index.md
+          - operators/scim/directories.md
       - Reference:
           - operators/reference/configuration.md
           - operators/reference/console-commands.md

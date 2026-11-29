@@ -67,8 +67,8 @@ a lookup matches and what a unique constraint holds.
 
 | Column | Read as | What matches on it |
 |---|---|---|
-| The username of a person | Byte for byte | A login, the console naming a person, the uniqueness of a username in the tenant |
-| The email address of a person | The whole address in lower case, its local part included | A sign-in through an upstream provider, the first one or a later one that brings another address, which refuses an address another person holds |
+| The username of a person | By its enforced form under the UsernameCaseMapped profile of PRECIS (RFC 8265 §3.3), so that `Alice` and `alice` are one | A login, the console naming a person, the uniqueness of a username in the tenant |
+| The email address of a person | The whole address, its local part read unquoted when it is quoted whole (RFC 5322 §3.2.4), in Normalization Form C and in lower case, its domain by the IDNA of UTS #46 | A sign-in through an upstream provider, the first one or a later one that brings another address, which refuses an address another person holds, and the creation of a local person, which refuses an address a person of a directory or of an upstream provider holds |
 | The provider of a linked identity | Byte for byte | Every lookup of a linked identity, beside the subject, and the uniqueness of a pair |
 | The subject of a linked identity | Byte for byte | The sign-in through a provider, and an assertion of a trusted issuer |
 
@@ -80,13 +80,17 @@ unique, by the pair.
 `gender`, `locale`, `zoneinfo` and `birthdate` carry none.
 
 The columns derive their tags under subkeys named after themselves, so a username that happens to be an address
-does not share the tag of that address. A deployment whose projection of the username or of the address changed
-derives those tags again for every person of the tenant, in pages of a hundred, a second run writing nothing; the
-tags of the linked identities are not re-derived by it:
+does not share the tag of that address. A build that changes what the username or the address derives, its
+version of Unicode included, derives those tags again for every person of the tenant at the first start of its
+image, in pages of a hundred, and the tenant records what they were derived under; the tags of the linked
+identities are not derived again:
 
 ``` bash
-bin/console beffroi:user:reindex
+bin/console beffroi:user:reindex --when-due
 ```
+
+[The blind indexes](../application/console-commands.md#the-blind-indexes) say what the command names, and what
+an administrator does about each.
 
 ## The data keys of a tenant
 

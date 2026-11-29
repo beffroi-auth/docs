@@ -16,4 +16,5 @@ and what a person does with their account is in [the documentation for users](..
 | [The application](application/index.md) | The image, its variables, the planes, persistence, security, key management, the pages, messaging, the console, operating and observing it |
 | [The tenant](tenant/tenants.md) | The tenant as the environment declares it, its keys, and the personal data it seals |
 | [SAML 2.0](saml/index.md) | The tenant as the identity provider of SAML applications and as the service provider of upstream identity providers |
+| [SCIM](scim/index.md) | The endpoints a directory pushes the persons and the groups of the tenant to, and the directory the environment declares |
 | [Reference](reference/configuration.md) | Every option of the configuration tree, and every console command |

@@ -55,7 +55,7 @@ program the provider starts, starts with none of the environment of the provider
 ## The HTTP server
 
 The command of the image is `frankenphp run --config /etc/frankenphp/Caddyfile`. Before it starts, the
-entrypoint checks the sizes that bound a request, below, then does three things when `.env` names a
+entrypoint checks the sizes that bound a request, below, then does four things when `.env` names a
 `DATABASE_URL`, which the one of the application does:
 
 1. it waits for the database, sixty attempts one second apart, and stops at once on an error it cannot
@@ -67,7 +67,12 @@ entrypoint checks the sizes that bound a request, below, then does three things 
    the processes serve, `beffroi:database:grant`: [the role the processes connect as](persistence.md#the-role-the-processes-connect-as);
 3. it writes the row of the tenant its environment describes, `beffroi:tenant:synchronize`, which changes
    only what changed. A configuration the tenant refuses, or that moved its issuer, stops the container
-   before it serves, at every start.
+   before it serves, at every start;
+4. it derives the blind indexes of the persons of the tenant when they are due, `beffroi:user:reindex
+   --when-due`: at the first start of a build whose derivation, or whose version of Unicode, the tenant was
+   not last indexed under, and never otherwise. The exit status 3, persons named for an administrator to
+   rename or to give another address, lets the server start; any other failure stops the container
+   ([the blind indexes](console-commands.md#the-blind-indexes)).
 
 The production image runs Caddy without its own administration API, which answers whoever reaches its address
 with no credential and can stop or reconfigure the server. A deployment that wants it, for the metrics Caddy
@@ -115,7 +120,12 @@ container. It reads `BEFFROI_ISSUER`, `SERVER_NAME`, `TLS_TERMINATION` and `BEFF
 from the environment first, then from the `.env` the image compiled.
 
 Both documents read the row of the tenant, so the check fails while the server cannot reach the database, and
-while the kernel refuses its configuration, which fails every request. Behind a proxy, it passes only when
+while the kernel refuses its configuration, which fails every request.
+
+The entrypoint plays the migrations and derives the blind indexes before FrankenPHP starts, so a start that
+derives them is not healthy until they are, in a time that grows with the persons of the tenant. An
+orchestrator that replaces an unhealthy container, Swarm for one, is given a longer start period than the
+sixty seconds of the image for the first start of a build that derives them on a large tenant. Behind a proxy, it passes only when
 Symfony reads its `X-Forwarded-Proto` from the loopback address: [behind a proxy](#behind-a-proxy).
 
 Only the server runs Caddy, so a container that runs the worker turns that check off or replaces it. The
@@ -147,15 +157,15 @@ that plane whatever `BEFFROI_PLANE` the container sets.
 
 ## The worker
 
-The worker is the same image, running the consumer of Messenger on the schedule and the four lanes of the
-provider, in this order, which is the order it takes them in:
+The worker is the same image, running the consumer of Messenger on the schedule, the four lanes of the
+provider and the queue of the raises of a version, in this order, which is the order it takes them in:
 
 ``` bash
-bin/console messenger:consume scheduler_beffroi async_notifications async_priority_high async_priority_medium async_priority_low --time-limit=3600 --memory-limit=256M
+bin/console messenger:consume scheduler_beffroi async_notifications async_priority_high version_raises async_priority_medium async_priority_low --time-limit=3600 --memory-limit=256M
 ```
 
 Started with `bin/console`, the entrypoint waits for the database as it does for the server, and checks no
-size, plays no migration and writes no tenant: the server does all three, and the development stack starts
+size, plays no migration, writes no tenant and derives no index: the server does all four, and the development stack starts
 the worker once the server reports healthy. The consumer stops after an hour, or once it holds 256 MB, and the restart policy of the stack
 starts it again.
 
@@ -164,6 +174,7 @@ starts it again.
 | `scheduler_beffroi` | The clock of the timed steps. One process consumes it: the steps are idempotent, and are not written to run twice at once |
 | `async_notifications` | What the provider carries to somebody it does not own: logout tokens (Back-Channel Logout 1.0 §2.5), the notification that a backchannel request was answered (CIBA Core §10.2), web push to the browsers of a person (RFC 8030), and a mail or a text to the address or the number of a person, when it is marked verified |
 | `async_priority_high` | Nothing the application routes |
+| `version_raises` | The versions of the persons or the groups a change of membership raises on the side it did not write, which stay behind while nobody consumes it |
 | `async_priority_medium` | The writes a request does not wait for, and the timed steps the schedule hands over |
 | `async_priority_low` | The events of the core and of the protocol, which the journal writes down and the enrichment of a provenance reads |
 
@@ -172,7 +183,8 @@ The worker is therefore the one process that calls a client back, and the one th
 messages until a worker consumes them.
 
 The lanes are four queues of the table `messenger_messages` of the database, one per lane, which a migration
-creates as the owner of the tables, no transport creating it. The application requires the transport of no broker, and the image
+creates as the owner of the tables, no transport creating it, and `version_raises` is a queue of the same
+table whatever `BEFFROI_MESSENGER_DSN` names. The application requires the transport of no broker, and the image
 carries the PHP extension of none. What fails for good lands in the failure transport, `failed`, a queue of the
 same table.
 

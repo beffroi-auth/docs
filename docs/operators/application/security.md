@@ -30,7 +30,7 @@ security:
             request_matcher: App\Administration\AdministrationRequestMatcher
             security: false
         beffroi_protocol:
-            pattern: ^/(\.well-known/(openid-configuration|oauth-authorization-server)|jwks|token|userinfo|introspect|revoke|par|device_authorization|backchannel_authentication|register(/.+)?)$
+            pattern: ^/(\.well-known/(openid-configuration|oauth-authorization-server)|jwks|token|userinfo|introspect|revoke|par|device_authorization|backchannel_authentication|register(/.+)?|scim/v2/.+)$
             security: false
         beffroi_interaction:
             lazy: true
@@ -50,7 +50,7 @@ security:
 |---|---|
 | `dev` | The profiler, its toolbar and the static assets of the application |
 | `beffroi_administration` | The routes of the administration API, matched by their names, which only a process of that plane loads. Nothing there reads a cookie or starts a session: `App\Administration\AdministrationGuard` holds every request to its access token before its controller runs, and answers a refusal under the challenge of its scheme (RFC 6750 §3, RFC 9449 §7.1) |
-| `beffroi_protocol` | The paths its pattern lists: the discovery document and the RFC 8414 metadata, the JWK Set, and the token, UserInfo, introspection, revocation, pushed authorization, device authorization, backchannel authentication and registration endpoints. Nothing there reads a cookie or starts a session: a client authenticates at the endpoint, and a bearer token is checked by the endpoint that receives it |
+| `beffroi_protocol` | The paths its pattern lists: the discovery document and the RFC 8414 metadata, the JWK Set, the token, UserInfo, introspection, revocation, pushed authorization, device authorization, backchannel authentication and registration endpoints, and every path below `/scim/v2/`. Nothing there reads a cookie or starts a session: a client authenticates at the endpoint, and a bearer token is checked by the endpoint that receives it |
 | `beffroi_interaction` | Every other path: the pages a browser reads, where the four logins of the provider are, and the metadata of both SAML roles, `/saml/metadata`, `/saml/sp/metadata` and `/saml/sp/metadata/{identityProvider}`, which are routes of the protocol plane the pattern above does not list |
 
 There is no `access_control`. The pages decide for themselves whether a session is needed: the login page
@@ -196,8 +196,8 @@ they follow the size of a deployment: the application fills `beffroi.load` from 
 
 A request refused for load answers `429 Too Many Requests` with a `Retry-After` and
 `Cache-Control: no-store`: on the protocol plane, a JSON body that carries an `error_description` and no
-`error`, since none of the registered values says that a budget is spent; on the interaction plane, the error
-page with the code `too_many_requests`. The address a budget is counted on is the one Symfony reads behind the
+`error`, since none of the registered values says that a budget is spent, and under `/scim/v2` the error
+document of SCIM (RFC 7644 §3.12); on the interaction plane, the error page with the code `too_many_requests`. The address a budget is counted on is the one Symfony reads behind the
 proxies `framework.trusted_proxies` names, which `SYMFONY_TRUSTED_PROXIES` sets, so a deployment behind a
 reverse proxy names them there, or every request is counted under the address of the proxy. The load budgets
 take no lock: they bound load, and a lock in the database on every request would cost more than the few
