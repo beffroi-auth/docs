@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="What the activity page of your account lists, how an administrator of your organisation appears in it, and what to do about a line you do not recognise.">
+        <meta name="description" content="What the activity page of your account lists, how it says who did each thing, and what to do about a line you do not recognise.">
       
       
         <meta name="author" content="The Beffroi contributors">
@@ -82,7 +82,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Beffroi">
   <meta property="og:title" content="Account activity">
-  <meta property="og:description" content="What the activity page of your account lists, how an administrator of your organisation appears in it, and what to do about a line you do not recognise.">
+  <meta property="og:description" content="What the activity page of your account lists, how it says who did each thing, and what to do about a line you do not recognise.">
   <meta property="og:image" content="https://doc.beffroi.tech/0.2/assets/images/beffroi-og-image-1200x630.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -5037,6 +5037,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#narrowing-the-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Narrowing the list
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-it-lists" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5142,6 +5153,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#narrowing-the-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Narrowing the list
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-it-lists" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5204,7 +5226,7 @@ recognise a line, change your password.</strong></p>
 <tbody>
 <tr>
 <td><strong>Event</strong></td>
-<td>What happened</td>
+<td>What happened. A line about an application names it under the event: by the name it shows, or by its identifier once your organisation no longer has it</td>
 </tr>
 <tr>
 <td><strong>Date</strong></td>
@@ -5212,12 +5234,43 @@ recognise a line, change your password.</strong></p>
 </tr>
 <tr>
 <td><strong>From</strong></td>
-<td>Where it came from: the place when it is known, or <strong>Place unknown</strong>, the address, and the browser and its system. For what an administrator of your organisation did, <strong>An administrator of your organisation</strong></td>
+<td>Who did it, or where it came from</td>
 </tr>
 </tbody>
 </table>
-<p>The fields above the table narrow it: an <strong>Event</strong>, <strong>From</strong> with <strong>A browser or an application</strong> or <strong>An
-administrator of your organisation</strong>, and the dates under <strong>Date</strong>.</p>
+<p><strong>From</strong> names who did it in three cases:</p>
+<table>
+<thead>
+<tr>
+<th><strong>From</strong> says</th>
+<th>Who did it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>An administrator of your organisation</strong></td>
+<td>An administrator of your organisation, who is never named, nor where they acted from</td>
+</tr>
+<tr>
+<td><strong>This service</strong></td>
+<td>The sign-in service itself, by a rule of its own or at the request of whoever runs it</td>
+</tr>
+<tr>
+<td><strong>A sign-in through</strong> followed by a name</td>
+<td>Your organisation's own sign-in service, when you signed in through it</td>
+</tr>
+</tbody>
+</table>
+<p>Any other line says where it came from: the place when it is known, or <strong>Place unknown</strong>, the address, and the
+browser and its system when the address is known. That is what you did yourself, and a <strong>Sign-in refused</strong>, which
+anybody who typed your username may have caused.</p>
+<h2 id="narrowing-the-list">Narrowing the list<a class="headerlink" href="#narrowing-the-list" title="Link to this section">&para;</a></h2>
+<p>The fields above the table narrow it: an <strong>Event</strong>; <strong>From</strong>, which offers <strong>All</strong>, <strong>You</strong>, <strong>An administrator of
+your organisation</strong>, <strong>An application</strong>, <strong>A directory</strong>, <strong>An identity provider</strong>, <strong>Someone who was not signed in</strong>
+and <strong>This service</strong>; and the dates under <strong>Date</strong>.</p>
+<p>Some older lines do not say who did it: they say where they came from, and are listed only under <strong>All</strong>. When you
+choose who did it while such lines match the other fields, the page says <strong>Older activity that does not say who did
+it is listed only under All.</strong></p>
 <h2 id="what-it-lists">What it lists<a class="headerlink" href="#what-it-lists" title="Link to this section">&para;</a></h2>
 <table>
 <thead>
@@ -5241,7 +5294,7 @@ administrator of your organisation</strong>, and the dates under <strong>Date</s
 </tr>
 <tr>
 <td>Applications</td>
-<td><strong>Application allowed</strong>, <strong>Application access revoked</strong></td>
+<td><strong>Application allowed</strong>, <strong>Application access revoked</strong>, <strong>Application signed out with the session</strong></td>
 </tr>
 <tr>
 <td>Your data</td>
@@ -5253,14 +5306,21 @@ administrator of your organisation</strong>, and the dates under <strong>Date</s
 </tr>
 </tbody>
 </table>
+<p><strong>Session ended</strong> from <strong>This service</strong> can mean that somebody else signed in on the browser that held your session:
+a browser holds one session at a time.</p>
+<p><strong>Application signed out with the session</strong> names an application that lost, when a session of yours ended, the access
+it held through that session. Its <strong>From</strong> says who ended the session. <a href="../sessions/">Open sessions</a> says what ends
+one.</p>
+<p><strong>Added to a group</strong> and <strong>Taken out of a group</strong> from <strong>A sign-in through</strong> followed by a name are the groups your
+organisation's own sign-in service gave you or took away as you signed in through it. <strong>Account created through your
+organisation</strong> names that service the same way.</p>
 <p><strong>Way of signing in deleted, as no longer allowed</strong> means your organisation stopped allowing a way you held, such as
 a password where it now asks for passkeys only.</p>
-<p><strong>Change notification not delivered</strong> means a message telling you of a change to how you sign in never reached you
-on one of your channels: <a href="../notifications/#a-message-that-could-not-be-delivered">Notifications</a> says what follows.
-<strong>Confirmation code not sent: limit reached</strong> means a code was asked for one of your addresses once the limit of codes
-sent was reached, and none was sent.</p>
-<p>An administrator of your organisation is never named, nor where they acted from. Lines are kept for a period your
-organisation sets, then deleted.</p>
+<p><strong>Change notification not delivered</strong> means a message telling you of a change never reached you on one of your
+channels, or at the address or the number the change replaced: <a href="../notifications/#a-message-that-could-not-be-delivered">Notifications</a>
+says what follows. <strong>Confirmation code not sent: limit reached</strong> means a code was asked for one of your addresses once
+the limit of codes sent was reached, and none was sent.</p>
+<p>Lines are kept for a period your organisation sets, then deleted.</p>
 <h2 id="a-line-you-do-not-recognise">A line you do not recognise<a class="headerlink" href="#a-line-you-do-not-recognise" title="Link to this section">&para;</a></h2>
 <p>A <strong>Sign-in refused</strong> alone means a sign-in as you failed, which a mistyped password of yours does too. A
 <strong>Signed in</strong>, a change or a new way of signing in you did not make means somebody may hold a way into your
@@ -5294,7 +5354,7 @@ account. Then:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:17:48 UTC">November 29, 2026</span>
   </span>
 
     
