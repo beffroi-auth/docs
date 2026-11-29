@@ -145,10 +145,9 @@ hours is back.
 
 **A raise that ran out of its attempts waits in the failure transport**, and the version of each person or
 group it names, with its last change, stays behind the change of membership until it is retried from there.
-`beffroi:doctor` counts
-those messages by the class their header carries in the clear, without opening one, and is red while any is
-left. `messenger:failed:retry` replays them once what failed is mended: a raise made twice is a version a weak
-tag tolerates (RFC 9110 §8.8.1).
+`beffroi:doctor` counts those messages by the class their header carries in the clear, without opening one,
+and is red while any is left. `messenger:failed:retry` replays them once what failed is mended: a raise made
+twice is a version a weak tag tolerates (RFC 9110 §8.8.1).
 
 ## The worker
 
