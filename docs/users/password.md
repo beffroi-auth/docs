@@ -30,8 +30,20 @@ The change is [told to you](notifications.md) and listed in [Account activity](a
   enough to make up for it.
 - **Not in a data breach.** If your organisation checks passwords against lists of passwords published after data
   breaches, a password those lists hold is refused.
+- **No invisible character.** A password cannot hold an invisible character, such as the one that follows many emoji
+  or joins an emoji made of several symbols, nor a control character, a character for private use or one Unicode
+  does not assign yet. Letters of any alphabet, digits, spaces, punctuation and symbols are accepted, and so are
+  many emoji.
 
 Nothing else is asked: no digit, capital or symbol is required.
+
+Some characters are the same however your device writes them: any kind of space counts as an ordinary space, and
+an accented letter is the same whether your keyboard types it as one character or as a letter followed by its
+accent. Capitals count, as does the width of a letter: `Password` and `password` are two passwords.
+
+A password that holds an invisible character does not sign you in, even one your account already holds: the sign-in
+page answers **Wrong username or password.** Ask your organisation for [a link](#a-new-password-from-a-link)
+to choose a new one. Any other password you set keeps working as you have always typed it.
 
 ## What is refused
 
@@ -46,6 +58,7 @@ Nothing else is asked: no digit, capital or symbol is required.
 | **This password is too easy to guess. Make it longer or use several words.** | Make it longer, or use several words |
 | **This password appears in a data breach. Choose another one.** | Choose another password, and use this one nowhere else either |
 | **The password could not be checked. Try again.** | The list of breached passwords did not answer. Press the button again |
+| **This password contains an invisible character or an emoji made of several symbols. Choose another one.** | Remove the emoji or the invisible character, or choose another password |
 
 ## A password found in a data breach
 
