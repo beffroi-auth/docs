@@ -120,13 +120,14 @@ and the role that keeps the processes from rewriting a row in
 
 ## The logs
 
-The logs are for failures. In production, Monolog writes JSON to the standard error of the process, in three
+The logs are for failures. In production, Monolog writes JSON to the standard error of the process, in four
 handlers:
 
 | Handler | What it writes |
 |---|---|
-| `main` | Every channel but deprecations and `chain`, held in a buffer of the fifty latest records and written, with what follows, once one of them is an error. An error that is a `404` or a `405` is not one |
+| `main` | Every channel but deprecations, `chain` and `registration`, held in a buffer of the fifty latest records and written, with what follows, once one of them is an error. An error that is a `404` or a `405` is not one |
 | `chain` | The signed head of a [chain](#the-chains), at `notice`, as it comes and never held back for an error: one line naming the chain, the tenant and the position signed, with the hash of that position and the JWS itself, which `beffroi:chain:verify --against` reads |
+| `registration` | The members of its metadata a client sent that the provider does not understand, left out of its registration or of its replacement (RFC 7591 §2), at `notice`, as they come, once the registration holds: one line, `The client "{client_id}" sent members this provider does not understand, left out of its registration (RFC 7591 section 2): {members}`, the client and each member, quoted, in its context, and never a value |
 | `deprecation` | The deprecations, as they come |
 
 A console command also writes its log lines on its own output, the `event` and `doctrine` channels aside. In

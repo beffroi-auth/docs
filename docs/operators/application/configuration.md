@@ -210,6 +210,7 @@ A change of the address or of the phone number of a person is such a notice, tol
 reaches them and to the address or the number it replaced. No variable sets how many are told: they are
 counted in windows of an hour, for the channels of the person and for each value replaced apart, the first
 change of a window told at once, the second at the end of the window, and those after it with the second.
+What the person is told is on [Notifications](../../users/notifications.md#a-change-of-your-email-address-or-phone-number).
 
 ## SAML
 
