@@ -27,7 +27,10 @@ redirect URI (RFC 6749 §4.1.2.1), in the response mode the request asked for:
 A request that asked for a signed response mode gets its refusal signed as it would have got its code (JARM
 §2.1). A request that asked for a response mode the provider does not serve is refused with
 `unsupported_response_mode` in the first mode the provider is wired with, `query` in the application, the only
-one it is sure the client reads.
+one it is sure the client reads. A request that asked for a mode that posts a form, `form_post` or
+`form_post.jwt`, to a redirect URI of a private-use scheme, which receives no form, is refused with
+`invalid_request` in the first wired mode that posts none, `query` in the application, unsigned ([response
+modes](response-modes.md#a-private-use-scheme)).
 
 **The end session endpoint never redirects an error** (RP-Initiated Logout 1.0 §4): every refusal there is
 a page. **Every other endpoint answers the caller directly**, a client or a resource server, and redirects
@@ -71,7 +74,7 @@ token refused because it was not issued here is told so and nothing more.
 
 | Code | Status | Where | Sent back |
 |---|---|---|---|
-| `invalid_request` | `400` | Every endpoint: a parameter missing, repeated or of the wrong shape, a client authentication that cannot be read, a client certificate in a header | At the authorization endpoint, after the first stage |
+| `invalid_request` | `400` | Every endpoint: a parameter missing, repeated or of the wrong shape, a client authentication that cannot be read, a client certificate in a header; at `/authorize` and `/par`, a response mode that posts a form to a redirect URI of a private-use scheme | At the authorization endpoint, after the first stage |
 | `invalid_client` | `401` | Every endpoint that authenticates a client; for a public client, the introspection endpoint and the backchannel authentication endpoint | Never |
 | `invalid_grant` | `400` | `/token`: what the grant presents, a code, a refresh token, a device code, a backchannel request, a token or an assertion, grants nothing | Never |
 | `unauthorized_client` | `400` | `/token`, for a grant the client is not registered for; `/device_authorization` and `/backchannel_authentication`, for a client not registered for that flow | Never |
@@ -83,7 +86,7 @@ token refused because it was not issued here is told so and nothing more.
 | `unsupported_response_mode` | `400` | `/authorize`, `/par` | At the authorization endpoint, in the default mode |
 | `access_denied` | `400` | `/authorize`, when the person refuses on the consent page, the identity provider of their organisation authenticated nobody, or the request names the administration API of the tenant and the person does not administer it; `/token`, when the person denied a device code or a backchannel request | At the authorization endpoint |
 | `login_required` | `400` | `/authorize`, under `prompt=none`, when the person is not signed in as the request demands | Always |
-| `consent_required` | `400` | `/authorize`, under `prompt=none`, when no consent covers the request | Always |
+| `consent_required` | `400` | `/authorize`, under `prompt=none`, when no consent covers the request, which is always the case for a public client sent back to a redirect URI other than HTTPS (RFC 8252 §8.6) | Always |
 | `account_selection_required` | `400` | `/authorize`, when the request asks for an account to be selected, `prompt=select_account`, and the identity provider of the organisation, asked to authenticate again, answers for the person it already holds a session of (OIDC Core §3.1.2.6) | Always |
 | `unmet_authentication_requirements` | `400` | `/authorize`, for an essential `acr` the provider cannot meet | Always |
 | `invalid_request_object` | `400` | `/authorize` and `/par`, for a request object that cannot be read, is not signed as the client registered, or does not verify (RFC 9101 §6.3) | Never: a page at the authorization endpoint |

@@ -172,7 +172,7 @@ identifier is a class and a line of wiring, and the port that lists them is neve
 | `SectorIdentifierSourceInterface`, `SectorIdentifiersInterface` | The sector of a client (OIDC Core §8.1), read through every source wired | The module |
 | `MetadataContributorInterface` | What one capability adds to the discovery document | The module, one contributor per capability |
 | `FlowPicturesInterface` | The flows served, one picture per wired grant | The module, from the wired grants |
-| `ServedResponseModesInterface` | The response modes of the authorization endpoint | The application, one renderer per mode |
+| `ServedResponseModesInterface` | The response modes of the authorization endpoint, and which of them post a form, which a redirect URI of a private-use scheme does not receive | The application, one renderer per mode |
 | `ServedLogoutChannelsInterface` | The logout channels served | The application |
 | `ChallengeParametersInterface` | The parameters of the challenge a protected resource of the provider answers a refused request with, by scheme, such as the `algs` of DPoP (RFC 9110 §11.6.1, RFC 9449 §7.1) | The module |
 | `ProvableMethodsInterface` | What the logins of the deployment can prove, as `amr` values | The application, over the logins of the firewall |

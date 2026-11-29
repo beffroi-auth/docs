@@ -404,7 +404,8 @@ How the `login_hint` of an authorization request is read (OIDC Core §3.1.2.1), 
 and never searched. Under `username`, the login page offers the hint as the client sent it, whether an account
 holds it or not. Under `sub`, it offers the username of the person the hint names, and only when the client
 would be told who she is without asking her: a client registered with `requires_consent: false`, or one she gave
-a consent still in force. Otherwise it offers nothing, as for a hint that names nobody.
+a consent still in force, and a public one only on a request that comes back to an `https` redirect URI
+(RFC 8252 §8.6). Otherwise it offers nothing, as for a hint that names nobody.
 
 [:beffroi-arrow-right: Interactions](../../developers/oidc/interactions.md)
 

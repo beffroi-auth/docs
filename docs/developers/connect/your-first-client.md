@@ -72,15 +72,22 @@ answer carries no secret. PKCE is what protects it, and a public client cannot b
 }
 ```
 
-A native application receives its code on the loopback interface, named by its IP literal, `127.0.0.1` or
-`[::1]`, and never by a name (RFC 8252 §8.3), on whatever port it opened: for a public client, a loopback
-redirect URI is the one comparison that ignores the port (RFC 8252 §7.3). A custom URI scheme is refused
-(RFC 8252 §7.1), so a mobile application registers an `https` URI it claims (RFC 8252 §7.2).
+A native application receives its code in one of three ways. On the loopback interface, named by its IP
+literal, `127.0.0.1` or `[::1]`, and never by a name (RFC 8252 §8.3), on whatever port it opened: a loopback
+redirect URI is the one comparison that ignores the port (RFC 8252 §7.3). At a private-use scheme whose name
+is the reverse of a domain the application controls, followed by a single slash, such as
+`com.example.app:/oauth2redirect/example-provider` (RFC 8252 §7.1), compared byte for byte. Or at an `https`
+URI the application claims (RFC 8252 §7.2).
+
+On the loopback interface and at a private-use scheme, any program of the device could receive the code in its
+place, so the person is asked to consent at every request of a public client sent back there, whatever they
+agreed to before (RFC 8252 §8.6). An `https` URI the application claims is the one where a consent, once
+given, counts for the next requests.
 
 ## What the provider refuses
 
 - A redirect URI that is not in the list, even by one character, even by a trailing slash. The one
-  difference accepted is the port of a loopback URI registered by a public client, above.
+  difference accepted is the port of a loopback URI, above.
 - An authorization request with `code_challenge_method=plain`, always, and one without `code_challenge`. The
   configuration of a tenant can exempt confidential clients from PKCE, and the image exempts none; a public
   client cannot be exempted.

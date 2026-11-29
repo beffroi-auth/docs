@@ -14,10 +14,13 @@ The page **Authorise** followed by the name of the application appears after you
 
 - the first time the application asks for something about you;
 - each time it asks for more than you agreed to before;
-- each time it asks you again on purpose.
+- each time it asks you again on purpose;
+- at every sign-in of some applications installed on your computer or your phone, which receive the answer on
+  the device itself and cannot prove which program they are: another program of the device could receive it
+  in their place. Allow it only when you started that sign-in yourself.
 
-It does not appear when the application asks for no more than you already agreed to. An application your
-organisation declared as one of its own may be set never to ask.
+Otherwise it does not appear when the application asks for no more than you already agreed to. An application
+your organisation declared as one of its own may be set never to ask.
 
 The page shows the logo of the application when it has one, **You are signed in as** with your username, and
 **asks for access to:** after the name of the application, followed by the list of what it asks for:

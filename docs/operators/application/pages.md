@@ -157,7 +157,8 @@ other by its value, the claims the request asks for by name that a scope the cli
 no scope of the request does (OIDC Core §5.5),
 those of §5.1 in words and any other by its name, and what the request asks for beyond its scopes (RFC 9396
 §2) in the words of its type. Allowing ends with the code carried to the client, so the page adds the origin
-of its redirection URI to the `form-action` of its policy.
+of its redirection URI to the `form-action` of its policy, or the scheme of a private-use one, which has no
+origin.
 
 [:beffroi-arrow-right: Which claims asked for by name the page lists](../../developers/oidc/consent.md#the-page)
 
@@ -217,7 +218,8 @@ that only reports, once that policy is written.
   `form-action`, since a browser checks that directive over the whole chain of redirections of a submission,
   the last of which carries the code to the client. The logout confirmation adds the origin of the
   post-logout redirection URI, and the origin of the single logout service of each SAML service provider the
-  logout goes through.
+  logout goes through. A redirection URI of a private-use scheme has no origin, and adds its scheme,
+  `com.example.app:` for instance (CSP Level 3 §2.3.1).
 - Every page that reads the tenant adds the origin of its logo to `img-src`, and the consent page adds the
   origin of the logo of the asking client as well.
 

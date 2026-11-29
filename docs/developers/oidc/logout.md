@@ -22,7 +22,7 @@ are read from the query of a `GET` and from the form body of a `POST`.
 |---|---|
 | `id_token_hint` | An ID token the provider issued: signed by a key the tenant publishes, with no `typ` in its header, its `iss` the issuer, a `sub`, an `exp`, an `iat` and an `auth_time`, and a `sid` when it carries one ([ID tokens](tokens/id-tokens.md#where-an-id-token-comes-back)). Its `exp` is not compared with the clock, a hint describing a session that may be long past. It names the client, by the first of its audiences that is a client of the tenant |
 | `client_id` | The client, when the request names it. With a hint, it must be one of the audiences of the hint |
-| `post_logout_redirect_uri` | Where the browser goes once the logout is done: one of the `post_logout_redirect_uris` the client registered, compared byte for byte (§3). It needs a client, named by the hint or by `client_id` |
+| `post_logout_redirect_uri` | Where the browser goes once the logout is done: one of the `post_logout_redirect_uris` the client registered, compared byte for byte (§3), the port of one in plain HTTP on `127.0.0.1` or `[::1]` aside (RFC 8252 §7.3). It needs a client, named by the hint or by `client_id` |
 | `state` | Given back with the redirection, printable ASCII |
 | `ui_locales` | The language of the pages the browser is shown, 100 language tags at most |
 | `logout_hint` | Read as text without control characters, and carried to the confirmation page. It decides nothing |
@@ -64,9 +64,10 @@ is signed out. When no client of the session registered a front-channel URI and 
 in under it, the browser goes straight there, with a `302` to the `post_logout_redirect_uri` when there is
 one.
 
-The confirmation page names, in its `form-action`, the origin of the `post_logout_redirect_uri` and of the
-single logout service of each SAML service provider the chain would go to: a browser checks that directive
-over every redirection of a submission.
+The confirmation page names, in its `form-action`, the origin of the `post_logout_redirect_uri`, or the
+scheme of a private-use one, which has no origin, and the origin of the single logout service of each SAML
+service provider the chain would go to: a browser checks that directive over every redirection of a
+submission.
 
 **A request posted from another site** arrives without the session cookie, which is `SameSite=Lax`, and
 would find no session to end. The provider posts it again from its own origin first, so that the session it
@@ -252,7 +253,7 @@ played.
 
 | Member | What it is for |
 |---|---|
-| `post_logout_redirect_uris` | Where a logout may send the browser back to, compared byte for byte (RP-Initiated Logout 1.0 §3) |
+| `post_logout_redirect_uris` | Where a logout may send the browser back to, compared byte for byte (RP-Initiated Logout 1.0 §3), under the rules of `redirect_uris` ([the addresses a client registers](clients.md#the-addresses-a-client-registers)) |
 | `frontchannel_logout_uri` | Loaded in a frame of the front-channel page when a session the client signed in under ends. HTTPS, or plain HTTP on a loopback host |
 | `frontchannel_logout_session_required` | `iss` and `sid` added to that URI. It needs a `frontchannel_logout_uri`. Default `false` |
 | `backchannel_logout_uri` | Where the logout token is posted. HTTPS, or plain HTTP on a loopback host |

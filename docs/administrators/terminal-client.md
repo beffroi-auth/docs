@@ -80,27 +80,29 @@ beffroi-tui register https://op.example.com https://admin.example.com
 ```
 
 `register` draws an ES256 key on your machine and registers the client with its public half (RFC 7591), a
-confidential client that authenticates with `private_key_jwt` and comes back to the loopback interface,
-`http://127.0.0.1:<port>/callback` (RFC 8252 §7.3). It asks for the initial access token without echoing it, or
-reads it from `BEFFROI_TUI_INITIAL_ACCESS_TOKEN`, and never takes it on the command line. It then prints the
-client identifier, the redirect URI, the administration API, the thumbprint of the key and the path of the
-profile.
+confidential client that authenticates with `private_key_jwt` and comes back to the loopback interface. It
+registers two redirect URIs, `http://127.0.0.1/callback/<path>` and `http://[::1]/callback/<path>`. The path is
+drawn for this registration, so that no two profiles share a redirect URI (RFC 8252 §8.10), and neither URI
+names a port, since the instance lets the port of a loopback redirect URI vary (RFC 8252 §7.3). It asks for
+the initial access token without echoing it, or reads it from `BEFFROI_TUI_INITIAL_ACCESS_TOKEN`, and never
+takes it on the command line. It then prints the client identifier, the redirect URIs, the administration
+API, the thumbprint of the key and the path of the profile.
 
 | Option | What it does |
 |---|---|
 | `--profile` | The name the registration is kept under, `default` when it is not given: lowercase letters, digits, `-` and `_`, 63 at most. One profile per instance you administer |
 | `--client-name` | The name the tenant lists the client under, `Beffroi TUI on` followed by the name of your machine when it is not given. The instance refuses a name of more than a hundred characters, or one that is not [plain text](people/users.md#plain-text) |
-| `--port` | The port of the loopback interface. A port free at registration is taken otherwise, and kept |
 | `--cafile` | A file of certificate authorities the instance is trusted under, in place of those of the system. A file the group or others may write is refused |
 
 ### The profile
 
 The profile is the file `$XDG_CONFIG_HOME/beffroi/tui/<profile>.json`, or `~/.config/beffroi/tui/<profile>.json`
-when that variable is not set or is not an absolute path. It holds the issuer, the client and its redirect URI, the private key of the
-client, the administration API, what the provider handed the client to manage its registration (RFC 7592), and
-the path given to `--cafile`. Its directory is created for you alone and the file is readable by you alone; a
-profile the group or anyone else may open is refused until `chmod 600` closes it. No token of a sign-in is ever
-written to it.
+when that variable is not set or is not an absolute path. It holds the issuer, the client and its redirect
+URIs, under `redirect_uris`, the private key of the client, the administration API, what the provider handed
+the client to manage its registration (RFC 7592), and the path given to `--cafile`. A profile that names one
+`redirect_uri` with a port, in place of that list, is read as it is. Its directory is created for you alone
+and the file is readable by you alone; a profile the group or anyone else may open is refused until `chmod 600`
+closes it. No token of a sign-in is ever written to it.
 
 A profile is never written over, since the registration it held would be left at the instance with nobody
 holding its key. Each machine registers on its own: a key never leaves the machine it was drawn on, and deleting
@@ -126,8 +128,14 @@ The home page names the instance, the profile and the version of the client. Ent
 instance in the browser of your machine: the program `BROWSER` names, or else `open` on macOS and `xdg-open`
 elsewhere. You sign in there with a passkey, at every start of the client, even when the browser holds a session
 already, and the browser comes back to the client. When no browser opens, the address of the sign-in is on the
-screen. On a machine without a browser, forward the port of the profile from the machine where the browser is,
-with `ssh -L <port>:127.0.0.1:<port>` to the machine the client runs on.
+screen, with the redirect URI the browser comes back to.
+
+Each sign-in listens on a port the system hands it, on `127.0.0.1`, or on `[::1]` on a machine without the
+IPv4 loopback (RFC 8252 §7.3), and its pushed request and its token request name that address and that port.
+A profile whose redirect URI names a port is the exception: it listens on that port while nothing else holds
+it, and on a port the system hands the sign-in otherwise. On a machine without a browser, forward the port
+the redirect URI on the screen names from the machine where the browser is, with
+`ssh -L <port>:127.0.0.1:<port>` to the machine the client runs on.
 
 The sign-in is the authorization code flow, held to the client side of FAPI 2.0 Security Profile §5.3.3: a
 pushed request (RFC 9126) for the administration API as its resource (RFC 8707 §2), PKCE `S256` (RFC 7636 §4.2),
@@ -207,7 +215,7 @@ Five sections read without changing anything:
 
 | Section | What it shows |
 |---|---|
-| Instance | The issuer and the administration API, the client this machine is, its redirect URI and the thumbprint of its key, the key the tokens of this run are bound to, the endpoints of the sign-in, and the version of the client with whether a newer release of its line is out. It reads nothing of the API |
+| Instance | The issuer and the administration API, the client this machine is, its redirect URIs and the thumbprint of its key, the key the tokens of this run are bound to, the endpoints of the sign-in, and the version of the client with whether a newer release of its line is out. It reads nothing of the API |
 | Session | Your name, your subject, the class and the methods you signed in with (`acr`, `amr`), when, and the scope of the access token with the minutes it has left |
 | Tenant | Its name, slug, issuer and creation date, [the floor of its logins](../operators/tenant/tenants.md#the-floor-of-its-logins), the groups that administer it, its administration API and how long its journal keeps an act, beside [the classes it answers with](../operators/tenant/tenants.md#the-classes-it-answers-with). [The contact the tenant gives its people](../operators/tenant/tenants.md#the-contact-it-gives-its-people) is set through the administration API, which the client does not do |
 | Signing keys | A row per key: its state, marked and worded `■ active`, `□ staged`, `▨ retiring` or `┄ retired`, its algorithm, identifier and use, its dates, and whether an active key is past its age ([the life of a key](../operators/tenant/keys.md#the-life-of-a-key)) |

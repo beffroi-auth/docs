@@ -299,7 +299,7 @@ client the administrator acts through.
 | `404` | A registration, at a tenant that registers nobody |
 | `401`, `invalid_token`, `WWW-Authenticate: Bearer` | Nothing the request presents authorises it: no token, or one that authorises nothing; no statement in the `software_statement` mode; no registration access token of this client at its URI |
 | `400`, `invalid_client_metadata` | A member that does not hold, is not read, is not the client's to send, names what the provider or the tenant does not offer, or a body that is not a JSON object |
-| `400`, `invalid_redirect_uri` | A value of `redirect_uris` or `post_logout_redirect_uris` that is not an address a client may register, or the redirect URIs and the grants disagreeing. Every other address, and the rule the loopback addresses of a public client follow, answer `invalid_client_metadata` |
+| `400`, `invalid_redirect_uri` | A value of `redirect_uris` or `post_logout_redirect_uris` that is not an address a client may register, a private-use scheme without a period, with an authority or with a fragment among them, or the redirect URIs and the grants disagreeing. Every other address, and the rule the loopback addresses of a public client follow, answer `invalid_client_metadata` |
 | `400`, `invalid_software_statement` | A statement the tenant does not accept, whatever the reason |
 
 What these endpoints answer themselves, a registration, a read, a replacement, a deletion and their
