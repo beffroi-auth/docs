@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://doc.beffroi.tech/0.2/developers/core/ports/">
       
       
-        <link rel="prev" href="../">
+        <link rel="prev" href="../authors/">
       
       
         <link rel="next" href="../events/">
@@ -2147,6 +2147,8 @@
       
         
       
+        
+      
     
     
     
@@ -2237,6 +2239,8 @@
       
         
       
+        
+      
     
     
     
@@ -2287,6 +2291,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../authors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The author of an act
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -2505,6 +2537,34 @@
     
   
     The SAML packages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/package/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The SCIM package
   
 
     
@@ -5406,6 +5466,16 @@ being in it, and a list a role switches takes as well the services of that role 
 <td><code>ClaimInterface</code></td>
 <td><code>WiredClaims</code>, the claims a person may describe themselves with and an upstream profile may fill</td>
 </tr>
+<tr>
+<td><code>beffroi.author_kind</code></td>
+<td><code>AuthorKindInterface</code></td>
+<td><code>Authors</code>, which reads back the <a href="../authors/">author</a> of an act of any wired kind and lists the kinds</td>
+</tr>
+<tr>
+<td><code>beffroi.creator_kind</code></td>
+<td><code>CreatorKindInterface</code></td>
+<td><code>StoredUserSource</code>, which reads back the creator a source of a person names</td>
+</tr>
 </tbody>
 </table>
 <h2 id="identity">Identity<a class="headerlink" href="#identity" title="Link to this section">&para;</a></h2>
@@ -5422,8 +5492,38 @@ being in it, and a list a role switches takes as well the services of that role 
 <tr>
 <td><code>UserRepositoryInterface</code></td>
 <td><code>find</code>, <code>findBySubject</code>, <code>findByUsername</code>, <code>findAllByEmail</code>, <code>save</code></td>
-<td>The users of a tenant, a username and an address being found by their blind indexes</td>
+<td>The users of a tenant, a username and an address being found by their blind indexes: a username as written first, then by its form under the UsernameCaseMapped profile (RFC 8265 §3.3.4). <code>save</code> throws <code>UsernameUniquenessPendingException</code> for a person new or renamed while the usernames of the tenant are not all compared by that form yet</td>
 <td><code>DoctrineUserRepository</code> (application)</td>
+</tr>
+<tr>
+<td><code>ReservedUsernamesInterface</code></td>
+<td><code>isReserved</code></td>
+<td>A username nobody is given though no lookup finds anybody under it: the one two persons share when the profile compares their usernames as one, until they are told apart</td>
+<td><code>DoctrineUserRepository</code> (application)</td>
+</tr>
+<tr>
+<td><code>ExclusiveAddressesInterface</code></td>
+<td><code>exclusivelyFor</code></td>
+<td>What writes an address, run alone among every process of a deployment for that address of the tenant, in every spelling a lookup by address finds alike</td>
+<td><code>LockedAddresses</code> (application), under the locks of the deployment, named by the blind index of the address</td>
+</tr>
+<tr>
+<td><code>DirectoriesInterface</code></td>
+<td><code>of</code>, <code>named</code></td>
+<td>The directory a tenant declares, one at most, or nothing for a name nothing declares</td>
+<td><code>ConfigurationDirectories</code> (core), from <code>beffroi.directories</code></td>
+</tr>
+<tr>
+<td><code>AuthorReaderInterface</code></td>
+<td><code>fromDocument</code></td>
+<td>An <a href="../authors/">author</a> read back from the document it wrote, refused when it names no wired kind</td>
+<td><code>Authors</code> (core)</td>
+</tr>
+<tr>
+<td><code>KindsOfAuthorInterface</code></td>
+<td><code>kinds</code></td>
+<td>The names the wired kinds of author give themselves, in the order they are wired</td>
+<td><code>Authors</code> (core)</td>
 </tr>
 <tr>
 <td><code>TenantRepositoryInterface</code></td>
@@ -5525,8 +5625,14 @@ being in it, and a list a role switches takes as well the services of that role 
 <tr>
 <td><code>GroupMembershipRepositoryInterface</code></td>
 <td><code>save</code>, <code>remove</code></td>
-<td>Where a membership is written and taken back</td>
+<td>Where a membership is written and taken back, <code>remove</code> answering false when another write took it back first</td>
 <td><code>DoctrineGroupMembershipRepository</code> (application)</td>
+</tr>
+<tr>
+<td><code>VersionRaisesInterface</code></td>
+<td><code>raiseThePersons</code>, <code>raiseTheGroups</code></td>
+<td>The versions of the other side of a membership, raised once the unit of work that changed it is committed, by an increment of their own recorded in that unit and retried (RFC 7644 §3.14, RFC 9110 §8.8.1)</td>
+<td><code>QueuedVersionRaises</code> (application), on the transport <code>version_raises</code>, a queue of the database</td>
 </tr>
 <tr>
 <td><code>GroupsOfAPersonInterface</code></td>
@@ -5600,6 +5706,18 @@ being in it, and a list a role switches takes as well the services of that role 
 <td><code>all</code>, <code>named</code>, <code>defaultAlgorithm</code></td>
 <td>The algorithms a hash may name, the first naming the hasher of every new one</td>
 <td><code>WiredPasswordAlgorithms</code> (core)</td>
+</tr>
+<tr>
+<td><code>PasswordsHashedAsTypedInterface</code></td>
+<td><code>remainIn</code></td>
+<td>Whether a tenant still holds a password hashed as it was typed, before the OpaqueString profile applied (RFC 8265 §4.2): until none is left, the sign-ins of the tenant verify both forms</td>
+<td><code>DoctrineCredentialRepository</code> (application)</td>
+</tr>
+<tr>
+<td><code>CanCountPasswordsHashedAsTypedInterface</code></td>
+<td><code>countIn</code></td>
+<td>How many of them a tenant holds</td>
+<td><code>DoctrineCredentialRepository</code> (application)</td>
 </tr>
 <tr>
 <td><code>PasswordAttemptLimiterInterface</code></td>
@@ -5730,8 +5848,20 @@ being in it, and a list a role switches takes as well the services of that role 
 <tr>
 <td><code>CredentialChangeNotifierInterface</code></td>
 <td><code>tell</code></td>
-<td>Where a change to the ways a person signs in is handed once it is done, to be <a href="../../../administrators/people/credentials/#what-the-person-is-told">told to that person</a>: the act, the kind of the credential when it changed one, when, and the person, and no identifier of what changed</td>
+<td>Where a change to the ways a person signs in, or to the address or the phone number that reach her, is handed once it is done, to be <a href="../../../administrators/people/credentials/#what-the-person-is-told">told to that person</a>: the act, the kind of the credential or the claim it changed, when, and the person, and no identifier nor value of what changed; told at the moment it is given, at once when none is</td>
 <td><code>QueuedCredentialChangeNotifier</code> (application), which puts it on the lane of notifications</td>
+</tr>
+<tr>
+<td><code>ReplacedChannelNotifierInterface</code></td>
+<td><code>tellTheReplaced</code></td>
+<td>Where a change of the address or of the phone number is handed to be told to the one it replaced, which no longer reaches the person once the change is written; a change that replaced none is told to none</td>
+<td><code>QueuedCredentialChangeNotifier</code> (application)</td>
+</tr>
+<tr>
+<td><code>ChannelChangeWindowInterface</code></td>
+<td><code>toldAt</code>, <code>toldToTheReplacedAt</code></td>
+<td>When a change of a channel is told, counted in windows for the channels of the person and for each value replaced apart: at once for the change that opens a window, at its end for the next one, with that one for any other; it throws when the window cannot be counted, and the change is then told at once</td>
+<td><code>RateLimitedChannelChangeWindow</code> (application), two changes an hour, from constants no configuration reaches</td>
 </tr>
 </tbody>
 </table>
@@ -6013,6 +6143,12 @@ being in it, and a list a role switches takes as well the services of that role 
 <td><code>DoctrineJournal</code> (application)</td>
 </tr>
 <tr>
+<td><code>HoldsActsNamingNoAuthorInterface</code></td>
+<td><code>holdsActsNamingNoAuthor</code></td>
+<td>Whether, among the acts a question asks, the journal of a person holds one written before acts named their author, which no kind of author lists</td>
+<td><code>DoctrineJournal</code> (application)</td>
+</tr>
+<tr>
 <td><code>ChainOfRowsInterface</code></td>
 <td><code>lockedHead</code>, <code>head</code>, <code>linkedAfter</code>, <code>rowsOutsideTheChain</code>, <code>forgetUpTo</code></td>
 <td>The three chains of a tenant, the journal, the history of the claims and what clients were given: each row linked to the one before it, its head locked while a row is appended, read back to be checked, and forgotten from its start past its retention</td>
@@ -6091,7 +6227,8 @@ being in it, and a list a role switches takes as well the services of that role 
 the core without the stores of the application: <code>InMemoryUserRepository</code>, <code>InMemoryCredentialRepository</code>,
 <code>InMemoryAuthenticationSessionRepository</code>, <code>InMemoryTenantKeyRepository</code> and their siblings; the journal and the
 chains have none. Beside them, <code>InMemoryTotpUses</code> and <code>InMemoryPasskeyUses</code> record the use of a code or a passkey
-on the credential they are handed. The bridge holds three implementations that answer nothing, <code>NullBreachedPasswords</code>,
+on the credential they are handed, and <code>InMemoryVersionRaises</code> raises the versions of the other side of a
+membership at once. The bridge holds three implementations that answer nothing, <code>NullBreachedPasswords</code>,
 which asks no list, <code>NullGeoLocator</code>, which finds no place, and <code>NullUserAgentParser</code>, which reads no device, two
 sources fixed for tests, <code>FixedUuidGenerator</code> and <code>FixedRandomness</code>, and the clock of the platform,
 <code>PlatformMonotonicClock</code>. The protocol has ports of its own, which <a href="../../oidc/ports/">the ports of the protocol</a>
@@ -6116,7 +6253,7 @@ list.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:26:54 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:29:19 UTC">November 29, 2026</span>
   </span>
 
     
@@ -6154,7 +6291,7 @@ list.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Identity core">
+          <a href="../authors/" class="md-footer__link md-footer__link--prev" aria-label="Previous: The author of an act">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -6164,7 +6301,7 @@ list.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Identity core
+                The author of an act
               </div>
             </div>
           </a>

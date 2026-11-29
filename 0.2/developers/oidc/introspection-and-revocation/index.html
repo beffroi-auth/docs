@@ -2268,6 +2268,8 @@
       
         
       
+        
+      
     
     
     
@@ -2356,6 +2358,8 @@
       
         
       
+        
+      
     
     
     
@@ -2406,6 +2410,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core/authors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The author of an act
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -2487,6 +2519,34 @@
     
   
     The SAML packages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/package/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The SCIM package
   
 
     
@@ -5369,7 +5429,9 @@ its own check (RFC 8705 §3.2). <a href="../sender-constrained/">Sender-constrai
 it with.</p>
 <h3 id="a-signed-answer">A signed answer<a class="headerlink" href="#a-signed-answer" title="Link to this section">&para;</a></h3>
 <p>A request whose <code>Accept</code> header names <code>application/token-introspection+jwt</code> is answered with a JWT of that
-type (RFC 9701 §4, §5), whatever the client registered:</p>
+type (RFC 9701 §4, §5). A client that registered <code>introspection_encrypted_response_alg</code> and
+<code>introspection_encrypted_response_enc</code> (RFC 9701 §6) is answered that JWT encrypted to one of its keys, a nested
+JWT, whatever its <code>Accept</code> header asks: what it registered binds it, as for UserInfo.</p>
 <table>
 <thead>
 <tr>
@@ -5387,7 +5449,7 @@ type (RFC 9701 §4, §5), whatever the client registered:</p>
 <tr>
 <td>Header</td>
 <td><code>alg</code>, <code>kid</code></td>
-<td>The algorithm the provider signs with by default, <code>RS256</code> in the application, and the key that signed</td>
+<td>The algorithm the client registered in <code>introspection_signed_response_alg</code>, or, when it names none, <code>RS256</code> while the tenant holds a key for it and otherwise the first algorithm the tenant holds one for; and the key that signed</td>
 </tr>
 <tr>
 <td>Claims</td>
@@ -5411,10 +5473,13 @@ type (RFC 9701 §4, §5), whatever the client registered:</p>
 </tr>
 </tbody>
 </table>
-<p>The answer is signed and not encrypted. A resource server verifies it against the JWK Set of the provider,
-whose URL it reads in the <code>jwks_uri</code> of the discovery document. The document announces in
-<code>introspection_signing_alg_values_supported</code> the one algorithm the answer is signed with, the default one, and
-only while the tenant holds an active key for it.</p>
+<p>Encrypted, the JWE carries <code>typ</code> <code>token-introspection+jwt</code> too, and <code>cty</code> <code>JWT</code> (RFC 8725 §3.11, RFC 7519 §5.2),
+and is addressed as <a href="../tokens/encryption/">the other encrypted documents</a> are. A resource server verifies the
+signature against the JWK Set of the provider, whose URL it reads in the <code>jwks_uri</code> of the discovery document.
+The document announces in <code>introspection_signing_alg_values_supported</code> every algorithm the tenant holds an active
+key for, and in <code>introspection_encryption_alg_values_supported</code> and
+<code>introspection_encryption_enc_values_supported</code> the encryption the provider is wired with (RFC 9701 §7). A client
+the configuration declares cannot set these members, and is answered under the defaults.</p>
 <p>Either answer is served with <code>Cache-Control: no-store</code> and <code>Pragma: no-cache</code>, as <code>application/json</code> or as
 <code>application/token-introspection+jwt</code>.</p>
 <h3 id="the-journal">The journal<a class="headerlink" href="#the-journal" title="Link to this section">&para;</a></h3>
@@ -5541,7 +5606,7 @@ journal keeps of it.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 17, 2026 23:13:39 UTC">November 17, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 17:44:48 UTC">November 29, 2026</span>
   </span>
 
     

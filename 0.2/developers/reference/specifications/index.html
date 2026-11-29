@@ -2145,6 +2145,8 @@
       
         
       
+        
+      
     
     
     
@@ -2233,6 +2235,8 @@
       
         
       
+        
+      
     
     
     
@@ -2283,6 +2287,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core/authors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The author of an act
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -2364,6 +2396,34 @@
     
   
     The SAML packages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/package/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The SCIM package
   
 
     
@@ -2624,6 +2684,28 @@
     <span class="md-ellipsis">
       
         SAML 2.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scim-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SCIM 2.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#usernames-passwords-and-addresses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Usernames, passwords and addresses
       
     </span>
   </a>
@@ -5210,6 +5292,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#scim-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SCIM 2.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#usernames-passwords-and-addresses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Usernames, passwords and addresses
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#credentials" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5327,6 +5431,11 @@ rather than this paraphrase of it. The table below is the index.</p>
 <td><a href="../../oidc/introspection-and-revocation/">Introspection and revocation</a></td>
 </tr>
 <tr>
+<td>RFC 8252</td>
+<td>Native applications: a redirect URI on the loopback interface on any port (§7.3), of a private-use scheme (§7.1, §8.4) or claimed in HTTPS (§7.2), and the consent asked again where a redirect URI proves nothing of its client (§8.6)</td>
+<td><a href="../../oidc/clients/#the-addresses-a-client-registers">Clients</a>, <a href="../../oidc/consent/">consent</a></td>
+</tr>
+<tr>
 <td>RFC 8414</td>
 <td>Authorization server metadata</td>
 <td><a href="../../oidc/discovery-and-jwks/">Discovery and JWKS</a></td>
@@ -5388,8 +5497,8 @@ rather than this paraphrase of it. The table below is the index.</p>
 </tr>
 <tr>
 <td>RFC 9701</td>
-<td>A signed introspection response, <code>application/token-introspection+jwt</code></td>
-<td><a href="../../oidc/introspection-and-revocation/">Introspection and revocation</a></td>
+<td>A signed introspection response, <code>application/token-introspection+jwt</code>, encrypted when the client registers it (§6)</td>
+<td><a href="../../oidc/introspection-and-revocation/#a-signed-answer">Introspection and revocation</a></td>
 </tr>
 <tr>
 <td>RFC 9728</td>
@@ -5526,6 +5635,99 @@ code here.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="scim-20">SCIM 2.0<a class="headerlink" href="#scim-20" title="Link to this section">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>What it brings</th>
+<th>Page</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RFC 7644 §3.13, §8.1</td>
+<td>The base path <code>/scim/v2</code>, ending in its version, and every answer in <code>application/scim+json</code></td>
+<td><a href="../endpoints/#scim-20">Endpoints</a>, <a href="../../../administrators/scim/endpoints/">the endpoints of SCIM</a></td>
+</tr>
+<tr>
+<td>RFC 7644 §3.8, RFC 8259, RFC 7493 §2.3</td>
+<td>A body read as JSON in UTF-8 within its bounds, a name an object holds twice refused</td>
+<td><a href="../../scim/package/#reading-a-body">The SCIM package</a></td>
+</tr>
+<tr>
+<td>RFC 7643 §2.1, RFC 7644 §3.10, RFC 8141 §2</td>
+<td>The names of attributes, in US-ASCII, with the URN of their schema and the attribute notation</td>
+<td><a href="../../scim/package/#reading-a-body">The SCIM package</a></td>
+</tr>
+<tr>
+<td>RFC 7644 §3.4.2.2</td>
+<td>The filter language, whole, within its bounds</td>
+<td><a href="../../scim/package/#the-filter">The SCIM package</a>, <a href="../../../administrators/scim/filters/">filters</a></td>
+</tr>
+<tr>
+<td>RFC 7644 §3.12</td>
+<td>The error document, its <code>status</code>, its <code>scimType</code> and its <code>detail</code></td>
+<td><a href="../../scim/package/#reading-a-body">The SCIM package</a></td>
+</tr>
+<tr>
+<td>The Unicode Standard §3.13 (D145), UAX #15 §13</td>
+<td>The canonical caseless match a case insensitive string compares by, and the Stream-Safe Text Format a string of a filter is held to</td>
+<td><a href="../../scim/package/#the-filter">The SCIM package</a></td>
+</tr>
+</tbody>
+</table>
+<p>SCIM is half built. The resources a directory writes, <code>/Users</code> and <code>/Groups</code> (RFC 7644 §3.3 to §3.6), their
+pagination (§3.4.2.4), their versions (§3.14), the token of a directory (§2) and the discovery endpoints (§4) are not
+served yet: every route answers <code>501</code>. <code>/Bulk</code> (§3.7), the search by <code>POST</code> (§3.4.3) and <code>/Me</code> (§3.11) are not
+served, and answer <code>501</code> too.</p>
+<h2 id="usernames-passwords-and-addresses">Usernames, passwords and addresses<a class="headerlink" href="#usernames-passwords-and-addresses" title="Link to this section">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>What it brings</th>
+<th>Page</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RFC 8265 §3.3</td>
+<td>The UsernameCaseMapped profile of PRECIS, which RFC 7644 §5 requires of a <code>userName</code>: a username prepared, enforced and compared by it, two usernames being one when their enforced forms are identical (§3.3.4)</td>
+<td><a href="../../../administrators/people/users/#the-username">Users</a></td>
+</tr>
+<tr>
+<td>RFC 8265 §4.2</td>
+<td>The OpaqueString profile, which RFC 7644 §5 requires of a <code>password</code>: a password prepared and enforced by it before it is hashed and before it is verified</td>
+<td><a href="../../../administrators/people/credentials/passwords/#a-password-the-profile-refuses">Passwords</a></td>
+</tr>
+<tr>
+<td>RFC 8264</td>
+<td>The PRECIS framework both profiles stand on, its classes derived from the version of Unicode the intl extension of the process reads (§13.4)</td>
+<td><a href="../../../administrators/people/credentials/passwords/">Passwords</a></td>
+</tr>
+<tr>
+<td>RFC 5892 Appendix A</td>
+<td>The contextual rules under which a username or a password holds a joiner, a middle dot or another code point allowed only in its context</td>
+<td><a href="../../../administrators/people/users/#the-username">Users</a></td>
+</tr>
+<tr>
+<td>RFC 5893 §2</td>
+<td>The Bidi Rule a username written right to left follows</td>
+<td><a href="../../../administrators/people/users/#the-username">Users</a></td>
+</tr>
+<tr>
+<td>RFC 5322 §3.2.4, §3.4.1</td>
+<td>A local part quoted whole compared as its unquoted spelling, and a local part quoted in part refused</td>
+<td><a href="../../../administrators/people/users/#the-address">Users</a></td>
+</tr>
+<tr>
+<td>RFC 6532 §3.1</td>
+<td>The local part of an address brought to Normalization Form C before it is lowercased, when two addresses are compared</td>
+<td><a href="../../../administrators/people/users/#the-address">Users</a></td>
+</tr>
+</tbody>
+</table>
 <h2 id="credentials">Credentials<a class="headerlink" href="#credentials" title="Link to this section">&para;</a></h2>
 <table>
 <thead>
@@ -5659,9 +5861,10 @@ compromised values rather than a composition rule. <a href="../../../administrat
 </tbody>
 </table>
 <h2 id="what-is-not-implemented-yet">What is not implemented yet<a class="headerlink" href="#what-is-not-implemented-yet" title="Link to this section">&para;</a></h2>
-<p>SCIM (RFC 7643, RFC 7644) is planned, and has a page saying what is decided so far: <a href="../../../administrators/scim/">SCIM</a>.
-OpenID Federation, the shared signals family, verifiable credentials and the other drafts are tracked without
-a date, and none of them is announced as coming.</p>
+<p>SCIM (RFC 7643, RFC 7644) is half built: <a href="../../scim/package/">the SCIM package</a> says what it holds, and
+<a href="../../../administrators/scim/">SCIM</a> what a tenant can do with it. OpenID Federation, the shared signals
+family, verifiable credentials and the other drafts are tracked without a date, and none of them is announced as
+coming.</p>
 
 
 
@@ -5682,7 +5885,7 @@ a date, and none of them is announced as coming.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 17:45:18 UTC">November 29, 2026</span>
   </span>
 
     

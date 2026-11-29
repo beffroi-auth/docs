@@ -2318,6 +2318,8 @@
       
         
       
+        
+      
     
     
     
@@ -2406,6 +2408,8 @@
       
         
       
+        
+      
     
     
     
@@ -2456,6 +2460,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core/authors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The author of an act
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -2537,6 +2569,34 @@
     
   
     The SAML packages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/package/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The SCIM package
   
 
     
@@ -5397,7 +5457,7 @@ are read from the query of a <code>GET</code> and from the form body of a <code>
 </tr>
 <tr>
 <td><code>post_logout_redirect_uri</code></td>
-<td>Where the browser goes once the logout is done: one of the <code>post_logout_redirect_uris</code> the client registered, compared byte for byte (§3). It needs a client, named by the hint or by <code>client_id</code></td>
+<td>Where the browser goes once the logout is done: one of the <code>post_logout_redirect_uris</code> the client registered, compared byte for byte (§3), the port of a loopback address on <code>127.0.0.1</code> or <code>[::1]</code> aside (<a href="../clients/#the-addresses-a-client-registers">clients</a>). It needs a client, named by the hint or by <code>client_id</code></td>
 </tr>
 <tr>
 <td><code>state</code></td>
@@ -5446,9 +5506,10 @@ that hint could have justified is dropped rather than refused (§6).</p>
 is signed out. When no client of the session registered a front-channel URI and no service provider signed
 in under it, the browser goes straight there, with a <code>302</code> to the <code>post_logout_redirect_uri</code> when there is
 one.</p>
-<p>The confirmation page names, in its <code>form-action</code>, the origin of the <code>post_logout_redirect_uri</code> and of the
-single logout service of each SAML service provider the chain would go to: a browser checks that directive
-over every redirection of a submission.</p>
+<p>The confirmation page names, in its <code>form-action</code>, the origin of the <code>post_logout_redirect_uri</code>, or its scheme
+for a private-use URI, which has no origin (CSP Level 3 §2.3.1), and the origin of the single logout service
+of each SAML service provider the chain would go to: a browser checks that directive over every redirection of
+a submission.</p>
 <p><strong>A request posted from another site</strong> arrives without the session cookie, which is <code>SameSite=Lax</code>, and
 would find no session to end. The provider posts it again from its own origin first, so that the session it
 ends is the one the browser holds and the confirmation page is one the browser can answer. It reads where a
@@ -5582,8 +5643,8 @@ that resolves to a private, loopback, link-local or reserved address is not call
 </table>
 <p>A client that refuses the token, one still out of reach when the schedule runs out, and one whose token could
 not be issued by then are given up on, and that is said, never kept quiet: an act of the journal,
-<code>logout_token.given_up</code>, naming the client and the person, and the administrator who ended the session when
-one did, so that somebody can see that a client was left believing its user signed in.</p>
+<code>logout_token.given_up</code>, naming the client, the person, and the <a href="../../core/authors/">author</a> who ended the
+session, so that somebody can see that a client was left believing its user signed in.</p>
 <p>Five variables set the schedule of the delivery, here at the values of the image
 (<a href="../../../operators/application/configuration/#notifications">configuration</a>):</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>BEFFROI_BACK_CHANNEL_LOGOUT_TIMEOUT=5
@@ -5660,7 +5721,10 @@ the access tokens and the refresh tokens issued under it keep their own lifetime
 operator at the console, may still end it, and its end is then announced as any other.</p>
 <h2 id="every-end-of-a-session-revokes-what-was-issued-under-it">Every end of a session revokes what was issued under it<a class="headerlink" href="#every-end-of-a-session-revokes-what-was-issued-under-it" title="Link to this section">&para;</a></h2>
 <p>However a session ends, the refresh tokens issued under it are revoked, rotated ones included, and its opaque
-access tokens removed, on the lane of the events and dated by the end. The provider does not wait for that
+access tokens removed, in one transaction on the lane <code>async_priority_medium</code>, dated by the end. Each client that
+lost a token there is one act of the person, <code>session_tokens.revoked</code>, naming the author of the end and how many
+refresh tokens and opaque access tokens the client lost, written once however many times the lane runs it. The
+provider does not wait for that
 lane to refuse them: it reads the session itself, so from the moment the session ended, UserInfo and
 introspection refuse every access token of it, an <code>at+jwt</code> included by its <code>sid</code>, and the token endpoint
 refuses its refresh tokens and its codes not exchanged yet with <code>invalid_grant</code>. A refresh token of the
@@ -5752,7 +5816,7 @@ played.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 17:44:48 UTC">November 29, 2026</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Every event the core, the protocol and the SAML package dispatch, what each one carries, what listens to it, and how it leaves the process.">
+        <meta name="description" content="Every event the core, the protocol and the SAML package dispatch, its author, what each one carries, what listens to it, and how it leaves the process.">
       
       
         <meta name="author" content="The Beffroi contributors">
@@ -82,7 +82,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Beffroi">
   <meta property="og:title" content="Events">
-  <meta property="og:description" content="Every event the core, the protocol and the SAML package dispatch, what each one carries, what listens to it, and how it leaves the process.">
+  <meta property="og:description" content="Every event the core, the protocol and the SAML package dispatch, its author, what each one carries, what listens to it, and how it leaves the process.">
   <meta property="og:image" content="https://doc.beffroi.tech/0.2/assets/images/beffroi-og-image-1200x630.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -2145,6 +2145,8 @@
       
         
       
+        
+      
     
     
     
@@ -2233,6 +2235,8 @@
       
         
       
+        
+      
     
     
     
@@ -2283,6 +2287,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core/authors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The author of an act
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -2364,6 +2396,34 @@
     
   
     The SAML packages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/package/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The SCIM package
   
 
     
@@ -5236,31 +5296,33 @@
 
 <h1 id="events">Events<a class="headerlink" href="#events" title="Link to this section">&para;</a></h1>
 <p>The core, <code>beffroi/oidc</code> and <code>beffroi/saml</code> dispatch PSR-14 events, and the application replays them on
-Messenger. Every event names its act, the date it happened, its tenant and the provenance of the request it
-came from, as <a href="../../core/events/#what-every-event-carries">the events of the core</a> describe; the tables below
-say what each one carries beyond those four, and who it concerns:</p>
+Messenger. Every event names its act, the date it happened, its tenant, the provenance of the request it
+came from and its author, as <a href="../../core/events/#what-every-event-carries">the events of the core</a> describe; the
+tables below say who each one names as its author, what it carries beyond those five, and who it concerns:</p>
 <ul>
 <li><strong>a person</strong>, when it implements <code>ConcernsAPersonInterface</code> and names the subject of their account, never the
   <code>sub</code> a client was given;</li>
-<li><strong>a client</strong>, when it implements <code>MayConcernAClientInterface</code>, or <code>ConcernsAClientInterface</code>, which extends it
-  and always names one, and names the client by the identifier it was registered under, never the client
-  itself. A refused client authentication names the client the request named only when the tenant holds it.</li>
+<li><strong>a client</strong>, when it implements <code>MayConcernAClientInterface</code> of the core, or <code>ConcernsAClientInterface</code> of
+  the protocol, which extends it and always names one, and names the client by the identifier it was
+  registered under, never the client itself. A refusal names the client the request named only when the
+  tenant holds it.</li>
 </ul>
-<p>An event that implements <code>NamesItsAuthorInterface</code> names, besides, the administrator who did the act through
-the administration API, by the subject of their account, and nobody when the person, the operator at the
-console or nobody did it. An event that implements <code>SaysWhyItWasRefusedInterface</code> names the reason of a
-refusal and the method it refused.</p>
+<p>The author is one of <a href="../../core/authors/">seven kinds</a>: the person, an administrator, a client, a directory, an
+upstream provider, an unauthenticated caller or the host. Where the tables say <strong>the caller's</strong>, the use case that
+raises the event takes its author as an argument, and its caller names it. An event that implements
+<code>SaysWhyItWasRefusedInterface</code> names the reason of a refusal and the method it refused.</p>
 <h2 id="every-event-leaves-the-process">Every event leaves the process<a class="headerlink" href="#every-event-leaves-the-process" title="Link to this section">&para;</a></h2>
 <p>An event is routed to the transport <code>async_priority_low</code>, a queue of the database, every one of them by the
 interface they all implement, so an event added to a package leaves the process without a line of
-configuration. Its body is a JWE to the message key of the tenant; what stays readable on the transport is the
-class of the event, its stamps and the slug of its tenant. Nothing listens in the process that raised it, and
-an event nothing listens to is announced all the same.</p>
+configuration. Its body is a JWE to the message key of the tenant. What stays readable on the transport is the
+class of the event and four stamps, each read before a body opens or when it never does: the tenant, the count of
+its retries, the bus and the transport a failure came from. Every other stamp is sealed with the body, in the
+header <code>X-Message-Sealed-Stamps</code>, and a seal copied from another message does not open with it. Nothing listens
+in the process that raised it, and an event nothing listens to is announced all the same.</p>
 <h2 id="what-listens">What listens<a class="headerlink" href="#what-listens" title="Link to this section">&para;</a></h2>
 <p><strong>Every event is written to the journal.</strong> <code>WriteTheActDownHandler</code> hears every event of the three packages
-and writes one row: the act, the date, the provenance, sealed, the subject when the event concerns a person,
-the client when it concerns a client, the administrator when one did it, and the reason and the method of a
-refusal, and nothing else. Each row takes the next position of the chain of the journal of its tenant, linked
+and writes one row: the act, the date, the provenance, sealed, the author, the subject when the event concerns a
+person, the client when it concerns a client, and the reason and the method of a refusal, and nothing else. Each row takes the next position of the chain of the journal of its tenant, linked
 to the one before it. A row is kept
 <code>BEFFROI_JOURNAL_RETENTION</code> days, 180 in the image, and <code>beffroi:user:journal</code> and the administration API read
 it back for a person.</p>
@@ -5280,14 +5342,14 @@ it back for a person.</p>
 <td>Mints a logout token for each client of the session that registered a back-channel logout URI (Back-Channel Logout 1.0 §2.6), each one raising <code>logout_token.issued</code>, and hands a client whose key cannot be obtained to the notifications lane, which issues its token later</td>
 </tr>
 <tr>
-<td><code>RevokeTheTokensOfTheSessionHandler</code></td>
+<td><code>QueueTheRevocationOfTheSessionTokensHandler</code></td>
 <td><code>session.ended</code></td>
-<td>Revokes the refresh tokens of the session and removes its opaque access tokens, dated by the end of the session</td>
+<td>Sends the command <code>RevokeTheTokensOfTheSession</code> to <code>async_priority_medium</code>. Its handler revokes the refresh tokens of the session and removes its opaque access tokens, dated by the end of the session, in one transaction, and raises <code>session_tokens.revoked</code> once for each client that lost one, naming the author of the end</td>
 </tr>
 <tr>
 <td><code>RevokeWhatOutlivedTheSessionHandler</code></td>
 <td><code>refresh_token.outlived_its_session</code></td>
-<td>The same again, dated by the end of the session, for what a refresh in flight had saved</td>
+<td>Revokes, dated by the end of the session, the refresh tokens of the session still unrevoked, what a refresh in flight had saved among them, and announces nothing</td>
 </tr>
 <tr>
 <td><code>EnrichTheProvenanceHandler</code></td>
@@ -5338,7 +5400,8 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <th>Act</th>
 <th>Class</th>
 <th>Raised when</th>
-<th>Carries beyond the four</th>
+<th>Author</th>
+<th>Carries beyond the five</th>
 <th>Concerns</th>
 </tr>
 </thead>
@@ -5347,6 +5410,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>user.authenticated</code></td>
 <td><code>UserAuthenticated</code></td>
 <td>A session is opened</td>
+<td>The person</td>
 <td>The session</td>
 <td>A person</td>
 </tr>
@@ -5354,6 +5418,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>authentication.failed</code></td>
 <td><code>AuthenticationFailed</code></td>
 <td>A login is refused</td>
+<td>An unauthenticated caller</td>
 <td>The method claimed, the reason, the identifier as typed, the user when one answers</td>
 <td>A person, or nobody</td>
 </tr>
@@ -5361,13 +5426,15 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>session.ended</code></td>
 <td><code>AuthenticationSessionEnded</code></td>
 <td>A session ends</td>
-<td>The session, which says who ended it, and the administrator when one did</td>
+<td>The caller's</td>
+<td>The session, and how it ended</td>
 <td>A person</td>
 </tr>
 <tr>
 <td><code>password.used</code></td>
 <td><code>PasswordUsed</code></td>
 <td>A password is accepted</td>
+<td>The person</td>
 <td>The credential</td>
 <td>A person</td>
 </tr>
@@ -5375,6 +5442,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>passkey.used</code></td>
 <td><code>PasskeyUsed</code></td>
 <td>A passkey assertion is verified</td>
+<td>The person</td>
 <td>The credential, and whether its sign count did not grow</td>
 <td>A person</td>
 </tr>
@@ -5382,6 +5450,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>totp.used</code></td>
 <td><code>TotpUsed</code></td>
 <td>A code of the authenticator application is accepted</td>
+<td>The person</td>
 <td>The credential</td>
 <td>A person</td>
 </tr>
@@ -5389,6 +5458,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>backup_code.used</code></td>
 <td><code>BackupCodeUsed</code></td>
 <td>A backup code is spent</td>
+<td>The person</td>
 <td>The credential</td>
 <td>A person</td>
 </tr>
@@ -5396,41 +5466,47 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>person.provisioned</code></td>
 <td><code>PersonProvisioned</code></td>
 <td>An upstream provider creates a person</td>
+<td>The upstream provider</td>
 <td>The subject and the name of the provider</td>
 <td>A person</td>
 </tr>
 <tr>
 <td><code>person.created</code></td>
 <td><code>PersonCreated</code></td>
-<td>A person is created, at the console or through the administration API</td>
-<td>The subject, and the administrator</td>
+<td>A person is created, at the console, through the administration API or by a directory</td>
+<td>The caller's</td>
+<td>The subject</td>
 <td>A person</td>
 </tr>
 <tr>
 <td><code>person.described</code></td>
 <td><code>PersonDescribed</code></td>
-<td>An administrator changes the username or the claims of a person</td>
-<td>The subject, the names of what changed, never a value, and the administrator</td>
+<td>An administrator changes the username or the claims of a person, or the console renames them</td>
+<td>The caller's</td>
+<td>The subject, the names of what changed, never a value</td>
 <td>A person</td>
 </tr>
 <tr>
 <td><code>person.disabled</code></td>
 <td><code>PersonDisabled</code></td>
 <td>A person is disabled</td>
-<td>The subject, and the administrator</td>
+<td>The caller's</td>
+<td>The subject</td>
 <td>A person</td>
 </tr>
 <tr>
 <td><code>person.enabled</code></td>
 <td><code>PersonEnabled</code></td>
 <td>A person is enabled again</td>
-<td>The subject, and the administrator</td>
+<td>The caller's</td>
+<td>The subject</td>
 <td>A person</td>
 </tr>
 <tr>
 <td><code>credential.enrolled</code></td>
 <td><code>CredentialEnrolled</code></td>
 <td>A passkey or a TOTP is enrolled, or a password ticket gives a password to a person who held none</td>
+<td>The person</td>
 <td>The credential</td>
 <td>A person</td>
 </tr>
@@ -5438,6 +5514,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>credential.renamed</code></td>
 <td><code>CredentialRenamed</code></td>
 <td>A passkey is renamed</td>
+<td>The person</td>
 <td>The credential, and the name it had</td>
 <td>A person</td>
 </tr>
@@ -5445,13 +5522,15 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>credential.revoked</code></td>
 <td><code>CredentialRevoked</code></td>
 <td>A credential is revoked</td>
-<td>The credential, and the administrator</td>
+<td>The caller's</td>
+<td>The credential</td>
 <td>A person</td>
 </tr>
 <tr>
 <td><code>credential.forgotten</code></td>
 <td><code>CredentialForgotten</code></td>
 <td>The floor of the tenant forgets a credential</td>
+<td>The host</td>
 <td>The credential</td>
 <td>A person</td>
 </tr>
@@ -5459,6 +5538,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>password.changed</code></td>
 <td><code>PasswordChanged</code></td>
 <td>A person replaces their own password</td>
+<td>The person</td>
 <td>The credential</td>
 <td>A person</td>
 </tr>
@@ -5466,6 +5546,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>password.rehashed</code></td>
 <td><code>PasswordRehashed</code></td>
 <td>A password is stored again under the algorithm and the parameters of the hasher</td>
+<td>The host</td>
 <td>The credential</td>
 <td>A person</td>
 </tr>
@@ -5473,13 +5554,15 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>backup_codes.renewed</code></td>
 <td><code>BackupCodesRenewed</code></td>
 <td>A person draws another set of backup codes</td>
+<td>The person</td>
 <td>The credential</td>
 <td>A person</td>
 </tr>
 <tr>
 <td><code>credential_change.not_told</code></td>
 <td><code>CredentialChangeNotTold</code></td>
-<td>A channel gives up on the notice of a change to the ways a person signs in, every attempt of its schedule spent</td>
+<td>A channel gives up on the notice of a change to the ways a person signs in, or to the address or the phone number that reach her, every attempt of its schedule spent</td>
+<td>The host</td>
 <td>The act of the change, the channel, the reason of its last failure</td>
 <td>A person</td>
 </tr>
@@ -5487,27 +5570,31 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>enrolment_ticket.issued</code></td>
 <td><code>EnrolmentTicketIssued</code></td>
 <td>An enrolment ticket is issued</td>
-<td>The ticket, and the administrator</td>
+<td>The caller's</td>
+<td>The ticket</td>
 <td>A person</td>
 </tr>
 <tr>
 <td><code>password_ticket.issued</code></td>
 <td><code>PasswordTicketIssued</code></td>
 <td>A password ticket is issued</td>
-<td>The ticket, and the administrator</td>
+<td>The caller's</td>
+<td>The ticket</td>
 <td>A person</td>
 </tr>
 <tr>
 <td><code>totp_ticket.issued</code></td>
 <td><code>TotpTicketIssued</code></td>
 <td>A ticket for an authenticator application is issued</td>
-<td>The ticket, and the administrator</td>
+<td>The caller's</td>
+<td>The ticket</td>
 <td>A person</td>
 </tr>
 <tr>
 <td><code>person.described_themselves</code></td>
 <td><code>PersonDescribedThemselves</code></td>
 <td>A person says something of themselves</td>
+<td>The person</td>
 <td>The user, the name of the claim, whether it was taken back</td>
 <td>A person</td>
 </tr>
@@ -5515,6 +5602,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>address.confirmation_sent</code></td>
 <td><code>AddressConfirmationSent</code></td>
 <td>A confirmation is sent to an address a person gave</td>
+<td>The person</td>
 <td>The user, the name of the claim</td>
 <td>A person</td>
 </tr>
@@ -5522,6 +5610,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>address.confirmation_withheld</code></td>
 <td><code>AddressConfirmationWithheld</code></td>
 <td>A confirmation a person asked for is not sent, its budget spent</td>
+<td>The person</td>
 <td>The user, the name of the claim</td>
 <td>A person</td>
 </tr>
@@ -5529,6 +5618,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>address.established</code></td>
 <td><code>AddressEstablished</code></td>
 <td>A person gives back the confirmation sent to an address of theirs</td>
+<td>The person</td>
 <td>The user, the name of the claim</td>
 <td>A person</td>
 </tr>
@@ -5536,6 +5626,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>notification_channels.chosen</code></td>
 <td><code>NotificationChannelsChosen</code></td>
 <td>A person chooses the channels that tell them</td>
+<td>The person</td>
 <td>The subject, the names of what changed</td>
 <td>A person</td>
 </tr>
@@ -5543,6 +5634,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>archive.asked</code></td>
 <td><code>PersonAskedForTheirArchive</code></td>
 <td>A person asks for their archive</td>
+<td>The person</td>
 <td>The identifier of the archive and the subject</td>
 <td>A person</td>
 </tr>
@@ -5550,6 +5642,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>archive.taken</code></td>
 <td><code>PersonTookTheirArchive</code></td>
 <td>A person downloads it</td>
+<td>The person</td>
 <td>The same</td>
 <td>A person</td>
 </tr>
@@ -5557,6 +5650,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>archive.dropped</code></td>
 <td><code>PersonDroppedTheirArchive</code></td>
 <td>A person has it dropped</td>
+<td>The person</td>
 <td>The same</td>
 <td>A person</td>
 </tr>
@@ -5564,20 +5658,23 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>group.created</code></td>
 <td><code>GroupCreated</code></td>
 <td>A group is created</td>
-<td>The name of the group, and the administrator</td>
+<td>The caller's</td>
+<td>The name of the group</td>
 <td>Nobody</td>
 </tr>
 <tr>
 <td><code>group_membership.added</code></td>
 <td><code>GroupMembershipAdded</code></td>
-<td>A person is made a member of a group the tenant holds the members of</td>
-<td>The subject, the name of the group, and the administrator</td>
+<td>A person is made a member of a group by the tenant, or by a sign-in through an upstream provider that asserts it</td>
+<td>The caller's, the upstream provider at a sign-in</td>
+<td>The subject, the identifier of the group and its name</td>
 <td>A person</td>
 </tr>
 <tr>
 <td><code>group_membership.removed</code></td>
 <td><code>GroupMembershipRemoved</code></td>
-<td>A person is taken out of such a group</td>
+<td>A person is taken out of a group the same ways</td>
+<td>The same</td>
 <td>The same</td>
 <td>A person</td>
 </tr>
@@ -5586,19 +5683,22 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>TenantContactChanged</code></td>
 <td>An administrator sets or takes back the contact the tenant gives its people, through the administration API</td>
 <td>The administrator</td>
+<td>Nothing more</td>
 <td>Nobody</td>
 </tr>
 <tr>
 <td><code>tenant.mail_signing_key_set</code></td>
 <td><code>MailSigningKeySet</code></td>
 <td>An administrator sets a key the tenant signs its mail with, through the administration API</td>
-<td>The format, the fingerprint, and the administrator</td>
+<td>The administrator</td>
+<td>The format, the fingerprint</td>
 <td>Nobody</td>
 </tr>
 <tr>
 <td><code>tenant.mail_signing_key_removed</code></td>
 <td><code>MailSigningKeyRemoved</code></td>
 <td>An administrator removes one the same way</td>
+<td>The administrator</td>
 <td>The same</td>
 <td>Nobody</td>
 </tr>
@@ -5606,6 +5706,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>tenant.chain_signed_anew</code></td>
 <td><code>ChainSignedAnew</code></td>
 <td>A chain of the tenant is linked and signed again as the database holds it, with <code>beffroi:chain:sign-anew</code></td>
+<td>The host</td>
 <td>The chain, the first and the last positions linked again</td>
 <td>Nobody</td>
 </tr>
@@ -5613,6 +5714,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>tenant.key_staged</code></td>
 <td><code>TenantKeyStaged</code></td>
 <td>A key is drawn and staged, published in the JWK Set when its algorithm is one the set carries</td>
+<td>The host</td>
 <td>The key</td>
 <td>Nobody</td>
 </tr>
@@ -5620,6 +5722,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>tenant.key_rotated</code></td>
 <td><code>TenantKeyRotated</code></td>
 <td>A key takes over</td>
+<td>The host</td>
 <td>The key activated, and the one it replaced</td>
 <td>Nobody</td>
 </tr>
@@ -5627,6 +5730,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>tenant.key_retired</code></td>
 <td><code>TenantKeyRetired</code></td>
 <td>A key leaves the service</td>
+<td>The host</td>
 <td>The key, and why</td>
 <td>Nobody</td>
 </tr>
@@ -5634,6 +5738,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>tenant.data_keys_rewrapped</code></td>
 <td><code>TenantDataKeysRewrapped</code></td>
 <td>The data keys are wrapped by another client</td>
+<td>The host</td>
 <td>The counts, the clients and the master key</td>
 <td>Nobody</td>
 </tr>
@@ -5641,6 +5746,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>tenant.data_keys_destroyed</code></td>
 <td><code>TenantDataKeysDestroyed</code></td>
 <td>The data keys are erased</td>
+<td>The host</td>
 <td>The counts</td>
 <td>Nobody</td>
 </tr>
@@ -5648,6 +5754,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>kms.unavailable</code></td>
 <td><code>KmsUnavailable</code></td>
 <td>The key management service fails on the path of a request</td>
+<td>The host</td>
 <td>What the service said</td>
 <td>Nobody</td>
 </tr>
@@ -5655,8 +5762,9 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>load.budget_spent</code></td>
 <td><code>LoadBudgetSpent</code></td>
 <td>A request is refused for a spent load budget</td>
-<td>The budget, the route, the client when one was authenticated</td>
-<td>Nobody</td>
+<td>The client when one was authenticated, an unauthenticated caller otherwise</td>
+<td>The budget, written as the reason, the route, written as the method, the client when one was authenticated</td>
+<td>A client, or nobody</td>
 </tr>
 </tbody>
 </table>
@@ -5667,7 +5775,8 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <th>Act</th>
 <th>Class</th>
 <th>Raised when</th>
-<th>Carries beyond the four</th>
+<th>Author</th>
+<th>Carries beyond the five</th>
 <th>Concerns</th>
 </tr>
 </thead>
@@ -5676,6 +5785,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>authorization_code.issued</code></td>
 <td><code>AuthorizationCodeIssued</code></td>
 <td>An authorization code leaves for a client</td>
+<td>The person</td>
 <td>The client, the subject, the grant, the session, the hash of the code, the scopes, when it expires</td>
 <td>A person, a client</td>
 </tr>
@@ -5683,6 +5793,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>authorization_code.replayed</code></td>
 <td><code>AuthorizationCodeReplayed</code></td>
 <td>A code is presented a second time (RFC 6749 §4.1.2), and the tokens issued from it are revoked</td>
+<td>The client that presented it</td>
 <td>The hash of the code, the subject, the client it was issued to, the client that presented it, the hashes of the tokens revoked</td>
 <td>A person</td>
 </tr>
@@ -5690,6 +5801,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>tokens.issued</code></td>
 <td><code>TokensIssued</code></td>
 <td>The token endpoint answers a client, whatever the grant</td>
+<td>The client</td>
 <td>The grant type and the grant, the client, the subject, null for a client acting for itself (RFC 6749 §4.4), the session, the scopes granted, when the access token expires, whether an ID token left, what the tokens are bound to, the hash of the refresh token, the claims asked for by name, the authorization details, the shape of the access token; never a token</td>
 <td>A person or nobody, a client</td>
 </tr>
@@ -5697,6 +5809,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>refresh_token.rotated</code></td>
 <td><code>RefreshTokenRotated</code></td>
 <td>A refresh token is replaced by its successor (RFC 6749 §6)</td>
+<td>The client</td>
 <td>The client, the subject, the family, the hashes of both tokens, when the successor expires</td>
 <td>A person, a client</td>
 </tr>
@@ -5704,6 +5817,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>refresh_token.reuse_detected</code></td>
 <td><code>RefreshTokenReuseDetected</code></td>
 <td>A rotated refresh token is presented again, or presented by two requests at once, and its whole family revoked (RFC 9700 §4.14.2)</td>
+<td>The client</td>
 <td>The client, the subject, the family, the hash presented, the hashes revoked</td>
 <td>A person, a client</td>
 </tr>
@@ -5711,13 +5825,23 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>refresh_token.outlived_its_session</code></td>
 <td><code>RefreshTokenOutlivedItsSession</code></td>
 <td>A refresh token still recorded active is presented for a session that ended, and refused</td>
+<td>The client</td>
 <td>The client, the subject, the session, when the session ended</td>
+<td>A person, a client</td>
+</tr>
+<tr>
+<td><code>session_tokens.revoked</code></td>
+<td><code>SessionTokensRevoked</code></td>
+<td>The end of a session revokes the tokens of a client: one act for each client that lost a refresh token or an opaque access token still valid</td>
+<td>The author of the end of the session</td>
+<td>The client, the subject, the session, how many refresh tokens and how many opaque access tokens it lost</td>
 <td>A person, a client</td>
 </tr>
 <tr>
 <td><code>token.revoked</code></td>
 <td><code>TokenRevoked</code></td>
 <td>A client gives a token back at the revocation endpoint (RFC 7009 §2.1)</td>
+<td>The client that revoked it</td>
 <td>The client that revoked it, the subject, null for a token naming nobody, the type of the token, its hash, the grant, the access tokens revoked with a refresh token</td>
 <td>A person, or nobody</td>
 </tr>
@@ -5725,6 +5849,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>client_authentication.failed</code></td>
 <td><code>ClientAuthenticationFailed</code></td>
 <td>A client fails to authenticate, at any endpoint that authenticates one</td>
+<td>An unauthenticated caller</td>
 <td>The reason, the client the request named when the tenant holds it, the method presented</td>
 <td>A client, or nobody</td>
 </tr>
@@ -5732,6 +5857,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>consent.granted</code></td>
 <td><code>ConsentGranted</code></td>
 <td>A person agrees, on the consent page, on the page that confirms a device code, or when answering a backchannel request</td>
+<td>The person</td>
 <td>The consent, the client, the subject, the scopes, the authorization details, the consent it takes over from</td>
 <td>A person, a client</td>
 </tr>
@@ -5739,13 +5865,15 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>consent.revoked</code></td>
 <td><code>ConsentRevoked</code></td>
 <td>A consent is taken back, by the person on their account, at the console, or by an administrator through the administration API</td>
-<td>The consent, the client, the subject, the grants revoked with it, the hashes of the refresh and access tokens revoked, and the administrator when one took it back</td>
+<td>The caller's</td>
+<td>The consent, the client, the subject, the grants revoked with it, the hashes of the refresh and access tokens revoked</td>
 <td>A person, a client</td>
 </tr>
 <tr>
 <td><code>introspection.answered</code></td>
 <td><code>IntrospectionAnswered</code></td>
 <td>A resource server is told who an active token names (RFC 7662 §2.2). An inactive token, or one naming nobody, raises nothing</td>
+<td>The client that asked</td>
 <td>The client that asked, the subject</td>
 <td>A person, a client</td>
 </tr>
@@ -5753,6 +5881,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>userinfo.answered</code></td>
 <td><code>UserInfoAnswered</code></td>
 <td>A client is answered the claims of a person (OIDC Core §5.3)</td>
+<td>The client</td>
 <td>The client, the subject; never which claims</td>
 <td>A person, a client</td>
 </tr>
@@ -5760,20 +5889,23 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>logout_token.issued</code></td>
 <td><code>LogoutTokenIssued</code></td>
 <td>A logout token is minted for a client of a session that ended (Back-Channel Logout 1.0 §2.6)</td>
-<td>The client, the subject, the logout URI, the session, the token, and the administrator who ended the session when one did</td>
+<td>The author of the end of the session</td>
+<td>The client, the subject, the logout URI, the session, the token</td>
 <td>A person, a client</td>
 </tr>
 <tr>
 <td><code>logout_token.given_up</code></td>
 <td><code>LogoutTokenGivenUp</code></td>
 <td>A logout token is refused by its client (Back-Channel Logout 1.0 §2.8), or could not be delivered, or issued for a client whose key could not be obtained, within the retries</td>
-<td>The client, the subject, the session, what the last attempt came back with, and the administrator who ended the session when one did; never the token</td>
+<td>The author of the end of the session</td>
+<td>The client, the subject, the session, what the last attempt came back with; never the token</td>
 <td>A person, a client</td>
 </tr>
 <tr>
 <td><code>backchannel_request.answered</code></td>
 <td><code>BackchannelRequestAnswered</code></td>
 <td>A backchannel request is answered, yes or no, for a client registered to be called (CIBA Core §10.2)</td>
+<td>The person</td>
 <td>The client, the subject, null when the request named nobody, the notification endpoint, the identifier of the request, the notification token</td>
 <td>A person or nobody, a client</td>
 </tr>
@@ -5781,41 +5913,47 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>pushed_request.refused</code></td>
 <td><code>PushedRequestRefused</code></td>
 <td>A <code>request_uri</code> presented at the authorization endpoint grants nothing (RFC 9126 §4)</td>
-<td>The reason, the client that presented it, the client it was pushed by; never the reference</td>
-<td>Nobody</td>
+<td>An unauthenticated caller</td>
+<td>The reason, the client that presented it when the tenant holds it, the client it was pushed by when the reference is one of the tenant's; never the reference</td>
+<td>A client, or nobody</td>
 </tr>
 <tr>
 <td><code>registered_client.deleted</code></td>
 <td><code>RegisteredClientDeleted</code></td>
 <td>A client that registered itself is gone: deleted at its configuration endpoint (RFC 7592 §2.3), by <code>beffroi:client:delete</code>, by an administrator through the administration API, or dropped for want of use</td>
-<td>The client, and the administrator when one deleted it</td>
+<td>The caller's: the client itself, the administrator, or the host</td>
+<td>The client</td>
 <td>A client</td>
 </tr>
 <tr>
 <td><code>initial_access_token.issued</code></td>
 <td><code>InitialAccessTokenIssued</code></td>
 <td>An initial access token is issued, at the console or through the administration API</td>
-<td>The identifier of the token, and the administrator who issued it</td>
+<td>The caller's</td>
+<td>The identifier of the token</td>
 <td>Nobody</td>
 </tr>
 <tr>
 <td><code>initial_access_token.revoked</code></td>
 <td><code>InitialAccessTokenRevoked</code></td>
 <td>An initial access token is revoked the same way</td>
-<td>The identifier of the token, and the administrator who revoked it</td>
+<td>The caller's</td>
+<td>The identifier of the token</td>
 <td>Nobody</td>
 </tr>
 <tr>
 <td><code>administration.person_read</code></td>
 <td><code>PersonReadByAnAdministrator</code></td>
 <td>An administrator reads a person through the administration API, or writes what changes nothing of them and is answered the person</td>
-<td>The client the administrator acts through, the subject of the person, the administrator</td>
+<td>The administrator</td>
+<td>The client the administrator acts through, the subject of the person</td>
 <td>A person, a client</td>
 </tr>
 <tr>
 <td><code>administration.sessions_read</code></td>
 <td><code>SessionsReadByAnAdministrator</code></td>
 <td>An administrator reads the sessions of a person that have not ended, those past their expiry included</td>
+<td>The administrator</td>
 <td>The same</td>
 <td>A person, a client</td>
 </tr>
@@ -5823,6 +5961,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>administration.journal_read</code></td>
 <td><code>JournalReadByAnAdministrator</code></td>
 <td>An administrator reads the journal of a person</td>
+<td>The administrator</td>
 <td>The same</td>
 <td>A person, a client</td>
 </tr>
@@ -5830,6 +5969,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>administration.consents_read</code></td>
 <td><code>ConsentsReadByAnAdministrator</code></td>
 <td>An administrator reads the applications a person agreed to</td>
+<td>The administrator</td>
 <td>The same</td>
 <td>A person, a client</td>
 </tr>
@@ -5837,6 +5977,7 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>administration.membership_read</code></td>
 <td><code>MembershipReadByAnAdministrator</code></td>
 <td>An administrator reads the members of a group, a page at a time, one act per member</td>
+<td>The administrator</td>
 <td>The same</td>
 <td>A person, a client</td>
 </tr>
@@ -5844,7 +5985,8 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <td><code>administration.read_refused</code></td>
 <td><code>ReadRefusedToAnAdministrator</code></td>
 <td>An administrator asks the administration API for more persons than the budget of their reads has left, and the request delivers nobody</td>
-<td>The client the administrator acts through, and the administrator, whose own act it is</td>
+<td>The administrator, whose own act it is</td>
+<td>The client the administrator acts through</td>
 <td>A person, a client</td>
 </tr>
 </tbody>
@@ -5854,8 +5996,8 @@ on the schedule of the <code>BEFFROI_NOTICE_*</code> variables, raises <code>cre
 <code>invalid_secret</code>, <code>invalid_assertion</code>, <code>replayed_assertion</code>, <code>unreadable_client_keys</code>, <code>unexpected_certificate</code>,
 <code>untrusted_certificate</code> and <code>unreadable_certificate</code>; the client is answered <code>invalid_request</code> or <code>invalid_client</code>
 (RFC 6749 §5.2) whatever it is. The reason of <code>pushed_request.refused</code> is one of <code>unknown_request_uri</code>,
-<code>expired_request_uri</code>, <code>already_used_request_uri</code> and <code>other_client</code>; the client is answered <code>invalid_request_uri</code>
-whatever it is.</p>
+<code>expired_request_uri</code>, <code>already_used_request_uri</code> and <code>other_client</code>, a reference of another tenant being one this
+tenant never issued, <code>unknown_request_uri</code>; the client is answered <code>invalid_request_uri</code> whatever it is.</p>
 <h2 id="the-event-of-the-saml-package">The event of the SAML package<a class="headerlink" href="#the-event-of-the-saml-package" title="Link to this section">&para;</a></h2>
 <table>
 <thead>
@@ -5863,7 +6005,8 @@ whatever it is.</p>
 <th>Act</th>
 <th>Class</th>
 <th>Raised when</th>
-<th>Carries beyond the four</th>
+<th>Author</th>
+<th>Carries beyond the five</th>
 <th>Concerns</th>
 </tr>
 </thead>
@@ -5872,6 +6015,7 @@ whatever it is.</p>
 <td><code>saml.service_provider.signed_in</code></td>
 <td><code>ServiceProviderSignedIn</code></td>
 <td>Single sign-on answers a service provider with an assertion written from a session</td>
+<td>The person</td>
 <td>The session, the entity ID of the service provider, the subject; never the <code>NameID</code> it was given</td>
 <td>A person</td>
 </tr>
@@ -5897,7 +6041,7 @@ whatever it is.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:54:01 UTC">November 29, 2026</span>
   </span>
 
     

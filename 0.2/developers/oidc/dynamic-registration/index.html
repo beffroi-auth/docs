@@ -2273,6 +2273,8 @@
       
         
       
+        
+      
     
     
     
@@ -2361,6 +2363,8 @@
       
         
       
+        
+      
     
     
     
@@ -2411,6 +2415,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core/authors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The author of an act
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -2492,6 +2524,34 @@
     
   
     The SAML packages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/package/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The SCIM package
   
 
     
@@ -5457,8 +5517,8 @@ for the conformance suite to register its clients.</p>
 </span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="p">}</span>
 </span></code></pre></div>
 <p>The body is one JSON object whose members are the metadata of the client, the members <a href="../clients/">clients</a>
-lists, read by the same reader under the same rules. A body that is not a JSON object carries no metadata
-and is refused with <code>invalid_client_metadata</code>: in the <code>initial_access_token</code> mode once the token has been
+lists, read by the same reader under the same rules. A body that is not a JSON object, a JSON array among them,
+carries no metadata and is refused with <code>invalid_client_metadata</code>: in the <code>initial_access_token</code> mode once the token has been
 read, and in the <code>software_statement</code> mode before anything, the statement being in the body.</p>
 <p>What a client may register is what the specifications define, and what the tenant offers:</p>
 <ul>
@@ -5472,13 +5532,18 @@ read, and in the <code>software_statement</code> mode before anything, the state
 <li><strong>A request object is never read unsigned for a client that registers itself</strong>:
   <code>request_object_signing_alg: none</code>, in the body or in a software statement, is refused. Only the
   configuration that declares a client writes it (<a href="../request-objects/">request objects</a>).</li>
-<li><strong>A member nobody reads is refused</strong>, <code>client_id</code> and <code>client_secret</code> included: the provider draws both.</li>
+<li><strong>A member the provider does not understand is left out</strong> (RFC 7591 §2), from the body as from a software
+  statement: it is neither kept nor answered, so the answer tells the client what was left out (RFC 7591
+  §3.2.1). A <code>client_id</code> or a <code>client_secret</code> sent to create a client is left out too: the provider draws
+  both. The log channel <code>registration</code> names each member left out, at the level <code>notice</code>, and never its
+  value. The members of the provider above are understood, and stay refused.</li>
 <li><strong>What a member names is one the provider is wired with</strong>: a grant, a method, an algorithm, a mode of
   delivery, a kind of subject, a type of authorization detail.</li>
 <li><strong>A scope is one the tenant hands out</strong>, the ones its discovery document lists in <code>scopes_supported</code>.</li>
 <li><strong>What the provider signs for the client, it holds a key for</strong>: an algorithm named in
-  <code>id_token_signed_response_alg</code>, <code>authorization_signed_response_alg</code> or <code>userinfo_signed_response_alg</code> is one
-  the tenant holds an active key for, at the registration and at every replacement. An algorithm left out is
+  <code>id_token_signed_response_alg</code>, <code>authorization_signed_response_alg</code>, <code>userinfo_signed_response_alg</code>, or, for a
+  client that authenticates, <code>introspection_signed_response_alg</code>, is one the tenant holds an active key for, at
+  the registration and at every replacement. An algorithm left out is
   the default one, whose key is the deployment's to draw and never a reason to refuse the client.</li>
 <li><strong>A <code>sector_identifier_uri</code> is proven</strong>: the document behind it is the JSON array of URIs of OIDC
   Registration §5 that lists every URI the sector of the client could be judged on, its redirect URIs and its
@@ -5586,8 +5651,9 @@ log. A tenant that stops registering clients, its <code>BEFFROI_REGISTRATION_MOD
 registered on the same two durations, and a client the configuration declares, which the image holds none of,
 is never deleted.</p>
 <p>Each deletion, by the step, by the client itself, by <code>beffroi:client:delete</code> or by an administrator through the
-administration API, emits the same <code>RegisteredClientDeleted</code> event, which names the administrator when one
-deleted it. The administration API refuses a client the configuration declares, as the command does, and the
+administration API, emits the same <code>RegisteredClientDeleted</code> event, which names its
+<a href="../../core/authors/">author</a>: the client itself at its configuration endpoint, the administrator, or the host
+for the step and the command. The administration API refuses a client the configuration declares, as the command does, and the
 client the administrator acts through.</p>
 <h2 id="refusals">Refusals<a class="headerlink" href="#refusals" title="Link to this section">&para;</a></h2>
 <table>
@@ -5608,7 +5674,7 @@ client the administrator acts through.</p>
 </tr>
 <tr>
 <td><code>400</code>, <code>invalid_client_metadata</code></td>
-<td>A member that does not hold, is not read, is not the client's to send, names what the provider or the tenant does not offer, or a body that is not a JSON object</td>
+<td>A member that does not hold, is not the client's to send, names what the provider or the tenant does not offer, or a body that is not a JSON object</td>
 </tr>
 <tr>
 <td><code>400</code>, <code>invalid_redirect_uri</code></td>
@@ -5645,7 +5711,7 @@ the sentence of the refusal, in ASCII (RFC 7591 §3.2.2).</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 17:44:48 UTC">November 29, 2026</span>
   </span>
 
     

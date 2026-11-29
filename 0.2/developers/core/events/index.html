@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="What the core announces, what every event carries, what each one of the core carries beyond that, and how they leave the process.">
+        <meta name="description" content="What the core announces, what every event carries, its author among them, what each one of the core carries beyond that, and how they leave the process.">
       
       
         <meta name="author" content="The Beffroi contributors">
@@ -82,7 +82,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Beffroi">
   <meta property="og:title" content="The events of the core">
-  <meta property="og:description" content="What the core announces, what every event carries, what each one of the core carries beyond that, and how they leave the process.">
+  <meta property="og:description" content="What the core announces, what every event carries, its author among them, what each one of the core carries beyond that, and how they leave the process.">
   <meta property="og:image" content="https://doc.beffroi.tech/0.2/assets/images/beffroi-og-image-1200x630.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -2147,6 +2147,8 @@
       
         
       
+        
+      
     
     
     
@@ -2237,6 +2239,8 @@
       
         
       
+        
+      
     
     
     
@@ -2287,6 +2291,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../authors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The author of an act
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -2533,6 +2565,34 @@
     
   
     The SAML packages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/package/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The SCIM package
   
 
     
@@ -5365,7 +5425,7 @@ survives the queue it may be written to, the facts by identifier otherwise. The 
 raise events of the same shape, and <a href="../../reference/events/">the reference</a> lists every one of the three
 packages with what listens to it.</p>
 <h2 id="what-every-event-carries">What every event carries<a class="headerlink" href="#what-every-event-carries" title="Link to this section">&para;</a></h2>
-<p>Every event implements <code>DomainEventInterface</code>, and so carries four things:</p>
+<p>Every event implements <code>DomainEventInterface</code>, and so carries five things:</p>
 <table>
 <thead>
 <tr>
@@ -5390,6 +5450,10 @@ packages with what listens to it.</p>
 <td><code>context</code></td>
 <td>The provenance of the request it came from: when the request was received, the address and the user agent. A command of the console names itself, the user of the shell and the host in place of a user agent, <code>beffroi-console/&lt;command&gt; (&lt;user&gt;@&lt;host&gt;)</code>, and a timed step names the schedule and the host, <code>beffroi-scheduler/beffroi (&lt;host&gt;)</code>, both with no address</td>
 </tr>
+<tr>
+<td><code>author()</code></td>
+<td>Who did it, an <code>AuthorInterface</code> of one of <a href="../authors/">seven kinds</a>: <code>DomainEventInterface</code> extends <code>NamesItsAuthorInterface</code>, so no event names nobody</td>
+</tr>
 </tbody>
 </table>
 <p>Four interfaces say more of an event that means more:</p>
@@ -5408,14 +5472,14 @@ packages with what listens to it.</p>
 <td>The journal, which files the act under that person</td>
 </tr>
 <tr>
+<td><code>MayConcernAClientInterface</code></td>
+<td><code>clientId</code>, the client the act concerns by the identifier it was registered under, or none. A refusal names the client a request named only when the tenant holds it</td>
+<td>The journal, which writes it beside the act</td>
+</tr>
+<tr>
 <td><code>SessionProvenanceInterface</code></td>
 <td><code>sessionId()</code>, the session whose row holds the very provenance the event carries</td>
 <td>The enrichment that finds the place of that provenance and writes it on the row of the session</td>
-</tr>
-<tr>
-<td><code>NamesItsAuthorInterface</code></td>
-<td><code>author()</code>, the administrator who did the act through the administration API, by the subject their account carries. Null when the person, the operator at the console or nobody did it</td>
-<td>The journal, which writes it beside the person</td>
 </tr>
 <tr>
 <td><code>SaysWhyItWasRefusedInterface</code></td>
@@ -5431,7 +5495,12 @@ date, its provenance, sealed, the subject, the client, the author, and for a ref
 nothing else of what the event carries. An event that names facts carries the facts and no more:
 <code>person.provisioned</code> carries the subject and the name of the provider, never what the provider said, and an archive
 is named by its identifier and never carried.</p>
+<p>A body a release before queued, which named an administrator or nobody where an author now stands, is read back
+with the administrator it named. One that named nobody is read back as the host's when its provenance holds no
+address, the console and the schedule giving none, and as the author a request gives that act otherwise.</p>
 <h2 id="the-events">The events<a class="headerlink" href="#the-events" title="Link to this section">&para;</a></h2>
+<p>In the column of the author, <strong>the caller's</strong> means the use case that raises the event takes its author as an
+argument, and <a href="../authors/#the-use-cases-that-take-one">its caller names it</a>.</p>
 <h3 id="signing-in">Signing in<a class="headerlink" href="#signing-in" title="Link to this section">&para;</a></h3>
 <table>
 <thead>
@@ -5439,7 +5508,8 @@ is named by its identifier and never carried.</p>
 <th>Act</th>
 <th>Class</th>
 <th>Raised when</th>
-<th>Carries beyond the four</th>
+<th>Author</th>
+<th>Carries beyond the five</th>
 </tr>
 </thead>
 <tbody>
@@ -5447,57 +5517,67 @@ is named by its identifier and never carried.</p>
 <td><code>user.authenticated</code></td>
 <td><code>UserAuthenticated</code></td>
 <td>A session is opened, whatever proved it</td>
+<td>The person</td>
 <td>The session, whose opening gives the event its date and its provenance</td>
 </tr>
 <tr>
 <td><code>authentication.failed</code></td>
 <td><code>AuthenticationFailed</code></td>
 <td>A login is refused, whatever was tried</td>
+<td>An unauthenticated caller</td>
 <td>The method the attempt claimed, null when a passkey ceremony failed before naming one; the reason; the identifier as typed, null when nothing was typed; the user, null when no account answers</td>
 </tr>
 <tr>
 <td><code>session.ended</code></td>
 <td><code>AuthenticationSessionEnded</code></td>
 <td>A session ends, whatever ended it</td>
-<td>The session, which says who ended it, <code>user</code>, <code>administrator</code> or <code>relying_party</code>, the three the application writes, and the administrator who ended it when one did</td>
+<td>The caller's</td>
+<td>The session, and how it ended (<code>endedBy</code>): <code>user</code>, <code>administrator</code>, <code>relying_party</code> or <code>security</code></td>
 </tr>
 <tr>
 <td><code>password.used</code></td>
 <td><code>PasswordUsed</code></td>
 <td>A password is accepted, whether or not a code follows</td>
+<td>The person</td>
 <td>The credential</td>
 </tr>
 <tr>
 <td><code>passkey.used</code></td>
 <td><code>PasskeyUsed</code></td>
 <td>A passkey assertion is verified</td>
+<td>The person</td>
 <td>The credential, and whether its sign count did not grow</td>
 </tr>
 <tr>
 <td><code>totp.used</code></td>
 <td><code>TotpUsed</code></td>
 <td>A code of the authenticator application is accepted</td>
+<td>The person</td>
 <td>The credential</td>
 </tr>
 <tr>
 <td><code>backup_code.used</code></td>
 <td><code>BackupCodeUsed</code></td>
 <td>A backup code is spent</td>
+<td>The person</td>
 <td>The credential</td>
 </tr>
 <tr>
 <td><code>person.provisioned</code></td>
 <td><code>PersonProvisioned</code></td>
 <td>An upstream provider creates a person, at their first sign-in through it</td>
+<td>The upstream provider</td>
 <td>The subject of the person and the name of the provider</td>
 </tr>
 </tbody>
 </table>
 <p>The reason of a refused login is one of <code>unknown_user</code>, <code>no_such_credential</code>, <code>invalid_credential</code>,
 <code>disabled_user</code>, <code>revoked_credential</code>, <code>replayed_code</code>, <code>too_many_attempts</code>, <code>expired_login</code>, <code>below_the_floor</code>,
-<code>federated_domain</code>, <code>upstream_response_refused</code> and <code>upstream_person_refused</code>. It is written for the audit, and
-the person is told no more than the page needs: the login page says the same thing whatever the reason, and the
-page of a code says apart when too many codes have been tried.</p>
+<code>federated_domain</code>, <code>disallowed_character</code>, <code>upstream_response_refused</code> and <code>upstream_person_refused</code>.
+<code>disallowed_character</code> is what was typed for a known person that the OpaqueString profile refuses (RFC 8265
+§4.2), so it is no password, whatever the person set before the profile applied. The reason is written for the
+audit, and the person is told no more than the page needs: the login page says the same thing whatever the reason,
+and the page of a code says apart when too many codes have been tried.</p>
 <h3 id="credentials">Credentials<a class="headerlink" href="#credentials" title="Link to this section">&para;</a></h3>
 <table>
 <thead>
@@ -5505,7 +5585,8 @@ page of a code says apart when too many codes have been tried.</p>
 <th>Act</th>
 <th>Class</th>
 <th>Raised when</th>
-<th>Carries beyond the four</th>
+<th>Author</th>
+<th>Carries beyond the five</th>
 </tr>
 </thead>
 <tbody>
@@ -5513,66 +5594,77 @@ page of a code says apart when too many codes have been tried.</p>
 <td><code>credential.enrolled</code></td>
 <td><code>CredentialEnrolled</code></td>
 <td>A passkey or a TOTP is enrolled, or a first password is posed with a ticket</td>
+<td>The person</td>
 <td>The credential</td>
 </tr>
 <tr>
 <td><code>credential.renamed</code></td>
 <td><code>CredentialRenamed</code></td>
 <td>A person renames a passkey</td>
+<td>The person</td>
 <td>The credential, and the name it had</td>
 </tr>
 <tr>
 <td><code>credential.revoked</code></td>
 <td><code>CredentialRevoked</code></td>
 <td>A credential is revoked</td>
-<td>The credential, and the administrator who revoked it through the administration API</td>
+<td>The caller's</td>
+<td>The credential</td>
 </tr>
 <tr>
 <td><code>credential.forgotten</code></td>
 <td><code>CredentialForgotten</code></td>
 <td>The floor of the tenant forgets a credential, row and secret</td>
+<td>The host</td>
 <td>The credential, the only trace left of it</td>
 </tr>
 <tr>
 <td><code>password.changed</code></td>
 <td><code>PasswordChanged</code></td>
 <td>A person replaces their own password, on their account or with a ticket</td>
+<td>The person</td>
 <td>The credential</td>
 </tr>
 <tr>
 <td><code>password.rehashed</code></td>
 <td><code>PasswordRehashed</code></td>
 <td>A password is stored again under the current algorithm and parameters</td>
+<td>The host</td>
 <td>The credential</td>
 </tr>
 <tr>
 <td><code>backup_codes.renewed</code></td>
 <td><code>BackupCodesRenewed</code></td>
 <td>A person draws another set of backup codes</td>
+<td>The person</td>
 <td>The credential, and never a code</td>
 </tr>
 <tr>
 <td><code>credential_change.not_told</code></td>
 <td><code>CredentialChangeNotTold</code></td>
-<td>A channel gives up on the notice of a change to the ways a person signs in, every attempt of its schedule spent; the person is told of it once, at the sign-in that follows</td>
-<td>The subject, the act the change was written under, the channel, and why its last attempt failed</td>
+<td>A channel gives up on the notice of a change to the ways a person signs in or to the address or the phone number that reach her, every attempt of its schedule spent; the person is told of it once, at the sign-in that follows</td>
+<td>The host</td>
+<td>The subject, the name of the act the notice told, the channel, and why its last attempt failed</td>
 </tr>
 <tr>
 <td><code>enrolment_ticket.issued</code></td>
 <td><code>EnrolmentTicketIssued</code></td>
 <td>An enrolment ticket is issued, at the console or through the administration API</td>
-<td>The ticket, which holds a hash of its value, and the administrator who issued it through the API</td>
+<td>The caller's</td>
+<td>The ticket, which holds a hash of its value</td>
 </tr>
 <tr>
 <td><code>password_ticket.issued</code></td>
 <td><code>PasswordTicketIssued</code></td>
 <td>A password ticket is issued</td>
+<td>The caller's</td>
 <td>The same</td>
 </tr>
 <tr>
 <td><code>totp_ticket.issued</code></td>
 <td><code>TotpTicketIssued</code></td>
 <td>A ticket for an authenticator application is issued</td>
+<td>The caller's</td>
 <td>The same</td>
 </tr>
 </tbody>
@@ -5584,84 +5676,99 @@ page of a code says apart when too many codes have been tried.</p>
 <th>Act</th>
 <th>Class</th>
 <th>Raised when</th>
-<th>Carries beyond the four</th>
+<th>Author</th>
+<th>Carries beyond the five</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>person.created</code></td>
 <td><code>PersonCreated</code></td>
-<td>A person is created, at the console or through the administration API</td>
-<td>The subject of the person, and the administrator who created them; never what they were created with</td>
+<td>A person is created, at the console, through the administration API, or by a directory</td>
+<td>The caller's</td>
+<td>The subject of the person; never what they were created with</td>
 </tr>
 <tr>
 <td><code>person.described</code></td>
 <td><code>PersonDescribed</code></td>
-<td>An administrator changes the username or the claims of a person through the administration API</td>
-<td>The subject, the names of what changed and never a value, and the administrator</td>
+<td>An administrator changes the username or the claims of a person through the administration API, or <code>beffroi:user:rename</code> renames them</td>
+<td>The caller's: the administrator, or the host</td>
+<td>The subject, and the names of what changed, never a value</td>
 </tr>
 <tr>
 <td><code>person.disabled</code></td>
 <td><code>PersonDisabled</code></td>
 <td>A person is disabled, at the console or through the administration API</td>
-<td>The subject, and the administrator who disabled them</td>
+<td>The caller's</td>
+<td>The subject</td>
 </tr>
 <tr>
 <td><code>person.enabled</code></td>
 <td><code>PersonEnabled</code></td>
 <td>A person is enabled again</td>
-<td>The same</td>
+<td>The caller's</td>
+<td>The subject</td>
 </tr>
 <tr>
 <td><code>person.described_themselves</code></td>
 <td><code>PersonDescribedThemselves</code></td>
 <td>A person says something of themselves on their account</td>
+<td>The person</td>
 <td>The user, the name of the claim, and whether they took it back</td>
 </tr>
 <tr>
 <td><code>address.confirmation_sent</code></td>
 <td><code>AddressConfirmationSent</code></td>
 <td>A confirmation is sent to an address a person gave, by mail or by text, to establish that it is theirs</td>
+<td>The person</td>
 <td>The user and the name of the claim; never the address nor the code</td>
 </tr>
 <tr>
 <td><code>address.confirmation_withheld</code></td>
 <td><code>AddressConfirmationWithheld</code></td>
 <td>A confirmation a person asked for is not sent, the budget of the person or of the address spent</td>
+<td>The person</td>
 <td>The user and the name of the claim; never the address</td>
 </tr>
 <tr>
 <td><code>address.established</code></td>
 <td><code>AddressEstablished</code></td>
 <td>A person gives back the confirmation sent to an address of theirs</td>
+<td>The person</td>
 <td>The user and the name of the claim; never the address</td>
 </tr>
 <tr>
 <td><code>notification_channels.chosen</code></td>
 <td><code>NotificationChannelsChosen</code></td>
 <td>A person chooses the channels that tell them, and the choice changes something</td>
+<td>The person</td>
 <td>The subject, and the names of what changed; never the channels</td>
 </tr>
 <tr>
 <td><code>archive.asked</code></td>
 <td><code>PersonAskedForTheirArchive</code></td>
 <td>A person asks for their archive</td>
+<td>The person</td>
 <td>The identifier of the archive and the subject of the person</td>
 </tr>
 <tr>
 <td><code>archive.taken</code></td>
 <td><code>PersonTookTheirArchive</code></td>
 <td>A person downloads their archive</td>
+<td>The person</td>
 <td>The same</td>
 </tr>
 <tr>
 <td><code>archive.dropped</code></td>
 <td><code>PersonDroppedTheirArchive</code></td>
 <td>A person has their archive dropped</td>
+<td>The person</td>
 <td>The same</td>
 </tr>
 </tbody>
 </table>
+<p>A change of the address or of the phone number of a person raises no event of its own: it is a <code>CredentialChange</code>
+of the act <code>channel.changed</code>, handed to <a href="../#a-change-of-address-or-phone-number">the ports that tell it</a>.</p>
 <h3 id="groups">Groups<a class="headerlink" href="#groups" title="Link to this section">&para;</a></h3>
 <table>
 <thead>
@@ -5669,7 +5776,8 @@ page of a code says apart when too many codes have been tried.</p>
 <th>Act</th>
 <th>Class</th>
 <th>Raised when</th>
-<th>Carries beyond the four</th>
+<th>Author</th>
+<th>Carries beyond the five</th>
 </tr>
 </thead>
 <tbody>
@@ -5677,18 +5785,21 @@ page of a code says apart when too many codes have been tried.</p>
 <td><code>group.created</code></td>
 <td><code>GroupCreated</code></td>
 <td>A group is created, at the console or through the administration API</td>
-<td>The name of the group, and the administrator who created it. It concerns no person, a group holding nobody when it is created</td>
+<td>The caller's</td>
+<td>The name of the group. It concerns no person, a group holding nobody when it is created</td>
 </tr>
 <tr>
 <td><code>group_membership.added</code></td>
 <td><code>GroupMembershipAdded</code></td>
-<td>A person is made a member of a group, a membership the tenant holds itself</td>
-<td>The subject, the name of the group, and the administrator who added them</td>
+<td>A person is made a member of a group: by the tenant, at the console or through the administration API, or at a sign-in through an upstream provider that asserts it, once the sign-in is written</td>
+<td>The caller's, the upstream provider at a sign-in</td>
+<td>The subject, the identifier of the group, and its name when it happened, a rename leaving its identifier</td>
 </tr>
 <tr>
 <td><code>group_membership.removed</code></td>
 <td><code>GroupMembershipRemoved</code></td>
-<td>A person is taken out of such a group</td>
+<td>A person is taken out of a group the same ways, a sign-in taking away a membership the provider no longer asserts</td>
+<td>The same</td>
 <td>The same</td>
 </tr>
 </tbody>
@@ -5700,7 +5811,8 @@ page of a code says apart when too many codes have been tried.</p>
 <th>Act</th>
 <th>Class</th>
 <th>Raised when</th>
-<th>Carries beyond the four</th>
+<th>Author</th>
+<th>Carries beyond the five</th>
 </tr>
 </thead>
 <tbody>
@@ -5708,24 +5820,28 @@ page of a code says apart when too many codes have been tried.</p>
 <td><code>tenant.contact_changed</code></td>
 <td><code>TenantContactChanged</code></td>
 <td>An administrator sets or takes back, through the administration API, <a href="../../../operators/tenant/tenants/#the-contact-it-gives-its-people">the contact the tenant gives its people</a></td>
-<td>The administrator who changed it. It concerns no person</td>
+<td>The administrator</td>
+<td>Nothing more. It concerns no person</td>
 </tr>
 <tr>
 <td><code>tenant.mail_signing_key_set</code></td>
 <td><code>MailSigningKeySet</code></td>
 <td>An administrator sets, through the administration API, the key of a format the tenant signs its mail with, the key it replaces signing nothing from then on</td>
-<td>The format, <code>smime</code> or <code>pgp</code>, the fingerprint of the key, and the administrator. It concerns no person</td>
+<td>The administrator</td>
+<td>The format, <code>smime</code> or <code>pgp</code>, and the fingerprint of the key. It concerns no person</td>
 </tr>
 <tr>
 <td><code>tenant.mail_signing_key_removed</code></td>
 <td><code>MailSigningKeyRemoved</code></td>
 <td>An administrator removes one of those keys the same way</td>
+<td>The administrator</td>
 <td>The same</td>
 </tr>
 <tr>
 <td><code>tenant.chain_signed_anew</code></td>
 <td><code>ChainSignedAnew</code></td>
 <td>A chain of the tenant, the journal, the history of the claims or what clients were given, is linked and signed again as the database holds it, with <code>beffroi:chain:sign-anew</code>, once a person has read what its check found</td>
+<td>The host</td>
 <td>The name of the chain, and the first and the last positions linked again. It concerns no person</td>
 </tr>
 </tbody>
@@ -5737,7 +5853,8 @@ page of a code says apart when too many codes have been tried.</p>
 <th>Act</th>
 <th>Class</th>
 <th>Raised when</th>
-<th>Carries beyond the four</th>
+<th>Author</th>
+<th>Carries beyond the five</th>
 </tr>
 </thead>
 <tbody>
@@ -5745,30 +5862,35 @@ page of a code says apart when too many codes have been tried.</p>
 <td><code>tenant.key_staged</code></td>
 <td><code>TenantKeyStaged</code></td>
 <td>A key is drawn and staged, used for nothing yet, and published in the JWK Set when its algorithm is one the set carries</td>
+<td>The host</td>
 <td>The key</td>
 </tr>
 <tr>
 <td><code>tenant.key_rotated</code></td>
 <td><code>TenantKeyRotated</code></td>
 <td>A key takes over</td>
+<td>The host</td>
 <td>The key activated, and the key it replaced, null for the first of its algorithm</td>
 </tr>
 <tr>
 <td><code>tenant.key_retired</code></td>
 <td><code>TenantKeyRetired</code></td>
 <td>A key leaves the service</td>
+<td>The host</td>
 <td>The key, and why: <code>due</code>, <code>forced</code> or <code>compromised</code></td>
 </tr>
 <tr>
 <td><code>tenant.data_keys_rewrapped</code></td>
 <td><code>TenantDataKeysRewrapped</code></td>
 <td>The data keys of the tenant are wrapped by another client</td>
+<td>The host</td>
 <td>How many keys over how many scopes, the client they came from when one was named, the client and the master key that wrap them from then on</td>
 </tr>
 <tr>
 <td><code>tenant.data_keys_destroyed</code></td>
 <td><code>TenantDataKeysDestroyed</code></td>
 <td>The data keys of the tenant are erased</td>
+<td>The host</td>
 <td>How many keys over how many scopes</td>
 </tr>
 </tbody>
@@ -5780,7 +5902,8 @@ page of a code says apart when too many codes have been tried.</p>
 <th>Act</th>
 <th>Class</th>
 <th>Raised when</th>
-<th>Carries beyond the four</th>
+<th>Author</th>
+<th>Carries beyond the five</th>
 </tr>
 </thead>
 <tbody>
@@ -5788,21 +5911,24 @@ page of a code says apart when too many codes have been tried.</p>
 <td><code>kms.unavailable</code></td>
 <td><code>KmsUnavailable</code></td>
 <td>The key management service of the tenant does not answer, or refuses, on the path of a request</td>
+<td>The host</td>
 <td>What the service said, and never a secret, a key or an envelope</td>
 </tr>
 <tr>
 <td><code>load.budget_spent</code></td>
 <td><code>LoadBudgetSpent</code></td>
 <td>A request is refused because a budget that bounds a load is spent</td>
-<td>The budget, the route asked for, and the client the budget was counted on, null for the budget of an origin</td>
+<td>The client the budget was counted on, or an unauthenticated caller for the budget of an origin</td>
+<td>The budget, <code>origin</code> or <code>client</code>, which the journal writes as the reason of the refusal; the name of the route the router matched, which it writes as the method refused, none for a request routed nowhere or a name of more than 64 characters; and the client, null for the budget of an origin</td>
 </tr>
 </tbody>
 </table>
 <p>The page of the account that reads the journal of a person shows every act of this list that concerns a person,
 <code>password.rehashed</code> excepted, which is this provider storing a hash again and nothing the person did. Beside
-them it shows <code>consent.granted</code> and <code>consent.revoked</code>, and the reads an administrator made of the person through
-the administration API, unless that administrator is the person. An act an administrator did says so in place
-of where it came from, and nothing else of them.</p>
+them it shows <code>consent.granted</code>, <code>consent.revoked</code> and <code>session_tokens.revoked</code>, and the reads an administrator
+made of the person through the administration API, unless that administrator is the person. Each act says who did
+it: an administrator and the host by their role alone, a directory and an upstream provider by their name, the
+others by where the act came from.</p>
 <h2 id="how-they-leave">How they leave<a class="headerlink" href="#how-they-leave" title="Link to this section">&para;</a></h2>
 <p>In the application, the dispatcher the core is handed is <code>EventBusDispatcher</code>, which replays every event on
 the <code>event.bus</code> of Messenger; an event raised by the handler of a message leaves once that handler has
@@ -5834,7 +5960,7 @@ a kind implements, which is how the one that writes the journal hears every even
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:54:01 UTC">November 29, 2026</span>
   </span>
 
     

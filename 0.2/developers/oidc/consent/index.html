@@ -2240,6 +2240,8 @@
       
         
       
+        
+      
     
     
     
@@ -2328,6 +2330,8 @@
       
         
       
+        
+      
     
     
     
@@ -2378,6 +2382,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core/authors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The author of an act
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -2459,6 +2491,34 @@
     
   
     The SAML packages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/package/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The SCIM package
   
 
     
@@ -5216,7 +5276,7 @@
 <p>A consent is what a person agreed to let one client obtain about them: a set of scopes, the claims agreed to
 by name, and the <a href="../authorization-details/">authorization details</a> the client asked for beyond them. It is
 recorded once per person and client, and a request that asks for no more than it covers is answered without
-asking again. A person reads their consents and takes any of them back from <a href="../../../operators/application/account/">the pages of their
+asking again, unless it comes from a public client sent back to a redirect URI that proves nothing of it. A person reads their consents and takes any of them back from <a href="../../../operators/application/account/">the pages of their
 account</a>, an operator does the same at the console, and an administrator through the
 administration API.</p>
 <h2 id="when-a-person-is-asked">When a person is asked<a class="headerlink" href="#when-a-person-is-asked" title="Link to this section">&para;</a></h2>
@@ -5230,6 +5290,13 @@ administration API.</p>
 <li><strong>Any other client</strong> is asked about when no consent of this person is in force for it, when the one in
   force does not cover every scope of the request, every authorization detail of it or every claim it asks
   for by name, and whenever the request says <code>prompt=consent</code>.</li>
+<li><strong>A public client sent back to a redirect URI other than HTTPS</strong>, on the loopback interface or of a
+  private-use scheme, is asked about at every request, whatever consent is in force: any program of the
+  device can take its <code>client_id</code> and listen on a loopback port or claim the scheme, so the redirect URI
+  proves nothing of who receives the code (RFC 8252 §7.1, §7.3, §8.6). The consent given on such a request is recorded as any other, and a request of the
+  same client on an HTTPS redirect URI, like any request of a confidential client, keeps the consent in
+  force. Such a client cannot be declared <code>requires_consent: false</code>: the start fails, naming the client, the
+  redirect URI and RFC 8252 §8.6.</li>
 <li><strong>With <code>prompt=none</code></strong>, a request that would have shown the page is answered <code>consent_required</code> at the
   redirect URI instead (OIDC Core §3.1.2.6).</li>
 </ul>
@@ -5291,7 +5358,8 @@ scope the client registered stands for and no scope of the request does: a claim
 stands for is agreed to with that scope, and a claim no scope of the client stands for is not served, which is
 no error (OIDC Core §5.5.1), so the page does not ask about it (<a href="../scopes-and-claims/">scopes and claims</a>).</p>
 <p>Its Content-Security-Policy is the one of the deployment, completed with the origin of the client's logo and
-the one of the tenant's logo in <code>img-src</code>, and the origin of the redirect URI in <code>form-action</code>, where the
+the one of the tenant's logo in <code>img-src</code>, and the origin of the redirect URI in <code>form-action</code>, or its scheme
+for a private-use URI (CSP Level 3 §2.3.1), where the
 answer is carried after an Allow: nothing a client registers makes the page load anything else. The template
 is <code>consent.html.twig</code>, in <code>apps/beffroi/templates/beffroi/</code> with every other page of the provider, and it lists
 the claims with <code>claims.html.twig</code>, as the pages of the account list those a consent holds
@@ -5387,7 +5455,7 @@ Its introspection says it is inactive from the instant the consent is taken back
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 17:44:48 UTC">November 29, 2026</span>
   </span>
 
     

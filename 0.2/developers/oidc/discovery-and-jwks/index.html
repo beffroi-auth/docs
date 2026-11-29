@@ -2252,6 +2252,8 @@
       
         
       
+        
+      
     
     
     
@@ -2340,6 +2342,8 @@
       
         
       
+        
+      
     
     
     
@@ -2390,6 +2394,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core/authors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The author of an act
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -2471,6 +2503,34 @@
     
   
     The SAML packages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/package/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The SCIM package
   
 
     
@@ -5337,7 +5397,7 @@ provider refuses rather than arbitrates.</p>
 <td>The signature algorithms the provider is wired with that the tenant holds an active key for, among <code>RS256</code>, <code>PS256</code>, <code>ES256</code> and <code>EdDSA</code> in the application. Only an active key counts: a staged, a retiring or a retired one does not</td>
 </tr>
 <tr>
-<td><code>id_token_encryption_*</code>, <code>userinfo_encryption_*</code>, <code>request_object_encryption_*</code> (<code>alg_values_supported</code>, <code>enc_values_supported</code>)</td>
+<td><code>id_token_encryption_*</code>, <code>userinfo_encryption_*</code>, <code>introspection_encryption_*</code>, <code>request_object_encryption_*</code> (<code>alg_values_supported</code>, <code>enc_values_supported</code>)</td>
 <td>The encryption algorithms wired: <code>ECDH-ES+A256KW</code> and <code>RSA-OAEP-256</code>, with <code>A256GCM</code>. A provider wired with no key encryption or no content encryption algorithm announces none of these pairs rather than empty lists</td>
 </tr>
 <tr>
@@ -5362,7 +5422,7 @@ provider refuses rather than arbitrates.</p>
 </tr>
 <tr>
 <td><code>introspection_endpoint</code>, <code>introspection_endpoint_auth_methods_supported</code>, <code>introspection_endpoint_auth_signing_alg_values_supported</code>, <code>introspection_signing_alg_values_supported</code></td>
-<td>The endpoint, the wired methods that authenticate a client (all but <code>none</code>), what their assertions are signed with, and the default signature algorithm, the one the answer is signed with, while the tenant holds an active key for it (RFC 9701). <a href="../introspection-and-revocation/">Introspection</a></td>
+<td>The endpoint, the wired methods that authenticate a client (all but <code>none</code>), what their assertions are signed with, and the signature algorithms the tenant holds an active key for, which a JWT answer is signed with (RFC 9701 §7). <a href="../introspection-and-revocation/">Introspection</a></td>
 </tr>
 <tr>
 <td><code>revocation_endpoint</code>, <code>revocation_endpoint_auth_methods_supported</code>, <code>revocation_endpoint_auth_signing_alg_values_supported</code></td>
@@ -5502,7 +5562,7 @@ stages a successor once a key has worked its age.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 17:44:48 UTC">November 29, 2026</span>
   </span>
 
     

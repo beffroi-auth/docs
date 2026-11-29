@@ -2242,6 +2242,8 @@
       
         
       
+        
+      
     
     
     
@@ -2330,6 +2332,8 @@
       
         
       
+        
+      
     
     
     
@@ -2380,6 +2384,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core/authors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The author of an act
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -2461,6 +2493,34 @@
     
   
     The SAML packages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../scim/package/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The SCIM package
   
 
     
@@ -5215,8 +5275,9 @@
 
 
 <h1 id="encryption">Encryption<a class="headerlink" href="#encryption" title="Link to this section">&para;</a></h1>
-<p>A client may ask for three of the documents the provider hands it to be encrypted to a key of its own: its ID
-token, its UserInfo answer, and its signed authorization responses. Its logout tokens follow its ID tokens. The
+<p>A client may ask for four of the documents the provider hands it to be encrypted to a key of its own: its ID
+token, its UserInfo answer, its signed authorization responses, and the JWT answers of the introspection
+endpoint. Its logout tokens follow its ID tokens. The
 provider encrypts for the client that registered it and for nobody else, and a client that registered nothing
 receives its documents unencrypted.</p>
 <table>
@@ -5242,6 +5303,11 @@ receives its documents unencrypted.</p>
 <td>Signed <a href="../../response-modes/">authorization response</a> (JARM §3)</td>
 <td><code>authorization_encrypted_response_alg</code>, <code>authorization_encrypted_response_enc</code></td>
 <td>Always</td>
+</tr>
+<tr>
+<td><a href="../../introspection-and-revocation/#a-signed-answer">Introspection</a> answer (RFC 9701 §5, §6)</td>
+<td><code>introspection_encrypted_response_alg</code>, <code>introspection_encrypted_response_enc</code></td>
+<td>Always, whatever the <code>Accept</code> header of the request asks</td>
 </tr>
 <tr>
 <td><a href="../../logout/#the-logout-token">Logout token</a> (Back-Channel Logout 1.0 §2.4, §2.6)</td>
@@ -5275,9 +5341,10 @@ tokens</a>):</p>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">}</span>
 </span></code></pre></div>
 <ul>
-<li><strong>The two members of a pair come together.</strong> OIDC Registration §2 lets the <code>enc</code> be left out and defaults it
-  to <code>A128CBC-HS256</code>, which this provider is not wired with, so it takes no default: one member without the
-  other is refused.</li>
+<li><strong>The two members of a pair come together.</strong> An <code>enc</code> without its <code>alg</code> is refused. OIDC Registration §2,
+  JARM §3 and RFC 9701 §6 let the <code>enc</code> be left out and default it to <code>A128CBC-HS256</code>, which the provider
+  takes when it is wired with it and refuses otherwise: the application is not wired with it, so one member
+  without the other is refused.</li>
 <li><strong>Each name is one the provider is wired with</strong>, below, and any other is refused.</li>
 <li><strong>The client publishes its keys</strong>, in <code>jwks</code> or behind a <code>jwks_uri</code>, and a client that registers an
   encryption and publishes neither is refused. A <code>jwks</code> written down is read at registration and has to hold
@@ -5300,12 +5367,12 @@ tokens</a>):</p>
 <tr>
 <td>Key management, the <code>alg</code></td>
 <td><code>ECDH-ES+A256KW</code>, to an <code>EC</code> key, and <code>RSA-OAEP-256</code>, to an <code>RSA</code> key</td>
-<td><code>id_token_encryption_alg_values_supported</code>, <code>userinfo_encryption_alg_values_supported</code>, <code>authorization_encryption_alg_values_supported</code></td>
+<td><code>id_token_encryption_alg_values_supported</code>, <code>userinfo_encryption_alg_values_supported</code>, <code>authorization_encryption_alg_values_supported</code>, <code>introspection_encryption_alg_values_supported</code></td>
 </tr>
 <tr>
 <td>Content encryption, the <code>enc</code></td>
 <td><code>A256GCM</code></td>
-<td><code>id_token_encryption_enc_values_supported</code>, <code>userinfo_encryption_enc_values_supported</code>, <code>authorization_encryption_enc_values_supported</code></td>
+<td><code>id_token_encryption_enc_values_supported</code>, <code>userinfo_encryption_enc_values_supported</code>, <code>authorization_encryption_enc_values_supported</code>, <code>introspection_encryption_enc_values_supported</code></td>
 </tr>
 </tbody>
 </table>
@@ -5368,7 +5435,7 @@ a delivery and given up as one is (<a href="../../logout/#its-delivery">logout</
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 17:44:48 UTC">November 29, 2026</span>
   </span>
 
     

@@ -101,6 +101,10 @@
          <lastmod>2026-11-29</lastmod>
     </url>
     <url>
+         <loc>https://doc.beffroi.tech/0.2/developers/core/authors/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
          <loc>https://doc.beffroi.tech/0.2/developers/core/events/</loc>
          <lastmod>2026-11-29</lastmod>
     </url>
@@ -266,6 +270,10 @@
     </url>
     <url>
          <loc>https://doc.beffroi.tech/0.2/developers/saml/packages/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://doc.beffroi.tech/0.2/developers/scim/package/</loc>
          <lastmod>2026-11-29</lastmod>
     </url>
     <url>

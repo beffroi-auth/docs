@@ -626,6 +626,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-gaps-the-plans-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The gaps the plans name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#saml-20" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2238,6 +2249,8 @@
       
         
       
+        
+      
     
     
     
@@ -2326,6 +2339,8 @@
       
         
       
+        
+      
     
     
     
@@ -2376,6 +2391,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/core/authors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The author of an act
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -2457,6 +2500,34 @@
     
   
     The SAML packages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/scim/package/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The SCIM package
   
 
     
@@ -5153,6 +5224,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-gaps-the-plans-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The gaps the plans name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#saml-20" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5248,9 +5330,54 @@ ones the suite itself decides to skip, stay acceptable, because no run can avoid
 </tr>
 </tbody>
 </table>
-<p>A module that stays red is listed with its reason and the issue that closes it, and the run then fails the
-day it starts passing, so the line gets deleted rather than carried. The current state of every plan lives
-in the code repository, beside the workflow that runs them, because that is where it is maintained.</p>
+<p>A module that stays red is a gap its plan names, with the result it ends on, the lines the suite prints for it
+and the reason. A run that ends otherwise, or prints anything more, fails, so a gap never hides a regression; and
+the run fails the day the module starts passing, so the gap leaves the list rather than being carried. The
+current state of every plan lives in the code repository, beside the workflow that runs them, because that is
+where it is maintained.</p>
+<h2 id="the-gaps-the-plans-name">The gaps the plans name<a class="headerlink" href="#the-gaps-the-plans-name" title="Link to this section">&para;</a></h2>
+<p>Each gap is a module that asks for what the provider refuses on purpose, or for what a specification forbids.</p>
+<table>
+<thead>
+<tr>
+<th>Plan</th>
+<th>Module</th>
+<th>Why it fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The four FAPI 2.0 plans</td>
+<td><code>fapi2-security-profile-final-test-claims-parameter-identity-claims</code>, a warning</td>
+<td>The ID token carries <code>sid</code>, a claim Front-Channel Logout 1.0 §3 defines and the suite does not know</td>
+</tr>
+<tr>
+<td>Dynamic OP</td>
+<td><code>oidcc-discovery-endpoint-verification</code></td>
+<td>The plan requires the implicit grant and the hybrid response types, which the provider <a href="../secure-by-default/#what-is-always-on">never serves</a></td>
+</tr>
+<tr>
+<td>Dynamic OP</td>
+<td><code>oidcc-server</code>, <code>oidcc-idtoken-rs256</code>, <code>oidcc-userinfo-rs256</code>, <code>oidcc-redirect-uri-query-OK</code>, <code>oidcc-registration-jwks-uri</code>, <code>oidcc-refresh-token</code>, <code>oidcc-refresh-token-rp-key-rotation</code></td>
+<td>The plan signs the URL of the token endpoint as the <code>aud</code> of its client assertions, which draft-ietf-oauth-rfc7523bis §4 forbids and <a href="../../developers/oidc/client-authentication/#an-assertion">the provider refuses</a></td>
+</tr>
+<tr>
+<td>Dynamic OP</td>
+<td><code>oidcc-request-uri-signed-rs256</code></td>
+<td>The plan signs a request object that carries neither <code>exp</code> nor <code>nbf</code>, which <a href="../../developers/oidc/request-objects/#what-is-checked">the provider asks of every signed object</a></td>
+</tr>
+<tr>
+<td>Dynamic OP</td>
+<td><code>oidcc-request-uri-unsigned</code>, <code>oidcc-ensure-request-object-with-redirect-uri</code></td>
+<td>The plan sends an unsigned request object from a client that registered no <code>request_object_signing_alg</code>, and the provider reads an unsigned object only from <a href="../../developers/oidc/request-objects/#what-a-client-registers">a client declared with <code>none</code></a></td>
+</tr>
+<tr>
+<td>Dynamic OP</td>
+<td><code>oidcc-registration-tos-uri</code></td>
+<td>The plan registers its <code>tos_uri</code> on <code>https://openid.net</code>, a host none of its redirection URIs names, and the consent page links no page a client describes itself with off those hosts (RFC 7591 §5), so the page the module looks for never comes</td>
+</tr>
+</tbody>
+</table>
 <h2 id="saml-20">SAML 2.0<a class="headerlink" href="#saml-20" title="Link to this section">&para;</a></h2>
 <p>There is no certification programme for SAML 2.0, so the judges are the implementations the provider has to
 work with, and tools that are not its own. Nothing the provider says of a signature it wrote counts as a proof
@@ -5322,7 +5449,7 @@ suite's API, are in the code repository.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 3, 2026 22:01:54 UTC">November 3, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:29:19 UTC">November 29, 2026</span>
   </span>
 
     
