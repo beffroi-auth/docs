@@ -133,6 +133,25 @@ delivered". In the browser of the sign-in that follows, the person is told once,
 on the home of their account, that a change to how they sign in could not be notified to them, with a link to
 their activity.
 
+### A change of address or of phone number
+
+A change of the address or of the phone number of a person is told the same way, whoever wrote it: the person on
+their account, an administrator through the administration API, the operator with `beffroi:user:profile`, or an
+upstream provider at a sign-in. A change is a value written, replaced or taken away, or a verification taken away;
+a verification earned tells nothing, and neither does an address written again with other capitals for the same
+mailbox, or the number the person holds said again, which keeps its verification. The notice names what changed
+and never a value: "The email address of your account was changed on {when}."
+
+**The channel it replaced is told too.** The address or the number the change replaced no longer reaches the
+person once it is written, so when they held it verified until the change, it is told on its own: by mail to the
+replaced address while the deployment sends mail, by SMS to the replaced number while it sends SMS. A mail to a
+replaced address is encrypted to what the person gave for that address, when they gave a key for it.
+
+**Two notices an hour.** The changes of one channel are counted in windows of an hour, by person and channel, and
+for each replaced value apart: the first change of a window is told at once, the second at the end of the window,
+and a third tells nothing of its own, the notice of the second telling it. No configuration changes these numbers.
+Each channel is attempted and given up as the others are, `credential_change.not_told` included.
+
 ## Adding a kind
 
 A kind is a class that extends `Credential`, or `RevocableCredential` when it can be revoked, names itself in

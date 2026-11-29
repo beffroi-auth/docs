@@ -19,7 +19,7 @@ at the moment a token was issued and not at the moment it is read.
 | Opened at | When the login that opened it ended |
 | Expires at | Twelve hours after it was opened, or earlier when an upstream identity provider allows less |
 | Created from, last seen from | The provenance of the request that opened it and of the request of its last proof: when it was received, the address and the user agent, with the place of the address once it is found |
-| Ended at, ended by | The first end, and who ended it |
+| Ended at, ended by | The first end, and how it ended, below |
 
 The identifier of a session is a UUID. It is the `sid` of the ID tokens, logout tokens and self-contained
 access tokens issued under it, and the `SessionIndex` of the SAML assertions written from it, so a logout
@@ -113,21 +113,26 @@ login on the same session moves the session, and never a token already issued.
 | Close, on the page of the sessions of the account | `user` |
 | Close every other one, on the same page, which keeps the session reading it | `user` |
 | A password replaced on the page of the account, which ends every other session of the person | `user` |
-| `beffroi:user:revoke-session`, with the identifier `beffroi:user:sessions` lists | `user` |
+| `beffroi:user:revoke-session`, with the identifier `beffroi:user:sessions` lists | `administrator` |
 | An administrator, through the administration API, ending that session, past its expiry or not | `administrator` |
-| `beffroi:user:disable`, which ends every session of the person | `user` |
+| `beffroi:user:disable`, which ends every session of the person | `administrator` |
 | An administrator disabling the person through the administration API, every session of theirs | `administrator` |
 | A password ticket or a ticket for an authenticator application, once spent, which ends every session of the person | `user` |
-| A login of another person on the same browser | `user` |
+| A login of another person on the same browser | `security` |
 
-The first end wins, and a session that has ended authenticates nothing afterwards. The act `session.ended`
-goes to the journal of the person, and names the administrator when one ended it, as do the acts of the logout
-tokens sent to its clients, `logout_token.issued` and `logout_token.given_up`.
+`user` and `relying_party` are the person, at the provider or through an application, `administrator` an act of
+administration, at the administration API or the console, and `security` a rule of the provider. The first end
+wins, and a session that has ended authenticates nothing afterwards. The act `session.ended` goes to the
+[journal](journal.md) of the person, and names [who ended it](journal.md#who-did-it): the person, the
+administrator, or the host for the console and for the login of another person. So do the acts of the logout tokens
+sent to its clients, `logout_token.issued` and `logout_token.given_up`, and of the tokens the end revoked.
 
 **Every end revokes what was issued under it.** On the lane of the events, beside the back-channel logout that
 tells the clients of the session ([logout](../../developers/oidc/logout.md)), its refresh tokens are revoked, rotated ones
 included, and its opaque access tokens removed, the revocation dated by the end of the session and not by the
-moment the lane reached it. The provider refuses every token of an ended session at its use, in the meantime
+moment the lane reached it. Each client that lost a refresh token or an opaque access token that still served is
+an act of the person, `session_tokens.revoked`, one per client, which names that client; a session that held
+nothing still serving writes none. The provider refuses every token of an ended session at its use, in the meantime
 and afterwards: UserInfo and introspection refuse an access token whose session ended, and the token endpoint a
 refresh token whose session ended, revoking again what a refresh in flight had saved. A resource server that
 verifies a self-contained access token offline accepts it until it expires, ten minutes in the image

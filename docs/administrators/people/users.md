@@ -5,8 +5,8 @@ description: 'A person of a tenant: the username, the subject clients know them 
 
 # Users
 
-A user belongs to a tenant, is named by a username unique within it, and is known to clients by a subject
-identifier that never changes, even when the username or the address does. The standard claims of OIDC Core
+A user belongs to a tenant, is named by a username no other person of it compares as, and is known to clients by
+a subject identifier that never changes, even when the username or the address does. The standard claims of OIDC Core
 §5.1 are held beside the identity, each one a field of its own in the model rather than an entry in a bag of strings,
 and the person names the source that created them. Their [credentials](credentials/index.md), their
 [linked identities](linked-identities.md) and their [group memberships](groups.md) hang off the user.
@@ -16,13 +16,14 @@ and the person names the source that created them. Their [credentials](credentia
 | Field | What it holds |
 |---|---|
 | Subject | The `sub` of OIDC Core §2: 1 to 255 printable ASCII characters, no space. Unique within the tenant, never changed and never given to anybody else |
-| Username | What the person types to name themselves: 1 to 255 characters of [plain text](#plain-text) once the whitespace around it is trimmed, unique within the tenant and matched exactly, case included |
-| Email address | Optional, a valid address, with a flag that says whether it was verified. An absent address cannot be verified. The mail that tells the person that [a backchannel request](../../developers/oidc/grants/backchannel-authentication.md#reaching-the-person) waits for them is written to it only while it is marked verified |
+| Username | What the person types to name themselves, kept as it was written once the whitespace around it is trimmed, and [compared by the profile of usernames](#the-username): no two persons of the tenant hold usernames that compare as one |
+| Email address | Optional, a valid address, [compared as a mailbox](#the-address), with a flag that says whether it was verified. An absent address cannot be verified. The mail that tells the person that [a backchannel request](../../developers/oidc/grants/backchannel-authentication.md#reaching-the-person) waits for them is written to it only while it is marked verified |
 | Phone number | Optional, plain text of 64 characters at most, with a flag of its own that says whether it was verified. The text that tells them so is sent to it only while it is marked verified |
 | Address | The structured claim of OIDC Core §5.1.1. An address with no member is no address, and is not held |
 | Profile | The thirteen other claims of OIDC Core §5.1, below |
-| Source | Local, or the upstream provider that created the person and the claims it holds of them |
-| Dates | When the record was created, when it last changed, and when the account was disabled, if it was |
+| Source | Local, or the upstream provider or the [directory](../scim/directory.md) that created the person, and the claims it holds of them |
+| Dates | When the record was created, when it last changed, a change of their groups included, and when the account was disabled, if it was |
+| Version | A count, 1 when the person is created and raised by each change of theirs, a change of their groups included, a write that changes nothing raising nothing. No answer of the administration API carries it, and no request of it asks for it |
 
 The subject stays readable in the database, a stable pseudonym that names a person without saying anything about
 them; every other field of the person that says something about them is sealed under the data key of the tenant.
@@ -43,6 +44,70 @@ Nothing changes it afterwards: a new username or a new address leaves it as it w
 case it receives one derived for its sector, and the [pairwise subjects](../../developers/oidc/pairwise-subjects.md) page
 says how. The pages of the account show neither.
 
+## The username
+
+**Two usernames are one when the UsernameCaseMapped profile of PRECIS makes them one** (RFC 8265 §3.3), the profile
+RFC 7644 §5 asks of a `userName`. The profile maps fullwidth and halfwidth letters to their usual form, lowercases
+and brings the username to Normalization Form C, so `Alice`, `ALICE` and `alice`, a name in fullwidth letters and an
+`é` written with a combining accent each name one person. The username is kept as it was written, and every lookup
+finds the person under any of those spellings: the login, a `login_hint`, the administration API and the console.
+
+**What it refuses.** A username holds 1 to 255 characters, letters and digits of every script and the characters of
+ASCII from `!` to `~`. A space, a symbol or a punctuation mark outside ASCII, an emoji, a character with a
+compatibility equivalent such as `Ⅳ` or `ﬁ`, a control, ignorable, unassigned or private-use character, and a
+username written right to left that breaks the Bidi Rule (RFC 5893 §2) are refused, with a sentence that names the
+code point as it was typed:
+
+``` text
+A username holds letters and digits of any script and printable ASCII, and U+1F600 is none of them (RFC 8264 §4.2).
+```
+
+The administration API answers it with `400` and `invalid_request`, the console refuses it, and a first sign-in
+through an upstream provider whose address the profile refuses as a username is refused.
+
+### The usernames the profile set aside
+
+`beffroi:user:reindex`, which the image runs at its start whenever what it derives has changed, compares every
+username of the tenant by the profile, and names two kinds of persons by their identifiers, for an administrator to
+rename:
+
+- **A person whose username the profile refuses**, who signs in under it, compared as written, until renamed. The
+  command says so: "who sign in under it as written until an administrator renames them, and at the latest until
+  1.0.0".
+- **The persons whose usernames the profile compares as one**, `Bob` and `bob`. No lookup finds any of them, and
+  nobody takes the username they share, the persons themselves included, until all of them but one are renamed and
+  the reindex has run again: that username is refused with `409`.
+
+While the reindex has not run under the build that serves, no person is created or renamed: the administration
+API answers `503` and `temporarily_unavailable`, with `No person is created or renamed in the tenant "<slug>" until
+its usernames are all compared by their enforced form: run "beffroi:user:reindex".`, and a first sign-in through
+an upstream provider is refused.
+
+An administrator renames a person with a patch of their `username` ([what an administrator
+says](#what-an-administrator-says-of-a-person)), sent to `PATCH /users/{id}` with the identifier the reindex printed,
+since a person no lookup finds cannot be read by their username. The terminal client finds a person only by their
+username. The operator renames one with `beffroi:user:rename`, which takes the identifier or the username, then the
+new username; every console command that names a person takes their identifier as well as their username. Among
+the points of `beffroi:doctor` the Monitoring section of the [terminal client](../terminal-client.md#the-sections)
+shows, `Usernames: compared by their enforced form` fails while the reindex has not run, and from a reindex that
+named persons until they are renamed and the reindex has run again.
+
+## The address
+
+**An address is compared as a mailbox**: its domain in lower case, and its local part read unquoted when it is quoted
+whole (RFC 5322 §3.2.4), brought to Normalization Form C (RFC 6532 §3.1) and lowercased, so `"Alice"@Example.com`
+and `alice@example.com` are one address. A local part quoted in part, such as `"alice".x@example.com`, is no
+address, and is refused wherever it is written. `beffroi:user:reindex` names by their identifiers the persons who
+hold such an address, which the provider reads as it was written until an administrator writes another one through
+the administration API. The point `Addresses: quoted whole or not at all` of `beffroi:doctor` fails until each of
+them holds another and the reindex has run again.
+
+**An address a person of a directory or of an upstream provider holds is held by nobody else.** Two local persons
+may share an address. A local person is neither created with the address such a person holds nor given it: the
+administration API answers `409`, `conflict`, `A person a directory or an upstream provider created holds this
+address.`, and `beffroi:user:create` refuses it. A person a directory or an upstream provider creates is refused an
+address another person holds, as a mailbox or as a username.
+
 ## Creating one
 
 ``` bash
@@ -56,19 +121,23 @@ bin/console beffroi:user:create alice --email alice@example.com
 | `--email-verified` | The address was verified by whoever provisions the user |
 | `--subject` | The `sub` of an identity being imported, drawn otherwise |
 
-A username or a subject the tenant already holds is refused, and so is an address or a subject that is not
-well formed. The command prints the username, the subject, the email address with its state, the identifier of
+A username the profile refuses or another person's compares as, a subject the tenant already holds, an address or
+a subject that is not well formed, and an address a person of a directory or of an upstream provider holds are
+refused. The command prints the username, the subject, the email address with its state, the identifier of
 the row and the slug of the tenant. It gives the user no credential: a password is
 [`beffroi:user:set-password`](credentials/passwords.md), and a first passkey on a tenant that holds no password
 is an [enrolment ticket](credentials/passkeys.md#a-first-passkey-from-a-ticket).
 
-An administrator creates a person through the administration API as well, from their username and, when it is
-known, their address and whether it was verified, under the same refusals. Creating a person is an act of
-theirs, `person.created`, which names the administrator when one created them.
+An administrator creates a person through the administration API as well, `POST /users` with their `username`
+and, when it is known, their `email` and whether it is `email_verified`, under the same refusals: `400` for what
+the rules refuse, `409` for a username taken or an address held, `503` while the [usernames are being compared
+anew](#the-usernames-the-profile-set-aside). Creating a person is an act of theirs, `person.created`, whose author
+is the administrator, or the host at the console.
 
 A person is also created by an upstream identity provider, [at their first sign-in through their
 organisation](../../operators/saml/federated-sign-in.md#the-person). That person is named by their address, which is their
-username, the address is verified, and the source says which provider created them.
+username, the address is verified, and the source says which provider created them. A
+[directory](../scim/directory.md) is the source of the persons it creates, which no endpoint creates yet.
 
 ## The claims of the profile
 
@@ -126,18 +195,28 @@ number and the postal address it wrote; reading a user without writing is `beffr
 
 The email address is not among them. It is given when the user is created, and rewritten afterwards by the
 upstream provider that [created the person](../../operators/saml/federated-sign-in.md#the-person), or by an administrator
-through the administration API. No command renames a user.
+through the administration API. `beffroi:user:rename <user> <username>` gives a person another username, under
+the rules of [the username](#the-username), an act `person.described` whose author is the host.
 
 ### What an administrator says of a person
 
 An administrator changes the username and the claims of a person through the administration API, with one JSON
-merge patch (RFC 7396) of the document that reads the person: a claim set to `null` is taken away, and a new
-address or number is unverified until the patch says it was verified. All of it is written or none of it. A
-username another person of the tenant holds is refused, and so is a value that changes what the source of the
-person holds. Each value that changed is a line of the history of the person, which names the administrator,
-and the patch is one act, `person.described`, which carries the names of what changed and never a value. A patch
-that changes nothing writes neither: it answers the person as they are, which is a read of them,
-`administration.person_read`.
+merge patch (RFC 7396) of the document that reads the person, `PATCH /users/{id}` as
+`application/merge-patch+json`: a claim set to `null` is taken away, and a new address or number is unverified
+until the patch says it was verified. All of it is written or none of it. What it refuses:
+
+| Answer | What the patch says |
+|---|---|
+| `400`, `invalid_request` | A username the profile refuses, an address that is not well formed, a value a rule of the claims refuses, or a value that changes what the source of the person holds, which the sentence names: `The directory "Entra ID" created this person and holds "given_name": a manual description does not change what its source holds.` |
+| `409`, `conflict` | A username that compares as the username of another person of the tenant, or that the reindex reserves; an address a person of a directory or of an upstream provider holds |
+| `503`, `temporarily_unavailable` | A username, while the [usernames are being compared anew](#the-usernames-the-profile-set-aside) |
+
+Each value that changed is a line of the history of the person, which names the administrator, and the patch is
+one act, `person.described`, which carries the names of what changed and never a value. A patch that changes
+nothing writes neither: it answers the person as they are, which is a read of them, `administration.person_read`.
+A new address or phone number, or one whose verification the patch takes away, is told to the person on every
+channel that reaches them, and on the one it replaced when that one was verified ([what the person is
+told](credentials/index.md#a-change-of-address-or-of-phone-number)).
 
 ### What a person says of themselves
 
@@ -152,8 +231,10 @@ writes, for every caller, and not only by the page that shows the form.
   database this PHP carries and `locale` one of the locales its ICU data holds, written as a BCP 47 tag, and
   anything else is refused; a PHP whose ICU holds no data closes no set for `locale`. `beffroi:user:profile`
   holds neither claim to these sets.
-- **A new number is not a verified one.** A person who writes a telephone number takes back its verification,
-  since what was proved was proved of the number that is gone.
+- **A new number is not a verified one.** A person who writes another telephone number takes back its
+  verification, since what was proved was proved of the number that is gone; saying again the number they hold
+  keeps it. The change is [told to them](credentials/index.md#a-change-of-address-or-of-phone-number), and to
+  the number it replaced while that one was verified.
 - **What it said before is kept.** Each change writes what the claim said and what it says now, sealed, kept
   for `BEFFROI_HISTORY_RETENTION` days, 180 in the image, and read at `/account/profile/changes`. The act,
   `person.described_themselves`, goes to the journal of the person, which keeps the act and never the value.
@@ -163,15 +244,17 @@ Choosing a language on a page writes the `locale` claim of a signed-in person, a
 
 ## The source that created a person
 
-**A person names the source that created them.** Local, for a person the console, a fixture or an import
-created; or an upstream provider, for a person created at their [first sign-in through their
-organisation](../../operators/saml/federated-sign-in.md#the-person), with the claims of their profile that provider fills.
+**A person names the source that created them.** Local, for a person the console, a fixture, an import or an
+administrator created; an upstream provider, for a person created at their [first sign-in through their
+organisation](../../operators/saml/federated-sign-in.md#the-person), with the claims of their profile that provider fills;
+or a [directory](../scim/directory.md), for a person it created, with what it said of them.
 
-**What a source holds, a manual description does not change.** `beffroi:user:profile` refuses a held claim said
-otherwise, naming the provider, before anything is written; it keeps a held claim it is not told about rather
-than clearing it, and it accepts one said with the value it already has, so a provisioning script can run
-again. The page of the account offers the person no field for a held claim, and the use case behind it refuses
-one posted by hand. A choice of language on a page leaves a held `locale` as the provider wrote it.
+**What a source holds, a manual description does not change.** `beffroi:user:profile` and the administration API
+refuse a held claim said otherwise, naming the source, before anything is written; the command keeps a held claim
+it is not told about rather than clearing it, and accepts one said with the value it already has, so a
+provisioning script can run again. The page of the account offers the person no field for a held claim, says
+beside it which provider or directory holds it, and the use case behind it refuses one posted by hand. A choice
+of language on a page leaves a held `locale` as the provider wrote it.
 
 **What the provider stops saying is released.** At every sign-in through it, the source holds the address, the
 telephone number when the provider said one, and those of the claims it fills that it said at that sign-in, and
@@ -179,11 +262,21 @@ nothing else: a claim it no longer says is left with the value it wrote last, an
 the console, may change it.
 
 **The username follows the address.** A person a provider created is named by their address, and when the
-provider sends another one, the username becomes that address in the same unit as the rest of the sign-in.
+provider sends another one, the username becomes that address in the same unit as the rest of the sign-in. An
+address [the profile](#the-username) refuses as a username is written as the address, and the person keeps the
+username they hold.
 
-`beffroi:user:show` prints the source beside the identity: `local`, or the name of the provider followed by the
-claims it holds. The source is sealed with the rest of the person, since the provider that created somebody
-says which organisation they are of.
+The administration API writes the source as an object, its `kind` and its `name`:
+
+| Source | `source` |
+|---|---|
+| Local | `{"kind": "local", "name": null}` |
+| An upstream provider | `{"kind": "provider", "name": "https://idp.example.org/saml/metadata"}` |
+| A directory | `{"kind": "directory", "name": "Entra ID"}` |
+
+`beffroi:user:show` prints it beside the identity: `local`, or `upstream provider "…"` or `directory "…"`
+followed by the claims it holds. The source is sealed with the rest of the person, since the provider that created
+somebody says which organisation they are of.
 
 ## Reading a user
 
