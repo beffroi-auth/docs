@@ -4056,6 +4056,8 @@
       
         
       
+        
+      
     
     
     
@@ -4530,6 +4532,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../journal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Journal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4549,6 +4579,12 @@
       
         
           
+        
+      
+        
+      
+        
+      
         
       
     
@@ -4580,16 +4616,13 @@
   </span>
   
   
-    
-  
-  
-    <span class="md-status md-status--draft" title="This page is a stub, the section it belongs to is not written yet">
-    </span>
-  
-
-  
 
             </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
             
           </div>
         
@@ -4604,6 +4637,98 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/endpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The endpoints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/directory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The directory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Filters
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft" title="This page is a stub, the section it belongs to is not written yet">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
               
             
           </ul>
@@ -5176,8 +5301,12 @@ their own file which door to knock on.</p>
 <td>Where the group comes from: <code>local</code> for every group, a group being created here and never by a provider</td>
 </tr>
 <tr>
-<td>Created at</td>
-<td>When it was created</td>
+<td>Created at, last changed</td>
+<td>When it was created, and when it last changed, a member added or taken out included</td>
+</tr>
+<tr>
+<td>Version</td>
+<td>A count, 1 when the group is created and raised by each change of it, a member added or taken out included. No answer of the administration API carries it, and no request of it asks for it</td>
 </tr>
 </tbody>
 </table>
@@ -5206,7 +5335,7 @@ The table holds one membership per group and person, whatever its source.</p>
 <tr>
 <td><code>scim</code></td>
 <td>A membership a directory pushed</td>
-<td>Nothing: SCIM is <a href="../../scim/">not implemented</a></td>
+<td>Nothing yet: no endpoint of <a href="../../scim/">SCIM</a> writes one</td>
 </tr>
 </tbody>
 </table>
@@ -5231,8 +5360,8 @@ tenant holds it, then the username:</p>
 <p>An administrator does the same through the administration API. Adding a person who is a member already is
 refused, and so is taking out a person who is not one. The tenant takes back no membership an upstream provider
 or a directory gave: the next assertion or the next push would write it again. Each change is an act of the
-person, <code>group_membership.added</code> or <code>group_membership.removed</code>, which names the administrator who made it
-through the API.</p>
+person, <code>group_membership.added</code> or <code>group_membership.removed</code>, whose author is the administrator who made it
+through the API, or the host at the console.</p>
 <h2 id="who-administers-the-tenant">Who administers the tenant<a class="headerlink" href="#who-administers-the-tenant" title="Link to this section">&para;</a></h2>
 <p>The members of the groups <code>tenant.administrators</code> names, <code>BEFFROI_TENANT_ADMINISTRATORS</code> in the image, administer
 the tenant, whatever the source of their membership: a local group the console fills, or a group an upstream
@@ -5255,6 +5384,10 @@ provider created, when its declaration maps groups:</p>
 <p>The removals are written before the additions, in the same unit as the rest of the sign-in, so all of it is kept
 or none of it, and before the session the sign-in opens serves anything: nothing that session serves reads a
 membership the provider has taken away.</p>
+<p><strong>Each membership a sign-in changes is an act of the person</strong>, <code>group_membership.removed</code> for each one taken away,
+then <code>group_membership.added</code> for each one granted, whose author is the provider, <code>upstream</code> with the name its
+declaration gives it (<a href="../journal/#who-did-it">journal</a>). They are written once the unit of the sign-in is, and a
+sign-in that changes no membership, or that is refused, writes none.</p>
 <p><strong>A membership of another source is left as it is.</strong> A membership of source <code>local</code> or <code>scim</code> stays when the
 provider asserts its group, which gives no second membership, and stays when the provider stops asserting it. A
 provider whose declaration maps no groups leaves every membership as it was, and a person an operator
@@ -5291,7 +5424,7 @@ nobody and delivers nobody.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:34:05 UTC">November 29, 2026</span>
   </span>
 
     

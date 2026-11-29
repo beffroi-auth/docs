@@ -4291,6 +4291,8 @@
       
         
       
+        
+      
     
     
     
@@ -4639,6 +4641,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../people/journal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Journal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4658,6 +4688,12 @@
       
         
           
+        
+      
+        
+      
+        
+      
         
       
     
@@ -4689,16 +4725,13 @@
   </span>
   
   
-    
-  
-  
-    <span class="md-status md-status--draft" title="This page is a stub, the section it belongs to is not written yet">
-    </span>
-  
-
-  
 
             </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
             
           </div>
         
@@ -4713,6 +4746,98 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scim/endpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The endpoints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scim/directory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The directory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scim/filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Filters
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft" title="This page is a stub, the section it belongs to is not written yet">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
               
             
           </ul>
@@ -5736,9 +5861,11 @@ A deployment that names no sender, <code>BEFFROI_MAIL_SENDER</code>, writes no m
 </tbody>
 </table>
 <h3 id="users">Users<a class="headerlink" href="#users" title="Link to this section">&para;</a></h3>
-<p>The Users section reads nobody until you type a username in its first field, <code>Username:</code>, and press Enter. The
-person is shown with their username, whether they are enabled, their source, groups, subject and claims, beside
-their credentials. The second field, <code>New person:</code>, creates the username typed, with no credential (<a href="../people/users/#creating-one">creating
+<p>The Users section reads nobody until you type a username in its first field, <code>Username:</code>, and press Enter: the
+username is <a href="../people/users/#the-username">compared as the profile of usernames compares it</a>, so <code>ALICE</code> finds
+<code>alice</code>. The person is shown with their username, whether they are enabled, their source, <code>local</code>, or <code>identity
+provider</code> or <code>directory</code> followed by its name, their groups, subject and claims, beside their credentials. The
+second field, <code>New person:</code>, creates the username typed, with no credential (<a href="../people/users/#creating-one">creating
 one</a>).</p>
 <table>
 <thead>
@@ -5758,7 +5885,7 @@ one</a>).</p>
 </tr>
 <tr>
 <td><code>j</code></td>
-<td>Reads their last acts</td>
+<td>Reads their last fifty acts, with who did each one (<a href="../people/journal/">journal</a>)</td>
 </tr>
 <tr>
 <td><code>a</code></td>
@@ -5836,9 +5963,10 @@ at a time (<a href="../people/groups/#reading-them">groups</a>).</p>
 </tbody>
 </table>
 <h2 id="every-act-names-you">Every act names you<a class="headerlink" href="#every-act-names-you" title="Link to this section">&para;</a></h2>
-<p>Each change you make through the client is an act of the journal that names you, by the subject of your
-account, and the line that says it was done ends with "Logged under your name." Reading a person, their
-sessions, their last acts or the applications they agreed to, and reading the members of a group, are acts of
+<p>Each change you make through the client is an act of the journal whose author is you,
+<code>{"kind": "administrator", "subject": …}</code> with the subject of your account (<a href="../people/journal/#who-did-it">who did
+it</a>), and the line that says it was done ends with "Logged under your name." Reading
+a person, their sessions, their last acts or the applications they agreed to, and reading the members of a group, are acts of
 each person read, which name you as well: the Users and Groups sections say so before the first read. So is a
 change that changes nothing, saving a form that says what the account already says, disabling or enabling a
 person already in that state, or revoking a credential already revoked: the answer delivers the person, or the
@@ -5858,7 +5986,7 @@ members spends one per member, and a page past the last one spends nothing.</p>
 <h2 id="keeping-it-up-to-date">Keeping it up to date<a class="headerlink" href="#keeping-it-up-to-date" title="Link to this section">&para;</a></h2>
 <p><code>beffroi-tui --version</code> prints the release a file was built from, and the home page and the Instance section
 say it too. When the administration opens, before any sign-in, a release looks once for a newer release of its
-line, <code>0.1.*</code> for <code>0.1.0</code>, in the GitHub API and without any credential. The screen then names the newer release
+line, <code>0.2.*</code> for <code>0.2.0</code>, in the GitHub API and without any credential. The screen then names the newer release
 with the command that installs it, says the client is the newest of its line, or says the update was not
 checked and why, as it does on a machine that cannot reach GitHub. Nothing turns that look off.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>beffroi-tui<span class="w"> </span>self-update
@@ -5876,6 +6004,10 @@ published again under another tag are refused. Only then is the file downloaded,
   no option.</li>
 <li>It never moves to another line, where a <code>0.x</code> version may break what it talks to: the next line is a new
   download, checked as above.</li>
+<li>A client talks to an instance of its own line. An instance of <code>0.2</code> writes the source of a person and the author
+  of an act as objects, where an instance of <code>0.1</code> writes strings, so a client of either line refuses the account
+  of a person and their journal from an instance of the other, and says "The administration API answered a
+  document this program cannot read".</li>
 <li>A copy that runs from its sources, as Composer installs it, is updated by Composer, and a build of anything
   but a release does not replace itself.</li>
 </ul>
@@ -5902,7 +6034,7 @@ address only; no other request of the client follows one.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 26, 2026 11:10:49 UTC">November 26, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:34:05 UTC">November 29, 2026</span>
   </span>
 
     

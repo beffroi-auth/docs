@@ -4056,6 +4056,8 @@
       
         
       
+        
+      
     
     
     
@@ -4183,6 +4185,45 @@
     <span class="md-ellipsis">
       
         The subject clients know them by
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-username" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The username
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The username">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-usernames-the-profile-set-aside" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The usernames the profile set aside
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-address" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The address
       
     </span>
   </a>
@@ -4580,6 +4621,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../journal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Journal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4599,6 +4668,12 @@
       
         
           
+        
+      
+        
+      
+        
+      
         
       
     
@@ -4630,16 +4705,13 @@
   </span>
   
   
-    
-  
-  
-    <span class="md-status md-status--draft" title="This page is a stub, the section it belongs to is not written yet">
-    </span>
-  
-
-  
 
             </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
             
           </div>
         
@@ -4654,6 +4726,98 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/endpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The endpoints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/directory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The directory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Filters
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft" title="This page is a stub, the section it belongs to is not written yet">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
               
             
           </ul>
@@ -5124,6 +5288,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-username" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The username
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The username">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-usernames-the-profile-set-aside" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The usernames the profile set aside
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-address" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The address
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#creating-one" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5254,8 +5457,8 @@
 
 
 <h1 id="users">Users<a class="headerlink" href="#users" title="Link to this section">&para;</a></h1>
-<p>A user belongs to a tenant, is named by a username unique within it, and is known to clients by a subject
-identifier that never changes, even when the username or the address does. The standard claims of OIDC Core
+<p>A user belongs to a tenant, is named by a username no other person of it compares as, and is known to clients by
+a subject identifier that never changes, even when the username or the address does. The standard claims of OIDC Core
 §5.1 are held beside the identity, each one a field of its own in the model rather than an entry in a bag of strings,
 and the person names the source that created them. Their <a href="../credentials/">credentials</a>, their
 <a href="../linked-identities/">linked identities</a> and their <a href="../groups/">group memberships</a> hang off the user.</p>
@@ -5274,11 +5477,11 @@ and the person names the source that created them. Their <a href="../credentials
 </tr>
 <tr>
 <td>Username</td>
-<td>What the person types to name themselves: 1 to 255 characters of <a href="#plain-text">plain text</a> once the whitespace around it is trimmed, unique within the tenant and matched exactly, case included</td>
+<td>What the person types to name themselves, kept as it was written once the whitespace around it is trimmed, and <a href="#the-username">compared by the profile of usernames</a>: no two persons of the tenant hold usernames that compare as one</td>
 </tr>
 <tr>
 <td>Email address</td>
-<td>Optional, a valid address, with a flag that says whether it was verified. An absent address cannot be verified. The mail that tells the person that <a href="../../../developers/oidc/grants/backchannel-authentication/#reaching-the-person">a backchannel request</a> waits for them is written to it only while it is marked verified</td>
+<td>Optional, a valid address, <a href="#the-address">compared as a mailbox</a>, with a flag that says whether it was verified. An absent address cannot be verified. The mail that tells the person that <a href="../../../developers/oidc/grants/backchannel-authentication/#reaching-the-person">a backchannel request</a> waits for them is written to it only while it is marked verified</td>
 </tr>
 <tr>
 <td>Phone number</td>
@@ -5294,11 +5497,15 @@ and the person names the source that created them. Their <a href="../credentials
 </tr>
 <tr>
 <td>Source</td>
-<td>Local, or the upstream provider that created the person and the claims it holds of them</td>
+<td>Local, or the upstream provider or the <a href="../../scim/directory/">directory</a> that created the person, and the claims it holds of them</td>
 </tr>
 <tr>
 <td>Dates</td>
-<td>When the record was created, when it last changed, and when the account was disabled, if it was</td>
+<td>When the record was created, when it last changed, a change of their groups included, and when the account was disabled, if it was</td>
+</tr>
+<tr>
+<td>Version</td>
+<td>A count, 1 when the person is created and raised by each change of theirs, a change of their groups included, a write that changes nothing raising nothing. No answer of the administration API carries it, and no request of it asks for it</td>
 </tr>
 </tbody>
 </table>
@@ -5315,8 +5522,60 @@ from find the same person under the same <code>sub</code>:</p>
 <code>sub</code> a client receives, unless that client is registered for a pairwise identifier (OIDC Core §8.1), in which
 case it receives one derived for its sector, and the <a href="../../../developers/oidc/pairwise-subjects/">pairwise subjects</a> page
 says how. The pages of the account show neither.</p>
+<h2 id="the-username">The username<a class="headerlink" href="#the-username" title="Link to this section">&para;</a></h2>
+<p><strong>Two usernames are one when the UsernameCaseMapped profile of PRECIS makes them one</strong> (RFC 8265 §3.3), the profile
+RFC 7644 §5 asks of a <code>userName</code>. The profile maps fullwidth and halfwidth letters to their usual form, lowercases
+and brings the username to Normalization Form C, so <code>Alice</code>, <code>ALICE</code> and <code>alice</code>, a name in fullwidth letters and an
+<code>é</code> written with a combining accent each name one person. The username is kept as it was written, and every lookup
+finds the person under any of those spellings: the login, a <code>login_hint</code>, the administration API and the console.</p>
+<p><strong>What it refuses.</strong> A username holds 1 to 255 characters, letters and digits of every script and the characters of
+ASCII from <code>!</code> to <code>~</code>. A space, a symbol or a punctuation mark outside ASCII, an emoji, a character with a
+compatibility equivalent such as <code>Ⅳ</code> or <code>ﬁ</code>, a control, ignorable, unassigned or private-use character, and a
+username written right to left that breaks the Bidi Rule (RFC 5893 §2) are refused, with a sentence that names the
+code point as it was typed:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>A username holds letters and digits of any script and printable ASCII, and U+1F600 is none of them (RFC 8264 §4.2).
+</span></code></pre></div>
+<p>The administration API answers it with <code>400</code> and <code>invalid_request</code>, the console refuses it, and a first sign-in
+through an upstream provider whose address the profile refuses as a username is refused.</p>
+<h3 id="the-usernames-the-profile-set-aside">The usernames the profile set aside<a class="headerlink" href="#the-usernames-the-profile-set-aside" title="Link to this section">&para;</a></h3>
+<p><code>beffroi:user:reindex</code>, which the image runs at its start whenever what it derives has changed, compares every
+username of the tenant by the profile, and names two kinds of persons by their identifiers, for an administrator to
+rename:</p>
+<ul>
+<li><strong>A person whose username the profile refuses</strong>, who signs in under it, compared as written, until renamed. The
+  command says so: "who sign in under it as written until an administrator renames them, and at the latest until
+  1.0.0".</li>
+<li><strong>The persons whose usernames the profile compares as one</strong>, <code>Bob</code> and <code>bob</code>. No lookup finds any of them, and
+  nobody takes the username they share, the persons themselves included, until all of them but one are renamed and
+  the reindex has run again: that username is refused with <code>409</code>.</li>
+</ul>
+<p>While the reindex has not run under the build that serves, no person is created or renamed: the administration
+API answers <code>503</code> and <code>temporarily_unavailable</code>, with <code>No person is created or renamed in the tenant "&lt;slug&gt;" until
+its usernames are all compared by their enforced form: run "beffroi:user:reindex".</code>, and a first sign-in through
+an upstream provider is refused.</p>
+<p>An administrator renames a person with a patch of their <code>username</code> (<a href="#what-an-administrator-says-of-a-person">what an administrator
+says</a>), sent to <code>PATCH /users/{id}</code> with the identifier the reindex printed,
+since a person no lookup finds cannot be read by their username. The terminal client finds a person only by their
+username. The operator renames one with <code>beffroi:user:rename</code>, which takes the identifier or the username, then the
+new username; every console command that names a person takes their identifier as well as their username. Among
+the points of <code>beffroi:doctor</code> the Monitoring section of the <a href="../../terminal-client/#the-sections">terminal client</a>
+shows, <code>Usernames: compared by their enforced form</code> fails while the reindex has not run, and from a reindex that
+named persons until they are renamed and the reindex has run again.</p>
+<h2 id="the-address">The address<a class="headerlink" href="#the-address" title="Link to this section">&para;</a></h2>
+<p><strong>An address is compared as a mailbox</strong>: its domain in lower case, and its local part read unquoted when it is quoted
+whole (RFC 5322 §3.2.4), brought to Normalization Form C (RFC 6532 §3.1) and lowercased, so <code>"Alice"@Example.com</code>
+and <code>alice@example.com</code> are one address. A local part quoted in part, such as <code>"alice".x@example.com</code>, is no
+address, and is refused wherever it is written. <code>beffroi:user:reindex</code> names by their identifiers the persons who
+hold such an address, which the provider reads as it was written until an administrator writes another one through
+the administration API. The point <code>Addresses: quoted whole or not at all</code> of <code>beffroi:doctor</code> fails until each of
+them holds another and the reindex has run again.</p>
+<p><strong>An address a person of a directory or of an upstream provider holds is held by nobody else.</strong> Two local persons
+may share an address. A local person is neither created with the address such a person holds nor given it: the
+administration API answers <code>409</code>, <code>conflict</code>, <code>A person a directory or an upstream provider created holds this
+address.</code>, and <code>beffroi:user:create</code> refuses it. A person a directory or an upstream provider creates is refused an
+address another person holds, as a mailbox or as a username.</p>
 <h2 id="creating-one">Creating one<a class="headerlink" href="#creating-one" title="Link to this section">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>bin/console<span class="w"> </span>beffroi:user:create<span class="w"> </span>alice<span class="w"> </span>--email<span class="w"> </span>alice@example.com
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bin/console<span class="w"> </span>beffroi:user:create<span class="w"> </span>alice<span class="w"> </span>--email<span class="w"> </span>alice@example.com
 </span></code></pre></div>
 <table>
 <thead>
@@ -5344,17 +5603,21 @@ says how. The pages of the account show neither.</p>
 </tr>
 </tbody>
 </table>
-<p>A username or a subject the tenant already holds is refused, and so is an address or a subject that is not
-well formed. The command prints the username, the subject, the email address with its state, the identifier of
+<p>A username the profile refuses or another person's compares as, a subject the tenant already holds, an address or
+a subject that is not well formed, and an address a person of a directory or of an upstream provider holds are
+refused. The command prints the username, the subject, the email address with its state, the identifier of
 the row and the slug of the tenant. It gives the user no credential: a password is
 <a href="../credentials/passwords/"><code>beffroi:user:set-password</code></a>, and a first passkey on a tenant that holds no password
 is an <a href="../credentials/passkeys/#a-first-passkey-from-a-ticket">enrolment ticket</a>.</p>
-<p>An administrator creates a person through the administration API as well, from their username and, when it is
-known, their address and whether it was verified, under the same refusals. Creating a person is an act of
-theirs, <code>person.created</code>, which names the administrator when one created them.</p>
+<p>An administrator creates a person through the administration API as well, <code>POST /users</code> with their <code>username</code>
+and, when it is known, their <code>email</code> and whether it is <code>email_verified</code>, under the same refusals: <code>400</code> for what
+the rules refuse, <code>409</code> for a username taken or an address held, <code>503</code> while the <a href="#the-usernames-the-profile-set-aside">usernames are being compared
+anew</a>. Creating a person is an act of theirs, <code>person.created</code>, whose author
+is the administrator, or the host at the console.</p>
 <p>A person is also created by an upstream identity provider, <a href="../../../operators/saml/federated-sign-in/#the-person">at their first sign-in through their
 organisation</a>. That person is named by their address, which is their
-username, the address is verified, and the source says which provider created them.</p>
+username, the address is verified, and the source says which provider created them. A
+<a href="../../scim/directory/">directory</a> is the source of the persons it creates, which no endpoint creates yet.</p>
 <h2 id="the-claims-of-the-profile">The claims of the profile<a class="headerlink" href="#the-claims-of-the-profile" title="Link to this section">&para;</a></h2>
 <table>
 <thead>
@@ -5419,7 +5682,7 @@ shown on, and bounded in characters. The provider holds a value to it whatever p
 account, the administration API, an upstream provider, a registration or the console, and the refusal names the
 rule: the administration API answers it with <code>400</code>, <code>invalid_request</code> and that sentence.</p>
 <h3 id="describing-a-user-from-the-console">Describing a user from the console<a class="headerlink" href="#describing-a-user-from-the-console" title="Link to this section">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bin/console<span class="w"> </span>beffroi:user:profile<span class="w"> </span>alice<span class="w"> </span>--given-name<span class="w"> </span>Alice<span class="w"> </span>--family-name<span class="w"> </span>Liddell<span class="w"> </span>--locale<span class="w"> </span>fr-FR
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>bin/console<span class="w"> </span>beffroi:user:profile<span class="w"> </span>alice<span class="w"> </span>--given-name<span class="w"> </span>Alice<span class="w"> </span>--family-name<span class="w"> </span>Liddell<span class="w"> </span>--locale<span class="w"> </span>fr-FR
 </span></code></pre></div>
 <p><strong>It writes the whole profile.</strong> What the command does not say is cleared, so a run says every claim the
 person is to keep. A run that says nothing is refused rather than taken for a request to clear everything,
@@ -5461,16 +5724,41 @@ number and the postal address it wrote; reading a user without writing is <code>
 </table>
 <p>The email address is not among them. It is given when the user is created, and rewritten afterwards by the
 upstream provider that <a href="../../../operators/saml/federated-sign-in/#the-person">created the person</a>, or by an administrator
-through the administration API. No command renames a user.</p>
+through the administration API. <code>beffroi:user:rename &lt;user&gt; &lt;username&gt;</code> gives a person another username, under
+the rules of <a href="#the-username">the username</a>, an act <code>person.described</code> whose author is the host.</p>
 <h3 id="what-an-administrator-says-of-a-person">What an administrator says of a person<a class="headerlink" href="#what-an-administrator-says-of-a-person" title="Link to this section">&para;</a></h3>
 <p>An administrator changes the username and the claims of a person through the administration API, with one JSON
-merge patch (RFC 7396) of the document that reads the person: a claim set to <code>null</code> is taken away, and a new
-address or number is unverified until the patch says it was verified. All of it is written or none of it. A
-username another person of the tenant holds is refused, and so is a value that changes what the source of the
-person holds. Each value that changed is a line of the history of the person, which names the administrator,
-and the patch is one act, <code>person.described</code>, which carries the names of what changed and never a value. A patch
-that changes nothing writes neither: it answers the person as they are, which is a read of them,
-<code>administration.person_read</code>.</p>
+merge patch (RFC 7396) of the document that reads the person, <code>PATCH /users/{id}</code> as
+<code>application/merge-patch+json</code>: a claim set to <code>null</code> is taken away, and a new address or number is unverified
+until the patch says it was verified. All of it is written or none of it. What it refuses:</p>
+<table>
+<thead>
+<tr>
+<th>Answer</th>
+<th>What the patch says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>400</code>, <code>invalid_request</code></td>
+<td>A username the profile refuses, an address that is not well formed, a value a rule of the claims refuses, or a value that changes what the source of the person holds, which the sentence names: <code>The directory "Entra ID" created this person and holds "given_name": a manual description does not change what its source holds.</code></td>
+</tr>
+<tr>
+<td><code>409</code>, <code>conflict</code></td>
+<td>A username that compares as the username of another person of the tenant, or that the reindex reserves; an address a person of a directory or of an upstream provider holds</td>
+</tr>
+<tr>
+<td><code>503</code>, <code>temporarily_unavailable</code></td>
+<td>A username, while the <a href="#the-usernames-the-profile-set-aside">usernames are being compared anew</a></td>
+</tr>
+</tbody>
+</table>
+<p>Each value that changed is a line of the history of the person, which names the administrator, and the patch is
+one act, <code>person.described</code>, which carries the names of what changed and never a value. A patch that changes
+nothing writes neither: it answers the person as they are, which is a read of them, <code>administration.person_read</code>.
+A new address or phone number, or one whose verification the patch takes away, is told to the person on every
+channel that reaches them, and on the one it replaced when that one was verified (<a href="../credentials/#a-change-of-address-or-of-phone-number">what the person is
+told</a>).</p>
 <h3 id="what-a-person-says-of-themselves">What a person says of themselves<a class="headerlink" href="#what-a-person-says-of-themselves" title="Link to this section">&para;</a></h3>
 <p>A person changes, on <a href="../../../operators/application/account/#what-a-person-may-change-of-themselves">the page of their account</a>,
 the claims their tenant opens in <code>tenant.self_served_claims</code>, and no other: a tenant that opens none serves a
@@ -5483,8 +5771,10 @@ writes, for every caller, and not only by the page that shows the form.</p>
   database this PHP carries and <code>locale</code> one of the locales its ICU data holds, written as a BCP 47 tag, and
   anything else is refused; a PHP whose ICU holds no data closes no set for <code>locale</code>. <code>beffroi:user:profile</code>
   holds neither claim to these sets.</li>
-<li><strong>A new number is not a verified one.</strong> A person who writes a telephone number takes back its verification,
-  since what was proved was proved of the number that is gone.</li>
+<li><strong>A new number is not a verified one.</strong> A person who writes another telephone number takes back its
+  verification, since what was proved was proved of the number that is gone; saying again the number they hold
+  keeps it. The change is <a href="../credentials/#a-change-of-address-or-of-phone-number">told to them</a>, and to
+  the number it replaced while that one was verified.</li>
 <li><strong>What it said before is kept.</strong> Each change writes what the claim said and what it says now, sealed, kept
   for <code>BEFFROI_HISTORY_RETENTION</code> days, 180 in the image, and read at <code>/account/profile/changes</code>. The act,
   <code>person.described_themselves</code>, goes to the journal of the person, which keeps the act and never the value.
@@ -5492,25 +5782,52 @@ writes, for every caller, and not only by the page that shows the form.</p>
 </ul>
 <p>Choosing a language on a page writes the <code>locale</code> claim of a signed-in person, and that claim alone.</p>
 <h2 id="the-source-that-created-a-person">The source that created a person<a class="headerlink" href="#the-source-that-created-a-person" title="Link to this section">&para;</a></h2>
-<p><strong>A person names the source that created them.</strong> Local, for a person the console, a fixture or an import
-created; or an upstream provider, for a person created at their <a href="../../../operators/saml/federated-sign-in/#the-person">first sign-in through their
-organisation</a>, with the claims of their profile that provider fills.</p>
-<p><strong>What a source holds, a manual description does not change.</strong> <code>beffroi:user:profile</code> refuses a held claim said
-otherwise, naming the provider, before anything is written; it keeps a held claim it is not told about rather
-than clearing it, and it accepts one said with the value it already has, so a provisioning script can run
-again. The page of the account offers the person no field for a held claim, and the use case behind it refuses
-one posted by hand. A choice of language on a page leaves a held <code>locale</code> as the provider wrote it.</p>
+<p><strong>A person names the source that created them.</strong> Local, for a person the console, a fixture, an import or an
+administrator created; an upstream provider, for a person created at their <a href="../../../operators/saml/federated-sign-in/#the-person">first sign-in through their
+organisation</a>, with the claims of their profile that provider fills;
+or a <a href="../../scim/directory/">directory</a>, for a person it created, with what it said of them.</p>
+<p><strong>What a source holds, a manual description does not change.</strong> <code>beffroi:user:profile</code> and the administration API
+refuse a held claim said otherwise, naming the source, before anything is written; the command keeps a held claim
+it is not told about rather than clearing it, and accepts one said with the value it already has, so a
+provisioning script can run again. The page of the account offers the person no field for a held claim, says
+beside it which provider or directory holds it, and the use case behind it refuses one posted by hand. A choice
+of language on a page leaves a held <code>locale</code> as the provider wrote it.</p>
 <p><strong>What the provider stops saying is released.</strong> At every sign-in through it, the source holds the address, the
 telephone number when the provider said one, and those of the claims it fills that it said at that sign-in, and
 nothing else: a claim it no longer says is left with the value it wrote last, and from then on the person, or
 the console, may change it.</p>
 <p><strong>The username follows the address.</strong> A person a provider created is named by their address, and when the
-provider sends another one, the username becomes that address in the same unit as the rest of the sign-in.</p>
-<p><code>beffroi:user:show</code> prints the source beside the identity: <code>local</code>, or the name of the provider followed by the
-claims it holds. The source is sealed with the rest of the person, since the provider that created somebody
-says which organisation they are of.</p>
+provider sends another one, the username becomes that address in the same unit as the rest of the sign-in. An
+address <a href="#the-username">the profile</a> refuses as a username is written as the address, and the person keeps the
+username they hold.</p>
+<p>The administration API writes the source as an object, its <code>kind</code> and its <code>name</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th><code>source</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Local</td>
+<td><code>{"kind": "local", "name": null}</code></td>
+</tr>
+<tr>
+<td>An upstream provider</td>
+<td><code>{"kind": "provider", "name": "https://idp.example.org/saml/metadata"}</code></td>
+</tr>
+<tr>
+<td>A directory</td>
+<td><code>{"kind": "directory", "name": "Entra ID"}</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>beffroi:user:show</code> prints it beside the identity: <code>local</code>, or <code>upstream provider "…"</code> or <code>directory "…"</code>
+followed by the claims it holds. The source is sealed with the rest of the person, since the provider that created
+somebody says which organisation they are of.</p>
 <h2 id="reading-a-user">Reading a user<a class="headerlink" href="#reading-a-user" title="Link to this section">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>bin/console<span class="w"> </span>beffroi:user:show<span class="w"> </span>alice
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>bin/console<span class="w"> </span>beffroi:user:show<span class="w"> </span>alice
 </span></code></pre></div>
 <p>It prints the username, the subject, whether the account is enabled, when it was created, the email address with
 its state and the source, then the name, the given name, the family name, the phone number and the postal
@@ -5536,8 +5853,8 @@ the source of the membership and the date it was added. It writes nothing. The <
 <p><strong>Disabling a person ends every session of theirs.</strong> The account is disabled first, so that no session opens
 meanwhile, then each session ends as any other does: its clients are told through the back channel and its
 refresh tokens are revoked. Enabling the person again gives nothing back, and they sign in anew.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>bin/console<span class="w"> </span>beffroi:user:disable<span class="w"> </span>alice
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>bin/console<span class="w"> </span>beffroi:user:enable<span class="w"> </span>alice
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>bin/console<span class="w"> </span>beffroi:user:disable<span class="w"> </span>alice
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>bin/console<span class="w"> </span>beffroi:user:enable<span class="w"> </span>alice
 </span></code></pre></div>
 <p>An administrator does the same through the administration API, and cannot disable the account they act with.
 Each is an act of the person, <code>person.disabled</code> or <code>person.enabled</code>. A person already in that state is left as
@@ -5563,7 +5880,7 @@ is a read of them, <code>administration.person_read</code>. <code>beffroi:user:s
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:26:54 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:34:05 UTC">November 29, 2026</span>
   </span>
 
     

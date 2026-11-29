@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Receiving what a directory pushes, and keeping it synchronised. Planned, not implemented.">
+        <meta name="description" content="Provisioning from a directory under SCIM 2.0, what an instance serves of it, the directory the operator declares, and what is not built.">
       
       
         <meta name="author" content="The Beffroi contributors">
@@ -15,10 +15,10 @@
         <link rel="canonical" href="https://doc.beffroi.tech/0.2/administrators/scim/">
       
       
-        <link rel="prev" href="../people/linked-identities/">
+        <link rel="prev" href="../people/journal/">
       
       
-        <link rel="next" href="../../users/">
+        <link rel="next" href="endpoints/">
       
       
         
@@ -82,7 +82,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Beffroi">
   <meta property="og:title" content="SCIM">
-  <meta property="og:description" content="Receiving what a directory pushes, and keeping it synchronised. Planned, not implemented.">
+  <meta property="og:description" content="Provisioning from a directory under SCIM 2.0, what an instance serves of it, the directory the operator declares, and what is not built.">
   <meta property="og:image" content="https://doc.beffroi.tech/0.2/assets/images/beffroi-og-image-1200x630.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -4054,6 +4054,8 @@
       
         
       
+        
+      
     
     
     
@@ -4402,6 +4404,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../people/journal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Journal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4423,6 +4453,12 @@
       
         
           
+        
+      
+        
+      
+        
+      
         
       
     
@@ -4454,16 +4490,13 @@
   </span>
   
   
-    
-  
-  
-    <span class="md-status md-status--draft" title="This page is a stub, the section it belongs to is not written yet">
-    </span>
-  
-
-  
 
             </a>
+            
+              
+              <label class="md-nav__link md-nav__link--active" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
             
           </div>
         
@@ -4478,6 +4511,98 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="endpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The endpoints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="directory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The directory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Filters
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft" title="This page is a stub, the section it belongs to is not written yet">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
               
             
           </ul>
@@ -4926,10 +5051,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-it-will-serve" class="md-nav__link">
+  <a href="#what-is-built" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it will serve
+        What is built
       
     </span>
   </a>
@@ -4937,10 +5062,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-is-already-decided" class="md-nav__link">
+  <a href="#what-the-identity-model-holds-already" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What is already decided
+        What the identity model holds already
       
     </span>
   </a>
@@ -4948,10 +5073,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-it-will-not-do" class="md-nav__link">
+  <a href="#what-it-does-not-do" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it will not do
+        What it does not do
       
     </span>
   </a>
@@ -4984,35 +5109,69 @@
 
 
 <h1 id="scim">SCIM<a class="headerlink" href="#scim" title="Link to this section">&para;</a></h1>
+<p>SCIM 2.0 (RFC 7643, RFC 7644) is how a directory, Microsoft Entra ID or Okta among them, pushes the persons and the
+groups of an organisation into a provider, keeps them in step and deactivates them the day they leave, so that
+nobody creates a person by hand. Beffroi is the service provider of the protocol, the side a directory pushes to.</p>
 <div class="admonition warning">
-<p class="admonition-title">Not implemented yet</p>
-<p>No SCIM endpoint is served at this point. This page says what is decided, so that nobody has to guess
-from an empty section. It will be replaced by the documentation of the endpoints the day they exist.</p>
+<p class="admonition-title">A directory cannot push anything yet</p>
+<p>The endpoints are served behind their switch and read the body of a request, but none of them reads or writes a
+person or a group: the token a directory authenticates with, and the resources it writes, are not built. Every
+request is answered with an error.</p>
 </div>
-<p>SCIM is how a directory pushes its people into a provider instead of being asked for them: Entra ID and
-Okta both speak it, and for a company already running one, provisioning through SCIM is what makes an
-identity provider usable without anyone creating a single user by hand.</p>
-<h2 id="what-it-will-serve">What it will serve<a class="headerlink" href="#what-it-will-serve" title="Link to this section">&para;</a></h2>
-<p>The receiving half, first: <code>/Users</code> and <code>/Groups</code> as RFC 7644 defines them, over the schema of RFC 7643.
-Beffroi is the target of the provisioning, which is what Entra and Okta know how to drive, and what their
-own validators judge.</p>
-<h2 id="what-is-already-decided">What is already decided<a class="headerlink" href="#what-is-already-decided" title="Link to this section">&para;</a></h2>
+<h2 id="what-is-built">What is built<a class="headerlink" href="#what-is-built" title="Link to this section">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The package <code>beffroi/scim</code></td>
+<td>The reading of the body of a request and of its names, and the filter language of RFC 7644 §3.4.2.2 within its bounds. Its sources are in the monorepo <code>beffroi-auth/beffroi</code>, mirrored read only into <code>beffroi-auth/scim</code></td>
+</tr>
+<tr>
+<td><a href="endpoints/">The endpoints</a> under <code>/scim/v2</code></td>
+<td>Served once the operator turns them on, each answering an error document: <code>501</code> for what it would do, after the body of a write is read within its bounds</td>
+</tr>
+<tr>
+<td><a href="directory/">The directory</a></td>
+<td>Declared by the operator, with its name and the domains it answers for. The core holds the rules of a person it creates, the source they name and the author of the act</td>
+</tr>
+<tr>
+<td><a href="filters/">Filters</a></td>
+<td>In the package. No endpoint reads a <code>filter</code></td>
+</tr>
+<tr>
+<td>The token of a directory</td>
+<td>Not built: no request names a directory, and none is asked for a token</td>
+</tr>
+<tr>
+<td>The resources a directory writes</td>
+<td>Not built: creating, reading, replacing, patching, deactivating and deleting a person or a group, and the memberships it gives</td>
+</tr>
+<tr>
+<td>Discovery, <code>/ServiceProviderConfig</code>, <code>/ResourceTypes</code> and <code>/Schemas</code></td>
+<td>Not built: each answers <code>501</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-the-identity-model-holds-already">What the identity model holds already<a class="headerlink" href="#what-the-identity-model-holds-already" title="Link to this section">&para;</a></h2>
 <ul>
-<li><strong>Groups carry a source.</strong> The identity model holds, for every membership, where it came from: written in
-  this provider, asserted by an upstream identity provider, or pushed by a directory. A directory may not
-  quietly take over a group somebody created here, and what it pushed must be distinguishable from what was
-  written by hand. That is a property of the <a href="../people/groups/">groups</a> model, and it exists before SCIM
-  does.</li>
-<li><strong>The provenance model is the one federation uses.</strong> What SCIM pushes and what a federated sign-in brings
-  back are the same question asked twice: who told us this, and may they change it. A person already names
-  the source that created them, and what a source holds a manual description does not change: a directory
-  will be one more source, under the same rule.</li>
-<li><strong>The connector is judged from outside.</strong> The success criterion is the Entra and Okta connectors, and their
-  validators, against this provider. Not a test suite of our own.</li>
+<li><strong>A membership carries its source</strong>, <code>local</code>, <code>upstream_claims</code> or <code>scim</code>, and an administrator takes back no
+  membership a directory gave (<a href="../people/groups/#where-a-membership-comes-from">groups</a>).</li>
+<li><strong>A person names the source that created them</strong>, a directory being one of them, and what a source holds, a
+  manual description does not change (<a href="../people/users/#the-source-that-created-a-person">the source</a>).</li>
+<li><strong>A person and a group count a version and date their last change</strong>, the values <code>meta.version</code> and
+  <code>meta.lastModified</code> stand for in SCIM (RFC 7644 §3.14, RFC 7643 §3.1). No answer carries them.</li>
+<li><strong>A username is compared as RFC 7644 §5 asks of a <code>userName</code></strong>, by the UsernameCaseMapped profile of PRECIS
+  (<a href="../people/users/#the-username">the username</a>), and a password is prepared by the OpaqueString profile it asks
+  of a <code>password</code> (<a href="../people/credentials/passwords/#what-a-password-has-to-be">passwords</a>).</li>
 </ul>
-<h2 id="what-it-will-not-do">What it will not do<a class="headerlink" href="#what-it-will-not-do" title="Link to this section">&para;</a></h2>
-<p>Beffroi will not push to other directories, and will not be a SCIM client. Signing a person in against the
-identity provider of their organisation is federation, not provisioning, and it has <a href="../../operators/saml/upstream-identity-providers/">its own
+<h2 id="what-it-does-not-do">What it does not do<a class="headerlink" href="#what-it-does-not-do" title="Link to this section">&para;</a></h2>
+<p>Beffroi pushes to no other directory and is no SCIM client. Signing a person in against the identity provider of
+their organisation is federation, not provisioning, and it has <a href="../../operators/saml/upstream-identity-providers/">its own
 place</a> in the SAML section.</p>
 
 
@@ -5034,7 +5193,7 @@ place</a> in the SAML section.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="October 25, 2026 22:30:55 UTC">October 25, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:34:05 UTC">November 29, 2026</span>
   </span>
 
     
@@ -5072,7 +5231,7 @@ place</a> in the SAML section.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../people/linked-identities/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Linked identities">
+          <a href="../people/journal/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Journal">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -5082,20 +5241,20 @@ place</a> in the SAML section.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Linked identities
+                Journal
               </div>
             </div>
           </a>
         
         
           
-          <a href="../../users/" class="md-footer__link md-footer__link--next" aria-label="Next: Your account">
+          <a href="endpoints/" class="md-footer__link md-footer__link--next" aria-label="Next: The endpoints">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Your account
+                The endpoints
               </div>
             </div>
             <div class="md-footer__button md-icon">
