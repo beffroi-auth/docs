@@ -19,7 +19,7 @@ On the home of your account, its card counts the refused attempts among your las
 | **Date** | When it happened |
 | **From** | Who did it, or where it came from |
 
-**From** names who did it when that is not you:
+**From** names who did it in three cases:
 
 | **From** says | Who did it |
 |---|---|
