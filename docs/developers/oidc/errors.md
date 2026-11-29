@@ -27,7 +27,10 @@ redirect URI (RFC 6749 §4.1.2.1), in the response mode the request asked for:
 A request that asked for a signed response mode gets its refusal signed as it would have got its code (JARM
 §2.1). A request that asked for a response mode the provider does not serve is refused with
 `unsupported_response_mode` in the first mode the provider is wired with, `query` in the application, the only
-one it is sure the client reads.
+one it is sure the client reads. A request that asked for a mode that posts a form, `form_post` or
+`form_post.jwt`, to a redirect URI of a private-use scheme, which receives no form, is refused with
+`invalid_request` in the first wired mode that posts none, `query` in the application, unsigned ([response
+modes](response-modes.md)).
 
 **The end session endpoint never redirects an error** (RP-Initiated Logout 1.0 §4): every refusal there is
 a page. **Every other endpoint answers the caller directly**, a client or a resource server, and redirects
@@ -71,7 +74,7 @@ token refused because it was not issued here is told so and nothing more.
 
 | Code | Status | Where | Sent back |
 |---|---|---|---|
-| `invalid_request` | `400` | Every endpoint: a parameter missing, repeated or of the wrong shape, a client authentication that cannot be read, a client certificate in a header | At the authorization endpoint, after the first stage |
+| `invalid_request` | `400` | Every endpoint: a parameter missing, repeated or of the wrong shape, a client authentication that cannot be read, a client certificate in a header; at `/authorize` and `/par`, a response mode that posts a form to a redirect URI of a private-use scheme | At the authorization endpoint, after the first stage |
 | `invalid_client` | `401` | Every endpoint that authenticates a client; for a public client, the introspection endpoint and the backchannel authentication endpoint | Never |
 | `invalid_grant` | `400` | `/token`: what the grant presents, a code, a refresh token, a device code, a backchannel request, a token or an assertion, grants nothing | Never |
 | `unauthorized_client` | `400` | `/token`, for a grant the client is not registered for; `/device_authorization` and `/backchannel_authentication`, for a client not registered for that flow | Never |

@@ -57,7 +57,7 @@ names the destination is what could not be read.
 | `redirect_uri` | Yes | One of the redirect URIs of the client, [byte for byte](#the-redirect-uri) | A page |
 | `state` | No | Printable ASCII (RFC 6749 appendix A.5), sent back as it came | A page |
 | `response_type` | Yes | `code` | `unsupported_response_type` |
-| `response_mode` | No | A mode the provider answers in ([response modes](response-modes.md)) | `unsupported_response_mode` |
+| `response_mode` | No | A mode the provider answers in ([response modes](response-modes.md)), and none that posts a form to a redirect URI of a private-use scheme | `unsupported_response_mode`, or `invalid_request` for a form post there |
 | `scope` | Yes | Scope tokens separated by spaces, every one registered by the client, `openid` among them | `invalid_scope` |
 | `code_challenge` | Yes, unless the client is [exempted](#pkce) | 43 to 128 unreserved characters (RFC 7636 §4.2) | `invalid_request` |
 | `code_challenge_method` | With a challenge | `S256` | `invalid_request` |
@@ -117,9 +117,12 @@ code](grants/authorization-code.md)).
 
 `redirect_uri` is required, and compared byte for byte with the redirect URIs the client registered (RFC 6749
 §3.1.2.3): a trailing slash, the case of a letter or a parameter of the query make another URI. The one
-exception is the loopback redirection of a native client on `127.0.0.1` or `[::1]`, whose port may differ
-(RFC 8252 §7.3), which [clients](clients.md#the-addresses-a-client-registers) describes. The answer goes to the URI the request named, the parameters added to
-the query it already has, and the token request repeats that URI exactly.
+exception is the loopback redirection of a native application, a URI in plain HTTP on `127.0.0.1` or `[::1]`
+whose port may differ, for a confidential client as for a public one (RFC 8252 §7.3). A URI of a private-use
+scheme (RFC 8252 §7.1) is compared byte for byte like any other, and
+[clients](clients.md#the-addresses-a-client-registers) describes both. The answer goes to the URI the request
+named, the parameters added to the query it already has, and the token request repeats that URI exactly, port
+included.
 
 ## The answer
 
@@ -149,13 +152,13 @@ and beneath it the `error` and the `error_description` for whoever develops the 
 
 | Error | When |
 |---|---|
-| `invalid_request` | A parameter missing, repeated or malformed, a challenge missing or not `S256`, an `id_token_hint` that is not an ID token of this provider for this client |
+| `invalid_request` | A parameter missing, repeated or malformed, a challenge missing or not `S256`, an `id_token_hint` that is not an ID token of this provider for this client, a response mode that posts a form to a redirect URI of a private-use scheme |
 | `invalid_scope` | A scope the client did not register, a malformed list, a list without `openid` |
 | `unsupported_response_type` | Anything but `code` |
 | `unsupported_response_mode` | A mode the provider does not answer in |
 | `invalid_target` | A resource that is not an absolute URI, or that the client did not register |
 | `invalid_authorization_details` | A detail of a type the provider does not serve or the client did not register, or that its type refuses |
-| `login_required`, `consent_required` | A page was needed and the request said `prompt=none` |
+| `login_required`, `consent_required` | A page was needed and the request said `prompt=none`, as a consent page always is for a public client sent back to a redirect URI other than HTTPS (RFC 8252 §8.6) |
 | `login_required` | Whatever the `prompt`: the `id_token_hint`, or the `sub` the `claims` parameter asks the ID token for with a `value`, names no end user of the client, or the two name two different people (OIDC Core §3.1.2.2, §5.5.1) |
 | `unmet_authentication_requirements` | An essential `acr` that cannot be met (OIDC Core §5.5.1.1) |
 | `access_denied` | The person refused on the consent page, or the request names the [administration API](resources.md#the-administration-api) of the tenant and the person signed in does not administer it |

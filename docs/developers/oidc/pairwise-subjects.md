@@ -115,7 +115,8 @@ client that presents it, in that client's sector and in no other:
 - a `login_hint` read as a `sub` ([interactions](interactions.md#the-login-page)) names somebody only when the
   client sending it was given that identifier, or a client of its sector was, and only a person that client
   may be told of: one who gave it a consent still in force, or anybody for a client the configuration declares
-  `requires_consent: false`;
+  `requires_consent: false`, and nobody to a public client whose request comes back to a redirect URI other
+  than HTTPS (RFC 8252 §8.6);
 - an `id_token_hint`, at the authorization endpoint ([interactions](interactions.md)) and at the end session
   endpoint ([logout](logout.md)), names the person signed in when its `sub` is the identifier the client it was
   issued to holds of that person, and so does a `sub` a `claims` request asks the ID token for;
