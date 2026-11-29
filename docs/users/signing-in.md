@@ -17,6 +17,20 @@ If the sign-in is refused, the page says **Wrong username or password.**, whatev
 tells anybody whether an account exists. After five wrong passwords within a minute, the next attempts are refused,
 even with the right password: wait a minute, then try again.
 
+### Your username
+
+Capitals do not matter in your username: `Alice`, `ALICE` and `alice` are one username. The same goes for full-width
+letters, which some Chinese, Japanese and Korean keyboards type, and for an accent typed apart from its letter.
+Capitals do matter in your password: [Your password](password.md#what-a-password-has-to-be) says what counts in it.
+
+A username is made of letters and digits, of any alphabet, and of the punctuation marks and symbols of a US English
+keyboard, with no space. If yours holds anything else, such as a space or an emoji, type it exactly as it is written,
+capitals included, until your organisation gives you another one.
+
+When two accounts of your organisation hold the same username in that sense, such as `Alice` and `alice`, neither
+signs in with it until your organisation gives one of them another username: the page answers **Wrong username or
+password.**
+
 ## With a passkey
 
 In a browser that can use passkeys, the page shows **Use a passkey**: press it, and your device asks you to

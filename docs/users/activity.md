@@ -1,6 +1,6 @@
 ---
 title: Account activity
-description: What the activity page of your account lists, how an administrator of your organisation appears in it, and what to do about a line you do not recognise.
+description: What the activity page of your account lists, how it says who did each thing, and what to do about a line you do not recognise.
 ---
 
 # Account activity
@@ -15,12 +15,31 @@ On the home of your account, its card counts the refused attempts among your las
 
 | Column | What it says |
 |---|---|
-| **Event** | What happened |
+| **Event** | What happened. A line about an application names it under the event: by the name it shows, or by its identifier once your organisation no longer has it |
 | **Date** | When it happened |
-| **From** | Where it came from: the place when it is known, or **Place unknown**, the address, and the browser and its system. For what an administrator of your organisation did, **An administrator of your organisation** |
+| **From** | Who did it, or where it came from |
 
-The fields above the table narrow it: an **Event**, **From** with **A browser or an application** or **An
-administrator of your organisation**, and the dates under **Date**.
+**From** names who did it when that is not you:
+
+| **From** says | Who did it |
+|---|---|
+| **An administrator of your organisation** | An administrator of your organisation, who is never named, nor where they acted from |
+| **This service** | The sign-in service itself, by a rule of its own or at the request of whoever runs it |
+| **A sign-in through** followed by a name | Your organisation's own sign-in service, when you signed in through it |
+
+Any other line says where it came from: the place when it is known, or **Place unknown**, the address, and the
+browser and its system when the address is known. That is what you did yourself, and a **Sign-in refused**, which
+anybody who typed your username may have caused.
+
+## Narrowing the list
+
+The fields above the table narrow it: an **Event**; **From**, which offers **All**, **You**, **An administrator of
+your organisation**, **An application**, **A directory**, **An identity provider**, **Someone who was not signed in**
+and **This service**; and the dates under **Date**.
+
+Some older lines do not say who did it: they say where they came from, and are listed only under **All**. When you
+choose who did it while such lines match the other fields, the page says **Older activity that does not say who did
+it is listed only under All.**
 
 ## What it lists
 
@@ -29,20 +48,30 @@ administrator of your organisation**, and the dates under **Date**.
 | Signing in | **Signed in**, **Sign-in refused**, **Password accepted**, **Passkey used**, **Authenticator code accepted**, **Backup code used**, **Session ended** |
 | Ways of signing in | **Way of signing in added**, **Way of signing in removed**, **Way of signing in renamed**, **Way of signing in deleted, as no longer allowed**, **Password changed**, **Backup codes renewed**, **Passkey set-up link issued**, **New password link issued**, **Authenticator app set-up link issued**, **Change notification not delivered** |
 | Your account | **Account created**, **Account created through your organisation**, **Information changed**, **Account disabled**, **Account enabled again**, **Added to a group**, **Taken out of a group**, **Notification channels changed**, **Confirmation code sent**, **Confirmation code not sent: limit reached**, **Address confirmed** |
-| Applications | **Application allowed**, **Application access revoked** |
+| Applications | **Application allowed**, **Application access revoked**, **Application signed out with the session** |
 | Your data | **Copy of your data requested**, **Copy of your data downloaded**, **Copy of your data deleted** |
 | What an administrator looked at | **Account viewed**, **Sessions viewed**, **Group membership viewed**, **Allowed applications viewed**, **Account activity viewed** |
+
+**Session ended** from **This service** can mean that somebody else signed in on the browser that held your session:
+a browser holds one session at a time.
+
+**Application signed out with the session** names an application that lost, when a session of yours ended, the access
+it held through that session. Its **From** says who ended the session. [Open sessions](sessions.md) says what ends
+one.
+
+**Added to a group** and **Taken out of a group** from **A sign-in through** followed by a name are the groups your
+organisation's own sign-in service gave you or took away as you signed in through it. **Account created through your
+organisation** names that service the same way.
 
 **Way of signing in deleted, as no longer allowed** means your organisation stopped allowing a way you held, such as
 a password where it now asks for passkeys only.
 
-**Change notification not delivered** means a message telling you of a change to how you sign in never reached you
-on one of your channels: [Notifications](notifications.md#a-message-that-could-not-be-delivered) says what follows.
-**Confirmation code not sent: limit reached** means a code was asked for one of your addresses once the limit of codes
-sent was reached, and none was sent.
+**Change notification not delivered** means a message telling you of a change never reached you on one of your
+channels, or at the address or the number the change replaced: [Notifications](notifications.md#a-message-that-could-not-be-delivered)
+says what follows. **Confirmation code not sent: limit reached** means a code was asked for one of your addresses once
+the limit of codes sent was reached, and none was sent.
 
-An administrator of your organisation is never named, nor where they acted from. Lines are kept for a period your
-organisation sets, then deleted.
+Lines are kept for a period your organisation sets, then deleted.
 
 ## A line you do not recognise
 
