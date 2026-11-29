@@ -12,9 +12,10 @@ tables below say who each one names as its author, what it carries beyond those 
 
 - **a person**, when it implements `ConcernsAPersonInterface` and names the subject of their account, never the
   `sub` a client was given;
-- **a client**, when it implements `MayConcernAClientInterface`, or `ConcernsAClientInterface`, which extends it
-  and always names one, and names the client by the identifier it was registered under, never the client
-  itself. A refused client authentication names the client the request named only when the tenant holds it.
+- **a client**, when it implements `MayConcernAClientInterface` of the core, or `ConcernsAClientInterface` of
+  the protocol, which extends it and always names one, and names the client by the identifier it was
+  registered under, never the client itself. A refusal names the client the request named only when the
+  tenant holds it.
 
 The author is one of [seven kinds](../core/authors.md): the person, an administrator, a client, a directory, an
 upstream provider, an unauthenticated caller or the host. Where the tables say **the caller's**, the use case that
@@ -109,7 +110,7 @@ on the schedule of the `BEFFROI_NOTICE_*` variables, raises `credential_change.n
 | `tenant.data_keys_rewrapped` | `TenantDataKeysRewrapped` | The data keys are wrapped by another client | The host | The counts, the clients and the master key | Nobody |
 | `tenant.data_keys_destroyed` | `TenantDataKeysDestroyed` | The data keys are erased | The host | The counts | Nobody |
 | `kms.unavailable` | `KmsUnavailable` | The key management service fails on the path of a request | The host | What the service said | Nobody |
-| `load.budget_spent` | `LoadBudgetSpent` | A request is refused for a spent load budget | The client when one was authenticated, an unauthenticated caller otherwise | The budget, the route, the client when one was authenticated | Nobody |
+| `load.budget_spent` | `LoadBudgetSpent` | A request is refused for a spent load budget | The client when one was authenticated, an unauthenticated caller otherwise | The budget, written as the reason, the route, written as the method, the client when one was authenticated | A client, or nobody |
 
 ## The events of the protocol
 
@@ -131,7 +132,7 @@ on the schedule of the `BEFFROI_NOTICE_*` variables, raises `credential_change.n
 | `logout_token.issued` | `LogoutTokenIssued` | A logout token is minted for a client of a session that ended (Back-Channel Logout 1.0 §2.6) | The author of the end of the session | The client, the subject, the logout URI, the session, the token | A person, a client |
 | `logout_token.given_up` | `LogoutTokenGivenUp` | A logout token is refused by its client (Back-Channel Logout 1.0 §2.8), or could not be delivered, or issued for a client whose key could not be obtained, within the retries | The author of the end of the session | The client, the subject, the session, what the last attempt came back with; never the token | A person, a client |
 | `backchannel_request.answered` | `BackchannelRequestAnswered` | A backchannel request is answered, yes or no, for a client registered to be called (CIBA Core §10.2) | The person | The client, the subject, null when the request named nobody, the notification endpoint, the identifier of the request, the notification token | A person or nobody, a client |
-| `pushed_request.refused` | `PushedRequestRefused` | A `request_uri` presented at the authorization endpoint grants nothing (RFC 9126 §4) | An unauthenticated caller | The reason, the client that presented it, the client it was pushed by; never the reference | Nobody |
+| `pushed_request.refused` | `PushedRequestRefused` | A `request_uri` presented at the authorization endpoint grants nothing (RFC 9126 §4) | An unauthenticated caller | The reason, the client that presented it when the tenant holds it, the client it was pushed by when the reference is one of the tenant's; never the reference | A client, or nobody |
 | `registered_client.deleted` | `RegisteredClientDeleted` | A client that registered itself is gone: deleted at its configuration endpoint (RFC 7592 §2.3), by `beffroi:client:delete`, by an administrator through the administration API, or dropped for want of use | The caller's: the client itself, the administrator, or the host | The client | A client |
 | `initial_access_token.issued` | `InitialAccessTokenIssued` | An initial access token is issued, at the console or through the administration API | The caller's | The identifier of the token | Nobody |
 | `initial_access_token.revoked` | `InitialAccessTokenRevoked` | An initial access token is revoked the same way | The caller's | The identifier of the token | Nobody |
@@ -147,8 +148,8 @@ The reason of `client_authentication.failed` is one of `malformed_credentials`, 
 `invalid_secret`, `invalid_assertion`, `replayed_assertion`, `unreadable_client_keys`, `unexpected_certificate`,
 `untrusted_certificate` and `unreadable_certificate`; the client is answered `invalid_request` or `invalid_client`
 (RFC 6749 §5.2) whatever it is. The reason of `pushed_request.refused` is one of `unknown_request_uri`,
-`expired_request_uri`, `already_used_request_uri` and `other_client`; the client is answered `invalid_request_uri`
-whatever it is.
+`expired_request_uri`, `already_used_request_uri` and `other_client`, a reference of another tenant being one this
+tenant never issued, `unknown_request_uri`; the client is answered `invalid_request_uri` whatever it is.
 
 ## The event of the SAML package
 

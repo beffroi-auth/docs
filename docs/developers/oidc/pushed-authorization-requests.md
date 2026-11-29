@@ -103,7 +103,7 @@ to claim it is refused.
 
 | What the reference is | Answered with |
 |---|---|
-| Unknown, issued to another client, past its lifetime, or spent | A page, `400`, `invalid_request_uri`, the four the same answer. The audit trail keeps which it was, and both clients |
+| Unknown, issued to another client, past its lifetime, or spent | A page, `400`, `invalid_request_uri`, the four the same answer. The journal keeps which it was, `pushed_request.refused`, with the client that presented it when the tenant holds it; a reference of another tenant is one this tenant never issued |
 | Spent by another interaction at the moment this one issues its code | A page, `400`, `invalid_request_uri` |
 
 A `request_uri` that is not a reference of this provider, not of the form of the URN above, is read as a

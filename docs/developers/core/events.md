@@ -23,11 +23,12 @@ Every event implements `DomainEventInterface`, and so carries five things:
 | `context` | The provenance of the request it came from: when the request was received, the address and the user agent. A command of the console names itself, the user of the shell and the host in place of a user agent, `beffroi-console/<command> (<user>@<host>)`, and a timed step names the schedule and the host, `beffroi-scheduler/beffroi (<host>)`, both with no address |
 | `author()` | Who did it, an `AuthorInterface` of one of [seven kinds](authors.md): `DomainEventInterface` extends `NamesItsAuthorInterface`, so no event names nobody |
 
-Three interfaces say more of an event that means more:
+Four interfaces say more of an event that means more:
 
 | Interface | What it adds | Read by |
 |---|---|---|
 | `ConcernsAPersonInterface` | `subject()`, the person the act concerns, by the subject their account carries and never by the `sub` a client was given, a pairwise one included. Null where the act named nobody: a login refused on an identifier no account answers happened to no one this provider knows | The journal, which files the act under that person |
+| `MayConcernAClientInterface` | `clientId`, the client the act concerns by the identifier it was registered under, or none. A refusal names the client a request named only when the tenant holds it | The journal, which writes it beside the act |
 | `SessionProvenanceInterface` | `sessionId()`, the session whose row holds the very provenance the event carries | The enrichment that finds the place of that provenance and writes it on the row of the session |
 | `SaysWhyItWasRefusedInterface` | `refusalReason()` and `refusedMethod()`, the reason of a refusal and the method it refused, both words this provider gives them and never a value the request carried | The journal, which writes both beside the act |
 
@@ -137,7 +138,7 @@ of the act `channel.changed`, handed to [the ports that tell it](index.md#a-chan
 | Act | Class | Raised when | Author | Carries beyond the five |
 |---|---|---|---|---|
 | `kms.unavailable` | `KmsUnavailable` | The key management service of the tenant does not answer, or refuses, on the path of a request | The host | What the service said, and never a secret, a key or an envelope |
-| `load.budget_spent` | `LoadBudgetSpent` | A request is refused because a budget that bounds a load is spent | The client the budget was counted on, or an unauthenticated caller for the budget of an origin | The budget, the route asked for, and the client, null for the budget of an origin |
+| `load.budget_spent` | `LoadBudgetSpent` | A request is refused because a budget that bounds a load is spent | The client the budget was counted on, or an unauthenticated caller for the budget of an origin | The budget, `origin` or `client`, which the journal writes as the reason of the refusal; the name of the route the router matched, which it writes as the method refused, none for a request routed nowhere or a name of more than 64 characters; and the client, null for the budget of an origin |
 
 The page of the account that reads the journal of a person shows every act of this list that concerns a person,
 `password.rehashed` excepted, which is this provider storing a hash again and nothing the person did. Beside
