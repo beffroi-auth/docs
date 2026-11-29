@@ -67,9 +67,9 @@ through an upstream provider whose address the profile refuses as a username is 
 
 ### The usernames the profile set aside
 
-`beffroi:user:reindex`, which the image runs at its start whenever what it derives has changed, compares every
-username of the tenant by the profile, and names two kinds of persons by their identifiers, for an administrator to
-rename:
+[`beffroi:user:reindex`](../../operators/application/console-commands.md#the-blind-indexes), which the image runs at
+its start whenever what it derives has changed, compares every username of the tenant by the profile, and names two
+kinds of persons by their identifiers, for an administrator to rename:
 
 - **A person whose username the profile refuses**, who signs in under it, compared as written, until renamed. The
   command says so: "who sign in under it as written until an administrator renames them, and at the latest until
@@ -77,6 +77,9 @@ rename:
 - **The persons whose usernames the profile compares as one**, `Bob` and `bob`. No lookup finds any of them, and
   nobody takes the username they share, the persons themselves included, until all of them but one are renamed and
   the reindex has run again: that username is refused with `409`.
+
+The documentation for users tells the person what they meet until then, and what to type: [your
+username](../../users/signing-in.md#your-username).
 
 While the reindex has not run under the build that serves, no person is created or renamed: the administration
 API answers `503` and `temporarily_unavailable`, with `No person is created or renamed in the tenant "<slug>" until
@@ -86,11 +89,12 @@ an upstream provider is refused.
 An administrator renames a person with a patch of their `username` ([what an administrator
 says](#what-an-administrator-says-of-a-person)), sent to `PATCH /users/{id}` with the identifier the reindex printed,
 since a person no lookup finds cannot be read by their username. The terminal client finds a person only by their
-username. The operator renames one with `beffroi:user:rename`, which takes the identifier or the username, then the
-new username; every console command that names a person takes their identifier as well as their username. Among
-the points of `beffroi:doctor` the Monitoring section of the [terminal client](../terminal-client.md#the-sections)
-shows, `Usernames: compared by their enforced form` fails while the reindex has not run, and from a reindex that
-named persons until they are renamed and the reindex has run again.
+username. The operator renames one with
+[`beffroi:user:rename`](../../operators/application/console-commands.md#the-blind-indexes), which takes the identifier
+or the username, then the new username; every console command that names a person takes their identifier as well as
+their username. Among the points of `beffroi:doctor` the Monitoring section of the
+[terminal client](../terminal-client.md#the-sections) shows, `Usernames: compared by their enforced form` fails while
+the reindex has not run, and from a reindex that named persons until they are renamed and the reindex has run again.
 
 ## The address
 

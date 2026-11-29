@@ -169,12 +169,12 @@ logout services of the identity provider refuse every message, nobody being decl
 ## SCIM 2.0
 
 The routes of SCIM are under `/scim/v2`, the version segment right before the endpoint (RFC 7644 §3.13), and belong
-to the protocol plane. `BEFFROI_SCIM` turns them on, and is off by default: while it is off, every path under
-`/scim/v2` answers `404`, as a path no route serves, whatever its method. While it is on, no token of a directory is
-read yet and no operation is served: a write reads its body within the bounds of
-[the SCIM package](../scim/package.md#reading-a-body), and every route answers the error document of RFC 7644 §3.12,
-`501` once nothing else refused the request. [The endpoints of SCIM](../../administrators/scim/endpoints.md) say what
-each route answers.
+to the protocol plane. [`BEFFROI_SCIM`](../../operators/scim/index.md#turning-it-on) turns them on, and is off by
+default: while it is off, every path under `/scim/v2` answers `404`, as a path no route serves, whatever its method.
+While it is on, no token of a directory is read yet and no operation is served: a write reads its body within the
+bounds of [the SCIM package](../scim/package.md#reading-a-body), and every route answers the error document of
+RFC 7644 §3.12, `501` once nothing else refused the request. [The endpoints of
+SCIM](../../administrators/scim/endpoints.md) say what each route answers.
 
 | Method | Path | Route | Specification |
 |---|---|---|---|

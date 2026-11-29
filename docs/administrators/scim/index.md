@@ -19,7 +19,7 @@ nobody creates a person by hand. Beffroi is the service provider of the protocol
 
 | Part | State |
 |---|---|
-| The package `beffroi/scim` | The reading of the body of a request and of its names, and the filter language of RFC 7644 §3.4.2.2 within its bounds. Its sources are in the monorepo `beffroi-auth/beffroi`, mirrored read only into `beffroi-auth/scim` |
+| [The package `beffroi/scim`](../../developers/scim/package.md) | The reading of the body of a request and of its names, and the filter language of RFC 7644 §3.4.2.2 within its bounds. Its sources are in the monorepo `beffroi-auth/beffroi`, mirrored read only into `beffroi-auth/scim` |
 | [The endpoints](endpoints.md) under `/scim/v2` | Served once the operator turns them on, each answering an error document: `501` for what it would do, after the body of a write is read within its bounds |
 | [The directory](directory.md) | Declared by the operator, with its name and the domains it answers for. The core holds the rules of a person it creates, the source they name and the author of the act |
 | [Filters](filters.md) | In the package. No endpoint reads a `filter` |

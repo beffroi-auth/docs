@@ -45,7 +45,8 @@ The password is typed twice, and the one already held is refused. Once it is wri
 person ends, its clients told through the back channel, and the browser goes to the account, which asks it to
 sign in. A link that opens nothing is answered `404`, as the link of an [enrolment
 ticket](passkeys.md#a-first-passkey-from-a-ticket) is. Issuing the ticket is an act of the person,
-`password_ticket.issued`.
+`password_ticket.issued`. The documentation for users tells the person what the link opens: [a new password from
+a link](../../../users/password.md#a-new-password-from-a-link).
 
 The three refuse what the rules below refuse, and the three refuse to pose a password at all where the [floor of
 the tenant](../../../operators/tenant/tenants.md#the-floor-of-its-logins) reads nothing a password proves, a ticket being refused at
@@ -173,7 +174,8 @@ password. Each attempt is an act of their [journal](../journal.md), `authenticat
 caller, written with the reason `disallowed_character`, which no answer of the administration API carries. An
 administrator gives them a password ticket, `p` in the Users section of the [terminal
 client](../../terminal-client.md#users) or `POST /users/{id}/password-ticket`, and they set a password the profile
-admits.
+admits, which the documentation for users describes to them: [what a password has to
+be](../../../users/password.md#what-a-password-has-to-be).
 
 No command takes a hash: a password is set from its value, and a person who has none is given a passkey by an
 [enrolment ticket](passkeys.md#a-first-passkey-from-a-ticket), a password by a password ticket, or signs in
