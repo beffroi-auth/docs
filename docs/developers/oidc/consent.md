@@ -8,7 +8,8 @@ description: When a person is asked what a client may obtain, what the consent p
 A consent is what a person agreed to let one client obtain about them: a set of scopes, the claims agreed to
 by name, and the [authorization details](authorization-details.md) the client asked for beyond them. It is
 recorded once per person and client, and a request that asks for no more than it covers is answered without
-asking again. A person reads their consents and takes any of them back from [the pages of their
+asking again, unless nothing assures who the client is ([below](#when-a-person-is-asked)). A person reads
+their consents and takes any of them back from [the pages of their
 account](../../operators/application/account.md), an operator does the same at the console, and an administrator through the
 administration API.
 
@@ -20,10 +21,18 @@ The question is asked during an [interaction](interactions.md), once the person 
   is the first-party application of a deployment. The member is out of reach of a deployment of the image,
   which declares no client and refuses the member to a client that registers ([what the image does not
   set](clients.md#what-the-image-does-not-set)), so every client of the image is asked about as the next
-  line says.
+  lines say. A public client that registers a redirect URI other than HTTPS cannot be declared so: the
+  start fails.
+- **A public client sent back anywhere but to HTTPS**, to the loopback interface or to a private-use scheme,
+  is asked about at every request, as if no consent had been given (RFC 8252 §8.6). Any program of the device
+  can take its `client_id` and receive a code there, listening on the loopback interface or claiming the
+  scheme, so nothing proves that the code reaches the application the person agreed to. The consent given on
+  such a request is recorded as any other, and counts for the requests of that client on an HTTPS redirect
+  URI.
 - **Any other client** is asked about when no consent of this person is in force for it, when the one in
   force does not cover every scope of the request, every authorization detail of it or every claim it asks
-  for by name, and whenever the request says `prompt=consent`.
+  for by name, and whenever the request says `prompt=consent`. A confidential client proves itself by its
+  authentication, so a consent counts for it whatever its redirect URI.
 - **With `prompt=none`**, a request that would have shown the page is answered `consent_required` at the
   redirect URI instead (OIDC Core §3.1.2.6).
 
@@ -59,8 +68,9 @@ stands for is agreed to with that scope, and a claim no scope of the client stan
 no error (OIDC Core §5.5.1), so the page does not ask about it ([scopes and claims](scopes-and-claims.md)).
 
 Its Content-Security-Policy is the one of the deployment, completed with the origin of the client's logo and
-the one of the tenant's logo in `img-src`, and the origin of the redirect URI in `form-action`, where the
-answer is carried after an Allow: nothing a client registers makes the page load anything else. The template
+the one of the tenant's logo in `img-src`, and in `form-action` the origin of the redirect URI, or the scheme
+of a private-use one, which has no origin (CSP Level 3 §2.3.1), where the answer is carried after an Allow:
+nothing a client registers makes the page load anything else. The template
 is `consent.html.twig`, in `apps/beffroi/templates/beffroi/` with every other page of the provider, and it lists
 the claims with `claims.html.twig`, as the pages of the account list those a consent holds
 ([pages](../../operators/application/pages.md)).

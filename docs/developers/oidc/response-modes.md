@@ -86,9 +86,10 @@ alone, as `response`; `state` and `iss` travel inside it and nowhere else.
 
 A refusal is the same document with `error` among its claims (JARM §2.4): a client that asked for
 `query.jwt`, `form_post.jwt` or `jwt` never reads an unsigned answer, from the second stage of the request
-on. A signed mode the provider does not serve, `fragment.jwt` among them, is refused as any mode it does not
-serve is, with `unsupported_response_mode` in `query`, unsigned. A refusal of the first stage, before the
-redirect URI is known, is a page and reaches no client in any mode.
+on, but for `form_post.jwt` asked for a [private-use scheme](#a-private-use-scheme). A signed mode the provider
+does not serve, `fragment.jwt` among them, is refused as any mode it does not serve is, with
+`unsupported_response_mode` in `query`, unsigned. A refusal of the first stage, before the redirect URI is
+known, is a page and reaches no client in any mode.
 
 The document is signed with the active key of the tenant, in the algorithm the client registered in
 `authorization_signed_response_alg`, or in `RS256`, the first the provider is wired with, when it registered
@@ -99,6 +100,17 @@ encrypted second ([encryption](tokens/encryption.md)).
 The discovery document announces `authorization_signing_alg_values_supported`, the algorithms the provider
 signs with, `authorization_encryption_alg_values_supported` and `authorization_encryption_enc_values_supported`,
 the ones it encrypts to a client with, and the `jwt` alias, all of them only because a signed mode is wired.
+
+## A private-use scheme
+
+A redirect URI of a private-use scheme, such as `com.example.app:/oauth2redirect/example-provider`, hands the
+answer to the application of the device that claimed the scheme (RFC 8252 §7.1), and the browser gives that
+application the URI alone, never the body of a form. A request sent back there is answered in `query`, the
+default, or in `query.jwt`, which `jwt` names for `code`. A request that asks for `form_post` or
+`form_post.jwt` there is refused with `invalid_request` in the query of that URI, unsigned, `query` being the
+first mode the application wires that posts no form, and a mode the provider does not serve is refused with
+`unsupported_response_mode` in `query` too. A deployment that wires only modes that post a form refuses such a request on a page, as a
+refusal of the first stage.
 
 [:beffroi-arrow-right: Authorization request](authorization-request.md) and [request
 objects](request-objects.md)

@@ -16,7 +16,8 @@ code. There is no `insecure_` setting, no compatibility mode, and no global swit
 | PKCE is mandatory, `S256` only | `plain` protects nothing against an attacker who reads the request. A code intercepted without the verifier is useless |
 | No implicit flow | Tokens in a URL fragment end up in history, logs and referrers |
 | No resource owner password credentials grant | It teaches applications to collect passwords, which is the habit the protocol exists to break |
-| Redirect URIs are compared exactly, the port of a public client's loopback URI aside | Prefix and wildcard matching is how an open redirector becomes a token leak |
+| Redirect URIs are compared exactly, the port of a loopback URI aside | Prefix and wildcard matching is how an open redirector becomes a token leak |
+| A consent counts for a public client only at an HTTPS redirect URI | Any program of the device can take a public `client_id` and receive a code on the loopback interface or at a private-use scheme, so a consent given once proves nothing of the next request there, and the person is asked at every one. RFC 8252 §8.6 |
 | `iss` is in every authorization response | A client must be able to tell which provider answered. RFC 9207 |
 | Access tokens are `at+jwt` or opaque references, never an ambiguous shape | A resource server must know what it is validating. RFC 9068 |
 | No redirect is followed outbound | Fetching a client's metadata or keys must not become a request to an address the client chose |
@@ -43,10 +44,11 @@ networks a deployment names, and never a global switch. The shape they take:
   image does neither, so every authorization request of a deployment of the image carries a `code_challenge`. A public client
   is refused either way, `plain` does not exist, and a challenge a client does send is verified like any
   other.
-- **A public client's loopback URI matches on any port.** A native application listens on whatever port the
-  system gives it (RFC 8252 §7.3), so for a public client, and for a URI on `127.0.0.1` or `[::1]` only, the
-  comparison ignores the port and nothing else: another path or a host name instead of the IP literal is
-  another URI.
+- **A loopback URI matches on any port.** A native application listens on whatever port the system gives it
+  (RFC 8252 §7.3), so for a URI registered in plain HTTP on `127.0.0.1` or `[::1]` only, the comparison ignores
+  the port and nothing else, for a confidential client as for a public one: another path or a host name
+  instead of the IP literal is another URI. The token endpoint compares the URI the code was issued for, port
+  included.
 - **Dynamic client registration is a decision of the tenant.** A tenant that names no
   `client_registration.mode` has no registration endpoint at all, in its discovery document as on the
   wire. One that names a mode says who may register: whoever holds an initial access token it issued,

@@ -63,7 +63,10 @@ client authenticates with.
 A `pairwise` client whose redirect URIs and login URI are on several hosts and who registered no
 `sector_identifier_uri` names no sector, and neither does one that matches no line of the table: both are
 refused when the client is read, rather than served an identifier computed from whichever value came first,
-because the sector decides which clients see a person under the same identifier.
+because the sector decides which clients see a person under the same identifier. A redirect URI of a
+private-use scheme, such as `com.example.app:/oauth2redirect/example-provider`, names no host at all (RFC 8252
+§7.1): a `pairwise` client that registers one, where its redirect URIs would name its sector, names that
+sector with a `sector_identifier_uri`, or is refused the same way.
 
 **Clients that must recognise the same people share a sector.** Clients whose redirect URIs are all on one
 host are of that host's sector already. Clients on several hosts register one `sector_identifier_uri` on a
@@ -112,7 +115,8 @@ client that presents it, in that client's sector and in no other:
 - a `login_hint` read as a `sub` ([interactions](interactions.md#the-login-page)) names somebody only when the
   client sending it was given that identifier, or a client of its sector was, and only a person that client
   may be told of: one who gave it a consent still in force, or anybody for a client the configuration declares
-  `requires_consent: false`;
+  `requires_consent: false`, and nobody to a public client whose request comes back to a redirect URI other
+  than HTTPS (RFC 8252 §8.6);
 - an `id_token_hint`, at the authorization endpoint ([interactions](interactions.md)) and at the end session
   endpoint ([logout](logout.md)), names the person signed in when its `sub` is the identifier the client it was
   issued to holds of that person, and so does a `sub` a `claims` request asks the ID token for;

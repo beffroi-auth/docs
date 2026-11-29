@@ -84,10 +84,11 @@ none was asked for or none is satisfied.
 ## What decides a consent
 
 Once the login is settled, the client is sent to the [consent page](consent.md) when the person has not agreed
-yet to every scope and every authorization detail of the request, or when the request says `prompt=consent`.
-A consent given during the interaction answers that, and the code is issued. Every client of the image goes
-through it: `requires_consent: false`, which has a first-party application answered at once, is a member of
-the deployment that no client of the image holds ([what the image does not
+yet to every scope and every authorization detail of the request, when the request says `prompt=consent`, and
+at every request of a public client whose redirect URI is not HTTPS, which no consent given before counts for
+(RFC 8252 §8.6). A consent given during the interaction answers that, and the code is issued. Every client of
+the image goes through it: `requires_consent: false`, which has a first-party application answered at once,
+is a member of the deployment that no client of the image holds ([what the image does not
 set](clients.md#what-the-image-does-not-set)).
 
 ## `prompt=none`
@@ -106,14 +107,15 @@ accounts exist.
 
 **A `login_hint` is read one way, the one the deployment chooses**, and never searched for (OIDC Core
 §3.1.2.1). A hint names only a person the client may be told of, one who gave it a consent still in force, or
-anybody for a client the configuration declares `requires_consent: false`: a client learns
-nothing of a person who never agreed to it. Read as a `sub`, what the hint names fills the username field with
-the name that person signs in with, and a hint that names nobody leaves the field empty, as a request without
-a hint would: the value the client sent appears nowhere on the login form. Read as a username, the hint fills
-the field as the client sent it, whoever it names or does not, so that the page never tells whether an
-account holds it. Either way, a name this browser has just typed comes first. The step of the address, on a
-tenant that federates domains, below, fills its field as the client wrote it too, for a hint that holds an
-`@`.
+anybody for a client the configuration declares `requires_consent: false`: a client learns nothing of a person
+who never agreed to it. A hint names nobody to a public client whose request comes back to a redirect URI
+other than HTTPS, since nothing proves which program of the device receives the answer (RFC 8252 §8.6). Read
+as a `sub`, what the hint names fills the username field with the name that person signs in with, and a hint
+that names nobody leaves the field empty, as a request without a hint would: the value the client sent appears
+nowhere on the login form. Read as a username, the hint fills the field as the client sent it, whoever it
+names or does not, so that the page never tells whether an account holds it. Either way, a name this browser
+has just typed comes first. The step of the address, on a tenant that federates domains, below, fills its
+field as the client wrote it too, for a hint that holds an `@`.
 
 The deployment names the way in a variable, here at the value of the image
 ([configuration](../../operators/application/configuration.md#clients-and-their-requests)):
