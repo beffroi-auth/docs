@@ -22,7 +22,8 @@ mirror.
     holds the whole filter language of RFC 7644 §3.4.2.2 with its bounds, answered through two ports. It holds
     no token of a directory, no resource, no read, no write, no pagination and no discovery document yet. Every
     route of `/scim/v2` therefore answers an error, `501` for an operation:
-    [the endpoints](../reference/endpoints.md#scim-20) say which.
+    [the endpoints of SCIM](../../administrators/scim/endpoints.md) say which, and [SCIM](../../administrators/scim/index.md)
+    what a tenant can do with it today.
 
 ## Where it sits
 

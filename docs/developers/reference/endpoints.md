@@ -170,14 +170,11 @@ logout services of the identity provider refuse every message, nobody being decl
 
 The routes of SCIM are under `/scim/v2`, the version segment right before the endpoint (RFC 7644 §3.13), and belong
 to the protocol plane. `BEFFROI_SCIM` turns them on, and is off by default: while it is off, every path under
-`/scim/v2` answers `404`, as a path no route serves, whatever its method.
-
-While it is on, the budget of the origin is spent first, and every answer is the error document of RFC 7644 §3.12,
-in `application/scim+json` with `Cache-Control: no-store`. No token of a directory is read yet, and no operation is
-served: a write reads its body within the bounds of [the SCIM package](../scim/package.md#reading-a-body) and
-answers its refusal or `501`, and every other route answers `501`. A path no route serves answers `404`, the base
-path and a path that ends with a slash included, and a method an endpoint does not serve answers `405` with
-`Allow`.
+`/scim/v2` answers `404`, as a path no route serves, whatever its method. While it is on, no token of a directory is
+read yet and no operation is served: a write reads its body within the bounds of
+[the SCIM package](../scim/package.md#reading-a-body), and every route answers the error document of RFC 7644 §3.12,
+`501` once nothing else refused the request. [The endpoints of SCIM](../../administrators/scim/endpoints.md) say what
+each route answers.
 
 | Method | Path | Route | Specification |
 |---|---|---|---|
@@ -203,9 +200,6 @@ path and a path that ends with a slash included, and a method an endpoint does n
 | any | `/scim/v2/Users/.search` | `beffroi_protocol_scim_user_search` | RFC 7644 §3.4.3, never served |
 | any | `/scim/v2/Groups/.search` | `beffroi_protocol_scim_group_search` | RFC 7644 §3.4.3, never served |
 | any | `/scim/v2/Me` | `beffroi_protocol_scim_me` | RFC 7644 §3.11, never served |
-
-A process of the interaction plane answers every path under `/scim/v2` as a path no route serves, and a process of
-the administration plane leaves it to the guard of the administration API, as every path it does not serve.
 
 [:beffroi-arrow-right: SCIM](../../administrators/scim/index.md)
 

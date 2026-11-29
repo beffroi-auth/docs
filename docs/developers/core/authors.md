@@ -39,7 +39,8 @@ An eighth kind is a class of each interface, tagged, and nothing read elsewhere.
 Two interfaces say how the person an act concerns is told of its author. An author of `ToldByItsRoleInterface`,
 an administrator or the host, is told by their role alone, neither who they are nor where they acted from. An
 author of `ToldByItsNameInterface`, a directory or an upstream provider, is told by the name the deployment
-declares it under (`name()`). The others are told by where the act came from.
+declares it under (`name()`). The others are told by where the act came from. [The
+journal](../../administrators/people/journal.md#who-did-it) says how an administrator and the person read them.
 
 ## Where an author is read
 

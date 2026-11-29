@@ -16,7 +16,7 @@ carries yet, is not. The application, `beffroi/beffroi`, is not a package: it is
 | `beffroi/core` | `Beffroi\Core` | The identity model: tenants, people, credentials, linked identities, groups, sessions, keys | [beffroi-auth/core](https://github.com/beffroi-auth/core) |
 | `beffroi/oidc` | `Beffroi\Oidc` | OAuth 2.0 and OpenID Connect | [beffroi-auth/oidc](https://github.com/beffroi-auth/oidc) |
 | `beffroi/saml` | `Beffroi\Saml` | SAML 2.0, the identity provider and the service provider of a tenant | [beffroi-auth/saml](https://github.com/beffroi-auth/saml) |
-| `beffroi/scim` | `Beffroi\Scim` | SCIM 2.0, the service provider a directory pushes the persons and the groups of a tenant to; [half built](scim/package.md) | [beffroi-auth/scim](https://github.com/beffroi-auth/scim) |
+| <a id="beffroi-scim"></a>`beffroi/scim` | `Beffroi\Scim` | SCIM 2.0, the service provider a directory pushes the persons and the groups of a tenant to; [half built](scim/package.md) | [beffroi-auth/scim](https://github.com/beffroi-auth/scim) |
 | `beffroi/saml2-model` | `Beffroi\Saml2\Model` | The SAML 2.0 messages, assertions and metadata, read strictly and written | [beffroi-auth/saml2-model](https://github.com/beffroi-auth/saml2-model) |
 | `beffroi/saml2-bindings` | `Beffroi\Saml2\Bindings` | The HTTP-Redirect and HTTP-POST bindings | [beffroi-auth/saml2-bindings](https://github.com/beffroi-auth/saml2-bindings) |
 | `beffroi/xml-security` | `Beffroi\Xml` | A safe DOM, XML Signature and XML Encryption | [beffroi-auth/xml-security](https://github.com/beffroi-auth/xml-security) |
