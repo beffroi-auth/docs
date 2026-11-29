@@ -191,7 +191,9 @@ answer starts all the same, the worker as a thread of the server: it writes so t
 `error`, and opens each key at its first use.
 
 **A spent load budget is a `429`**, with a `Retry-After` and `Cache-Control: no-store`, and an act of the
-journal, `load.budget_spent`.
+journal, `load.budget_spent`, whose reason is the budget, `origin` or `client`, whose method is the name of the
+route it refused, and which names the client a budget of a client was counted on. A route named past the 64
+characters of a word of the journal names none.
 
 ## What to back up
 
