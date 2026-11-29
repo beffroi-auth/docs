@@ -1851,6 +1851,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#a-private-use-scheme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A private-use scheme
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5062,6 +5073,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#a-private-use-scheme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A private-use scheme
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5192,9 +5214,10 @@ alone, as <code>response</code>; <code>state</code> and <code>iss</code> travel 
 </table>
 <p>A refusal is the same document with <code>error</code> among its claims (JARM §2.4): a client that asked for
 <code>query.jwt</code>, <code>form_post.jwt</code> or <code>jwt</code> never reads an unsigned answer, from the second stage of the request
-on. A signed mode the provider does not serve, <code>fragment.jwt</code> among them, is refused as any mode it does not
-serve is, with <code>unsupported_response_mode</code> in <code>query</code>, unsigned. A refusal of the first stage, before the
-redirect URI is known, is a page and reaches no client in any mode.</p>
+on, but for <code>form_post.jwt</code> asked for a <a href="#a-private-use-scheme">private-use scheme</a>. A signed mode the provider
+does not serve, <code>fragment.jwt</code> among them, is refused as any mode it does not serve is, with
+<code>unsupported_response_mode</code> in <code>query</code>, unsigned. A refusal of the first stage, before the redirect URI is
+known, is a page and reaches no client in any mode.</p>
 <p>The document is signed with the active key of the tenant, in the algorithm the client registered in
 <code>authorization_signed_response_alg</code>, or in <code>RS256</code>, the first the provider is wired with, when it registered
 none (JARM §3); it carries no <code>typ</code>. A client that registered <code>authorization_encrypted_response_alg</code> and
@@ -5203,6 +5226,15 @@ encrypted second (<a href="../tokens/encryption/">encryption</a>).</p>
 <p>The discovery document announces <code>authorization_signing_alg_values_supported</code>, the algorithms the provider
 signs with, <code>authorization_encryption_alg_values_supported</code> and <code>authorization_encryption_enc_values_supported</code>,
 the ones it encrypts to a client with, and the <code>jwt</code> alias, all of them only because a signed mode is wired.</p>
+<h2 id="a-private-use-scheme">A private-use scheme<a class="headerlink" href="#a-private-use-scheme" title="Link to this section">&para;</a></h2>
+<p>A redirect URI of a private-use scheme, such as <code>com.example.app:/oauth2redirect/example-provider</code>, hands the
+answer to the application of the device that claimed the scheme (RFC 8252 §7.1), and the browser gives that
+application the URI alone, never the body of a form. A request sent back there is answered in <code>query</code>, the
+default, or in <code>query.jwt</code>, which <code>jwt</code> names for <code>code</code>. A request that asks for <code>form_post</code> or
+<code>form_post.jwt</code> there is refused with <code>invalid_request</code> in the query of that URI, unsigned, <code>query</code> being the
+first mode the application wires that posts no form, and a mode the provider does not serve is refused with
+<code>unsupported_response_mode</code> in <code>query</code> too. A deployment that wires only modes that post a form refuses such a request on a page, as a
+refusal of the first stage.</p>
 <p><a href="../authorization-request/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" stroke="currentColor"><path d="M3 12H20M14 6L20 12L14 18"/></svg>
 </span> Authorization request</a> and <a href="../request-objects/">request
 objects</a></p>
@@ -5226,7 +5258,7 @@ objects</a></p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 08:21:26 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 18:07:32 UTC">November 29, 2026</span>
   </span>
 
     

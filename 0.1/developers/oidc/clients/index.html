@@ -5483,15 +5483,15 @@ page the configuration declares, or a software statement signs, is shown whereve
 <tbody>
 <tr>
 <td><code>redirect_uris</code></td>
-<td>Where the answer of the authorization endpoint may go, compared byte for byte with the <code>redirect_uri</code> of a request (RFC 6749 §3.1.2.3)</td>
+<td>Where the answer of the authorization endpoint may go, compared byte for byte with the <code>redirect_uri</code> of a request (RFC 6749 §3.1.2.3), the port of a loopback URI aside. HTTPS, plain HTTP on a loopback host, or a private-use scheme (<a href="#the-addresses-a-client-registers">the addresses a client registers</a>)</td>
 </tr>
 <tr>
 <td><code>post_logout_redirect_uris</code></td>
-<td>Where a browser may be sent after a logout, compared the same way</td>
+<td>Where a browser may be sent after a logout, compared the same way, under the same rules</td>
 </tr>
 <tr>
 <td><code>initiate_login_uri</code></td>
-<td>Where the provider sends a browser to have this client begin a login (OIDC Core §4), from <code>/initiate-login?client_id=...</code>, with the <code>iss</code> of the tenant, and the <code>sub</code> of the person signed in as <code>login_hint</code> only when the client may be told of her: she gave it a consent still in force, or the configuration declares it <code>requires_consent: false</code>. HTTPS, on a loopback host as anywhere else</td>
+<td>Where the provider sends a browser to have this client begin a login (OIDC Core §4), from <code>/initiate-login?client_id=...</code>, with the <code>iss</code> of the tenant, and the <code>sub</code> of the person signed in as <code>login_hint</code> only when the client may be told of her: she gave it a consent still in force, or the configuration declares it <code>requires_consent: false</code>, and the client is confidential or registered HTTPS redirect URIs alone (RFC 8252 §8.6). HTTPS, on a loopback host as anywhere else</td>
 </tr>
 </tbody>
 </table>
@@ -5631,7 +5631,7 @@ page the configuration declares, or a software statement signs, is shown whereve
 </tr>
 <tr>
 <td><code>requires_consent</code></td>
-<td><em>Deployment.</em> <code>true</code> by default. <code>false</code> names a first-party application, which no <a href="../consent/">consent page</a> is shown for</td>
+<td><em>Deployment.</em> <code>true</code> by default. <code>false</code> names a first-party application, which no <a href="../consent/">consent page</a> is shown for. It is refused to a public client that registers a redirect URI other than HTTPS, where any program of the device may receive its code (RFC 8252 §8.6)</td>
 </tr>
 </tbody>
 </table>
@@ -5764,25 +5764,45 @@ exemption in its registration policy.</p>
 <p>Every URL a client registers, whatever the provider does with it, is held to one rule: an absolute URI, with
 no fragment and no credentials, whose host is a name of letters, digits, hyphens and dots or an IP address,
 in HTTPS. Plain HTTP is accepted on a loopback host only, <code>localhost</code>, a name under <code>.localhost</code>, an address
-of <code>127.0.0.0/8</code> or <code>[::1]</code>. A custom scheme is not an address the provider sends anybody to, and is refused.</p>
-<p>Three members depart from it, each for its own reason. <code>initiate_login_uri</code> is HTTPS on a loopback host too,
-OIDC Registration §2 giving it no exception. <code>request_uris</code> may carry a fragment, which OIDC Core §6.2 gives
-a meaning, and the URL is read back without it. <code>resources</code> are identifiers and never fetched, so a URN is a
-resource as an HTTPS URL is (RFC 8707 §2). <code>tls_client_auth_san_uri</code> is no address either: it is the text a
-certificate is compared with, and only has to be non-empty.</p>
+of <code>127.0.0.0/8</code> or <code>[::1]</code>. Any other scheme is refused, except in the two lists a browser is sent back to.</p>
+<p>These members depart from it, each for its own reason. <code>redirect_uris</code> and <code>post_logout_redirect_uris</code> also
+take a private-use scheme, below. <code>initiate_login_uri</code> is HTTPS on a loopback host too, OIDC Registration §2
+giving it no exception. <code>request_uris</code> may carry a fragment, which OIDC Core §6.2 gives a meaning, and the URL
+is read back without it. <code>resources</code> are identifiers and never fetched, so a URN is a resource as an HTTPS URL
+is (RFC 8707 §2). <code>tls_client_auth_san_uri</code> is no address either: it is the text a certificate is compared
+with, and only has to be non-empty.</p>
 <p><strong>A redirect URI matches byte for byte</strong>, a trailing slash or a letter in another case included, and a
 registered query is part of what matches. The one exception is the loopback redirection of a native
-application (RFC 8252 §7.3), and it belongs to a <strong>public</strong> client only: a redirect URI registered in plain
+application (RFC 8252 §7.3), for a confidential client as for a public one: a redirect URI registered in plain
 HTTP on <code>127.0.0.1</code> or <code>[::1]</code> matches the same URI on any port, the path and the query compared byte for
-byte. A public client therefore registers the loopback interface by its address and never by a name: plain
-HTTP anywhere but on <code>127.0.0.1</code> and <code>[::1]</code> is refused for it (RFC 8252 §8.3). A confidential client keeps
-the port it registered. The same holds for <code>post_logout_redirect_uris</code>.</p>
+byte. A name, <code>localhost</code> among them, is held to the exact URI, port included, and a public client never
+registers one: plain HTTP anywhere but on <code>127.0.0.1</code> and <code>[::1]</code> is refused for it (RFC 8252 §8.3). The same
+holds for <code>post_logout_redirect_uris</code> at the end session endpoint. The token endpoint compares the
+<code>redirect_uri</code> of a token request with the one the code was issued for, port included (RFC 6749 §4.1.3).</p>
+<p><strong>A private-use scheme is the other address of a native application</strong> (RFC 8252 §7.1), such as
+<code>com.example.app:/oauth2redirect/example-provider</code>: the browser hands what is sent there to the application of
+the device that claimed the scheme. <code>redirect_uris</code> and <code>post_logout_redirect_uris</code> accept a URI of a scheme
+other than <code>http</code> and <code>https</code> that holds to three rules, and refuse it, naming the rule, otherwise:</p>
+<ul>
+<li>the name of its scheme holds a period, being the reverse of a domain name the application controls (RFC 8252
+  §8.4, RFC 7595 §3.8);</li>
+<li>a single slash follows the scheme, since the URI names no authority, so no host and no port (RFC 8252 §7.1,
+  RFC 3986 §3.2);</li>
+<li>it carries no fragment (RFC 6749 §3.1.2), and no character that a path and a query do not admit, a space, a
+  double quote or a line break among them, a percent sign only before two hexadecimal digits (RFC 3986 §3.3,
+  §3.4).</li>
+</ul>
+<p>Such a URI is compared byte for byte, its scheme included, and has no port to vary. It receives no form, so an
+answer that would post one there is refused (<a href="../response-modes/#a-private-use-scheme">response modes</a>). A
+<code>pairwise</code> client sent back there names its sector with a <code>sector_identifier_uri</code> (<a href="../pairwise-subjects/#the-sector">pairwise
+subjects</a>), and a person is asked to consent at every request of a public
+client sent back there, as on the loopback interface (<a href="../consent/#when-a-person-is-asked">consent</a>).</p>
 <h2 id="what-a-registration-has-to-hold">What a registration has to hold<a class="headerlink" href="#what-a-registration-has-to-hold" title="Link to this section">&para;</a></h2>
 <p>Each rule below is checked where the client is read, and a registration that breaks one is refused with
 <code>invalid_client_metadata</code>. A registration is refused with <code>invalid_redirect_uri</code> instead for a value of
-<code>redirect_uris</code> or <code>post_logout_redirect_uris</code> that the rule of every address refuses, and for redirect URIs
-its grants do not call for, or call for and lack; the rule a public client's loopback addresses follow answers
-<code>invalid_client_metadata</code>, as every other one does.</p>
+<code>redirect_uris</code> or <code>post_logout_redirect_uris</code> that the rule of every address or the rules of a private-use
+scheme refuse, and for redirect URIs its grants do not call for, or call for and lack; the rule a public
+client's loopback addresses follow answers <code>invalid_client_metadata</code>, as every other one does.</p>
 <ul>
 <li>The <code>client_id</code> is printable ASCII with no space at either end (RFC 6749 appendix A.1). A client of
   <code>client_credentials</code> or of the token exchange is named where a subject is expected, the <code>sub</code> of its own
@@ -5821,6 +5841,8 @@ its grants do not call for, or call for and lack; the rule a public client's loo
 <li>The client does not name its own <code>client_id</code> among its <code>resources</code>: a token asked for a resource is never
   one addressed to the client (RFC 8707 §2).</li>
 <li><code>requires_pkce: false</code> is refused to a public client.</li>
+<li><code>requires_consent: false</code> is refused to a public client that registers a redirect URI other than HTTPS
+  (RFC 8252 §8.6).</li>
 <li>A client with <code>require_signed_request_object</code> (RFC 9101 §10.5) does not register
   <code>request_object_signing_alg: none</code>, the one value under which an unsigned request object is read.</li>
 <li><code>backchannel_logout_session_required</code> needs a <code>backchannel_logout_uri</code>, and
@@ -5829,7 +5851,9 @@ its grants do not call for, or call for and lack; the rule a public client's loo
   <code>A128CBC-HS256</code>, which the provider is not wired with, so it takes no default.</li>
 <li>A <code>pairwise</code> client has a sector: its <code>sector_identifier_uri</code>, its redirect URIs and its
   <code>initiate_login_uri</code> all on one host, or the host of a <code>jwks_uri</code> whose key it authenticates with
-  (<a href="../pairwise-subjects/#the-sector">pairwise subjects</a>).</li>
+  (<a href="../pairwise-subjects/#the-sector">pairwise subjects</a>). A redirect URI of a private-use scheme names no
+  host: a client that registers one, and whose sector its redirect URIs would name, registers a
+  <code>sector_identifier_uri</code>.</li>
 <li>Every name is one the provider is wired with: a grant, a method, an algorithm, an access token shape, a
   delivery mode, a kind of subject, a type of authorization detail. The refusal lists the wired names.</li>
 </ul>
@@ -5837,11 +5861,12 @@ its grants do not call for, or call for and lack; the rule a public client's loo
 <p>A client is <strong>public</strong> when it registered <code>token_endpoint_auth_method: none</code>: it names itself and proves
 nothing, as a native or a browser application cannot keep a secret. Everything else is <strong>confidential</strong>.
 What protects the code of a public client is PKCE, which is mandatory for it, and the exact redirect URI.
-Besides the loopback exception above, the difference shows where a rule asks for a client that proves
-itself: the grants that require client authentication, <code>client_credentials</code>, the JWT bearer grant, the
-token exchange and the backchannel grant, are refused to a public client at its registration, the <a href="../introspection-and-revocation/">introspection
-endpoint</a> refuses it, and a refresh token reaches it only when it asks for
-<code>offline_access</code> (<a href="../tokens/refresh-tokens/">refresh tokens</a>).</p>
+The difference shows where a rule asks for a client that proves itself: the grants that require client
+authentication, <code>client_credentials</code>, the JWT bearer grant, the token exchange and the backchannel grant,
+are refused to a public client at its registration, the <a href="../introspection-and-revocation/">introspection
+endpoint</a> refuses it, a refresh token reaches it only when it asks for
+<code>offline_access</code> (<a href="../tokens/refresh-tokens/">refresh tokens</a>), and a consent counts for it only at an HTTPS
+redirect URI (<a href="../consent/#when-a-person-is-asked">consent</a>). The loopback exception above holds for both.</p>
 <h2 id="reading-what-exists">Reading what exists<a class="headerlink" href="#reading-what-exists" title="Link to this section">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bin/console<span class="w"> </span>beffroi:client:list
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>bin/console<span class="w"> </span>beffroi:client:show<span class="w"> </span>s6Bh3dRkqt3Hm9vBkrnfeR7_xU2ZyQ4lJaN0cP8TwYg
@@ -5879,7 +5904,7 @@ registration</a></p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 18:07:32 UTC">November 29, 2026</span>
   </span>
 
     

@@ -5170,7 +5170,10 @@ client authenticates with.</p>
 <p>A <code>pairwise</code> client whose redirect URIs and login URI are on several hosts and who registered no
 <code>sector_identifier_uri</code> names no sector, and neither does one that matches no line of the table: both are
 refused when the client is read, rather than served an identifier computed from whichever value came first,
-because the sector decides which clients see a person under the same identifier.</p>
+because the sector decides which clients see a person under the same identifier. A redirect URI of a
+private-use scheme, such as <code>com.example.app:/oauth2redirect/example-provider</code>, names no host at all (RFC 8252
+§7.1): a <code>pairwise</code> client that registers one, where its redirect URIs would name its sector, names that
+sector with a <code>sector_identifier_uri</code>, or is refused the same way.</p>
 <p><strong>Clients that must recognise the same people share a sector.</strong> Clients whose redirect URIs are all on one
 host are of that host's sector already. Clients on several hosts register one <code>sector_identifier_uri</code> on a
 host of their own, the same for all of them, behind which the document lists the redirect URIs of every one
@@ -5213,7 +5216,8 @@ client that presents it, in that client's sector and in no other:</p>
 <li>a <code>login_hint</code> read as a <code>sub</code> (<a href="../interactions/#the-login-page">interactions</a>) names somebody only when the
   client sending it was given that identifier, or a client of its sector was, and only a person that client
   may be told of: one who gave it a consent still in force, or anybody for a client the configuration declares
-  <code>requires_consent: false</code>;</li>
+  <code>requires_consent: false</code>, and nobody to a public client whose request comes back to a redirect URI other
+  than HTTPS (RFC 8252 §8.6);</li>
 <li>an <code>id_token_hint</code>, at the authorization endpoint (<a href="../interactions/">interactions</a>) and at the end session
   endpoint (<a href="../logout/">logout</a>), names the person signed in when its <code>sub</code> is the identifier the client it was
   issued to holds of that person, and so does a <code>sub</code> a <code>claims</code> request asks the ID token for;</li>
@@ -5245,7 +5249,7 @@ client that presents it, in that client's sector and in no other:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 18:07:32 UTC">November 29, 2026</span>
   </span>
 
     
