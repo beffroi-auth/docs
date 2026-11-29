@@ -5770,9 +5770,9 @@ code point as it was typed:</p>
 <p>The administration API answers it with <code>400</code> and <code>invalid_request</code>, the console refuses it, and a first sign-in
 through an upstream provider whose address the profile refuses as a username is refused.</p>
 <h3 id="the-usernames-the-profile-set-aside">The usernames the profile set aside<a class="headerlink" href="#the-usernames-the-profile-set-aside" title="Link to this section">&para;</a></h3>
-<p><code>beffroi:user:reindex</code>, which the image runs at its start whenever what it derives has changed, compares every
-username of the tenant by the profile, and names two kinds of persons by their identifiers, for an administrator to
-rename:</p>
+<p><a href="../../../operators/application/console-commands/#the-blind-indexes"><code>beffroi:user:reindex</code></a>, which the image runs at
+its start whenever what it derives has changed, compares every username of the tenant by the profile, and names two
+kinds of persons by their identifiers, for an administrator to rename:</p>
 <ul>
 <li><strong>A person whose username the profile refuses</strong>, who signs in under it, compared as written, until renamed. The
   command says so: "who sign in under it as written until an administrator renames them, and at the latest until
@@ -5781,6 +5781,8 @@ rename:</p>
   nobody takes the username they share, the persons themselves included, until all of them but one are renamed and
   the reindex has run again: that username is refused with <code>409</code>.</li>
 </ul>
+<p>The documentation for users tells the person what they meet until then, and what to type: <a href="../../../users/signing-in/#your-username">your
+username</a>.</p>
 <p>While the reindex has not run under the build that serves, no person is created or renamed: the administration
 API answers <code>503</code> and <code>temporarily_unavailable</code>, with <code>No person is created or renamed in the tenant "&lt;slug&gt;" until
 its usernames are all compared by their enforced form: run "beffroi:user:reindex".</code>, and a first sign-in through
@@ -5788,11 +5790,12 @@ an upstream provider is refused.</p>
 <p>An administrator renames a person with a patch of their <code>username</code> (<a href="#what-an-administrator-says-of-a-person">what an administrator
 says</a>), sent to <code>PATCH /users/{id}</code> with the identifier the reindex printed,
 since a person no lookup finds cannot be read by their username. The terminal client finds a person only by their
-username. The operator renames one with <code>beffroi:user:rename</code>, which takes the identifier or the username, then the
-new username; every console command that names a person takes their identifier as well as their username. Among
-the points of <code>beffroi:doctor</code> the Monitoring section of the <a href="../../terminal-client/#the-sections">terminal client</a>
-shows, <code>Usernames: compared by their enforced form</code> fails while the reindex has not run, and from a reindex that
-named persons until they are renamed and the reindex has run again.</p>
+username. The operator renames one with
+<a href="../../../operators/application/console-commands/#the-blind-indexes"><code>beffroi:user:rename</code></a>, which takes the identifier
+or the username, then the new username; every console command that names a person takes their identifier as well as
+their username. Among the points of <code>beffroi:doctor</code> the Monitoring section of the
+<a href="../../terminal-client/#the-sections">terminal client</a> shows, <code>Usernames: compared by their enforced form</code> fails while
+the reindex has not run, and from a reindex that named persons until they are renamed and the reindex has run again.</p>
 <h2 id="the-address">The address<a class="headerlink" href="#the-address" title="Link to this section">&para;</a></h2>
 <p><strong>An address is compared as a mailbox</strong>: its domain in lower case, and its local part read unquoted when it is quoted
 whole (RFC 5322 §3.2.4), brought to Normalization Form C (RFC 6532 §3.1) and lowercased, so <code>"Alice"@Example.com</code>
@@ -6112,7 +6115,7 @@ is a read of them, <code>administration.person_read</code>. <code>beffroi:user:s
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:34:05 UTC">November 29, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 17:58:29 UTC">November 29, 2026</span>
   </span>
 
     

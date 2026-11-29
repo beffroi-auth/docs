@@ -5707,8 +5707,9 @@ read, and in the <code>software_statement</code> mode before anything, the state
 <li><strong>A member the provider does not understand is left out</strong> (RFC 7591 §2), from the body as from a software
   statement: it is neither kept nor answered, so the answer tells the client what was left out (RFC 7591
   §3.2.1). A <code>client_id</code> or a <code>client_secret</code> sent to create a client is left out too: the provider draws
-  both. The log channel <code>registration</code> names each member left out, at the level <code>notice</code>, and never its
-  value. The members of the provider above are understood, and stay refused.</li>
+  both. The <a href="../../../operators/application/observability/#the-logs">log channel</a> <code>registration</code> names each
+  member left out, at the level <code>notice</code>, and never its value. The members of the provider above are
+  understood, and stay refused.</li>
 <li><strong>What a member names is one the provider is wired with</strong>: a grant, a method, an algorithm, a mode of
   delivery, a kind of subject, a type of authorization detail.</li>
 <li><strong>A scope is one the tenant hands out</strong>, the ones its discovery document lists in <code>scopes_supported</code>.</li>
@@ -5883,7 +5884,7 @@ the sentence of the refusal, in ASCII (RFC 7591 §3.2.2).</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 17:44:48 UTC">November 29, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 17:58:29 UTC">November 29, 2026</span>
   </span>
 
     

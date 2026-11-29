@@ -5424,11 +5424,13 @@
 
 <h1 id="the-directory">The directory<a class="headerlink" href="#the-directory" title="Link to this section">&para;</a></h1>
 <p>The directory of a tenant is declared by the operator of the instance, one at most, by its name and the domains it
-answers for, in <code>BEFFROI_DIRECTORIES</code> (<a href="../../../operators/application/configuration/">the configuration</a>):</p>
+answers for, in <code>BEFFROI_DIRECTORIES</code> (<a href="../../../operators/scim/directories/#declaring-it">the directory of the tenant</a>):</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>BEFFROI_DIRECTORIES='{"Entra ID":{"domains":["acme.example"]}}'
 </span></code></pre></div>
 <p>A directory the environment does not declare does not exist. The instance refuses a second directory, a name no
-author can hold, and a domain that is no name of the DNS, when it builds what reads them.</p>
+author can hold, a directory without a domain and a domain that is no name of the DNS when the service that reads the
+declaration is built, which nothing in the instance builds yet (<a href="../../../operators/scim/directories/#what-its-declaration-is-held-to">what its declaration is held
+to</a>).</p>
 <div class="admonition note">
 <p class="admonition-title">No person names a directory yet</p>
 <p>No endpoint creates a person for a directory: its token and the resources it writes are <a href="../#what-is-built">not
@@ -5445,8 +5447,8 @@ declared one.</p>
 <h2 id="its-domains">Its domains<a class="headerlink" href="#its-domains" title="Link to this section">&para;</a></h2>
 <p>An address a directory gives a person it creates is verified when its domain is one of the directory's, whole, and
 unverified otherwise: a subdomain, another domain, or a domain no reading of the DNS takes. The person confirms an
-unverified address on the page of their account, and the write sends no confirmation. A directory declared without
-a domain verifies no address, and a phone number it gives is never verified.</p>
+unverified address on the page of their account, and the write sends no confirmation. A phone number it gives is
+never verified.</p>
 <h2 id="a-person-it-creates">A person it creates<a class="headerlink" href="#a-person-it-creates" title="Link to this section">&para;</a></h2>
 <table>
 <thead>
@@ -5505,7 +5507,7 @@ that directory alone (<a href="../../people/groups/#a-member-is-added-here">grou
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:34:05 UTC">November 29, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 17:58:29 UTC">November 29, 2026</span>
   </span>
 
     
