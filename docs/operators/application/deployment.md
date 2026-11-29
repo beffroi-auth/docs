@@ -68,9 +68,9 @@ entrypoint checks the sizes that bound a request, below, then does four things w
 3. it writes the row of the tenant its environment describes, `beffroi:tenant:synchronize`, which changes
    only what changed. A configuration the tenant refuses, or that moved its issuer, stops the container
    before it serves, at every start;
-4. it derives the blind indexes of the persons of the tenant when they are due, `beffroi:user:reindex
-   --when-due`: at the first start of a build whose derivation, or whose version of Unicode, the tenant was
-   not last indexed under, and never otherwise. The exit status 3, persons named for an administrator to
+4. it derives the blind indexes of the persons of the tenant when they are due,
+   `beffroi:user:reindex --when-due`: at the first start of a build whose derivation, or whose version of
+   Unicode, the tenant was not last indexed under, and never otherwise. The exit status 3, persons named for an administrator to
    rename or to give another address, lets the server start; any other failure stops the container
    ([the blind indexes](console-commands.md#the-blind-indexes)).
 

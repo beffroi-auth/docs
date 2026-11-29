@@ -39,7 +39,8 @@ does not serve.
 
 ## What the endpoints answer
 
-Every answer under `/scim/v2` is a SCIM document, `application/scim+json` (RFC 7644 §8.1), with
+While SCIM is on, every answer a process of the protocol plane gives under `/scim/v2` is a SCIM document,
+`application/scim+json` (RFC 7644 §8.1), with
 `Cache-Control: no-store`, and `Cross-Origin-Resource-Policy: same-origin` below `/scim/v2/`. An error is the
 document of RFC 7644 §3.12: `schemas`, the `status` as a string, a `scimType` where one applies, and a `detail`
 written from the rule the provider applied, never from what the request carried.
@@ -54,14 +55,14 @@ written from the rule the provider applied, never from what the request carried.
 | `/Bulk`, `/.search`, `/Users/.search`, `/Groups/.search`, `/Me` | Any | `501` |
 
 A `501` says `The provider does not serve this operation.` The provider answers the rest of what reaches
-`/scim/v2` with a document of the same shape, its `detail` the reason phrase of its status:
+`/scim/v2` with a document of the same shape:
 
-| Status | When |
-|---|---|
-| `404` | A path under `/scim/v2` that names no endpoint, `/scim/v2` itself among them, and a path that ends with a slash, as no endpoint of RFC 7644 §3.2 does |
-| `405` | A method the endpoint does not serve, with the `Allow` of those it serves (RFC 9110 §15.5.6) |
-| `429` | The budget of the address the request comes from is spent, with a `Retry-After` ([attempts and budgets](../application/security.md#attempts-and-budgets)) |
-| `500` | Anything else that failed, said as `The provider failed to serve this request.` and nothing more |
+| Status | When | Its `detail` |
+|---|---|---|
+| `404` | A path under `/scim/v2` that names no endpoint, `/scim/v2` itself among them, and a path that ends with a slash, as no endpoint of RFC 7644 §3.2 does | `Not Found` |
+| `405` | A method the endpoint does not serve, with the `Allow` of those it serves (RFC 9110 §15.5.6) | `Method Not Allowed` |
+| `429` | The budget of the address the request comes from is spent, with a `Retry-After` ([attempts and budgets](../application/security.md#attempts-and-budgets)) | `Too many requests were sent to this provider; this one was not served. Try again after the delay the Retry-After header gives.` |
+| `500` | Anything else that failed | `The provider failed to serve this request.` |
 
 ## The body of a write
 
