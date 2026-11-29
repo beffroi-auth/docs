@@ -82,9 +82,9 @@ the claims it writes, which a manual description does not change, and says wheth
 what it holds: an upstream provider does, a directory does not. `StoredUserSource` reads a source back by the kinds
 of creator the wiring holds (`CreatorKindInterface`, tagged `beffroi.creator_kind`).
 
-A directory is declared by the deployment, `Directory`, with its name and the domains it answers for, and
-`DirectoriesInterface` names the declared ones; a directory nothing declares does not exist ([the
-directory](../../administrators/scim/directory.md)).
+A directory is [declared by the deployment](../../operators/scim/directories.md), `Directory`, with its name and the
+domains it answers for, and `DirectoriesInterface` names the declared ones; a directory nothing declares does not
+exist ([the directory](../../administrators/scim/directory.md)).
 `DirectoryProvisioning::create()` creates a person who names a directory as source, the act naming it as author:
 the address is verified only when its domain is one of the directory's, whole; the phone number is never verified;
 the `sub` is drawn opaque, from nothing the directory sent; and a username or an address another person holds is

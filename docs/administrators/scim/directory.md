@@ -6,14 +6,16 @@ description: The directory the operator declares for a tenant, its name and its 
 # The directory
 
 The directory of a tenant is declared by the operator of the instance, one at most, by its name and the domains it
-answers for, in `BEFFROI_DIRECTORIES` ([the configuration](../../operators/application/configuration.md)):
+answers for, in `BEFFROI_DIRECTORIES` ([the directory of the tenant](../../operators/scim/directories.md#declaring-it)):
 
 ``` dotenv
 BEFFROI_DIRECTORIES='{"Entra ID":{"domains":["acme.example"]}}'
 ```
 
 A directory the environment does not declare does not exist. The instance refuses a second directory, a name no
-author can hold, and a domain that is no name of the DNS, when it builds what reads them.
+author can hold, a directory without a domain and a domain that is no name of the DNS when the service that reads the
+declaration is built, which nothing in the instance builds yet ([what its declaration is held
+to](../../operators/scim/directories.md#what-its-declaration-is-held-to)).
 
 !!! note "No person names a directory yet"
 
@@ -35,8 +37,8 @@ declared one.
 
 An address a directory gives a person it creates is verified when its domain is one of the directory's, whole, and
 unverified otherwise: a subdomain, another domain, or a domain no reading of the DNS takes. The person confirms an
-unverified address on the page of their account, and the write sends no confirmation. A directory declared without
-a domain verifies no address, and a phone number it gives is never verified.
+unverified address on the page of their account, and the write sends no confirmation. A phone number it gives is
+never verified.
 
 ## A person it creates
 

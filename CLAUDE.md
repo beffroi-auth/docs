@@ -7,8 +7,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 The public documentation of Beffroi, an identity provider for the Symfony ecosystem. It documents the
 application `beffroi/beffroi`, which is the provider and alone carries the Symfony integration, and the pure-PHP
 packages it is built on: `beffroi/core` (identity), `beffroi/oidc` (OAuth 2.0 and OpenID Connect),
-`beffroi/saml` (SAML 2.0) and the three packages under it. There is no bundle: nothing installs the provider
-inside another application. SCIM has a section, which says it is not implemented.
+`beffroi/saml` (SAML 2.0) and the three packages under it, and `beffroi/scim` (SCIM 2.0). There is no bundle:
+nothing installs the provider inside another application. SCIM is half built: its package and its endpoints,
+served behind their switch, exist, and the resources a directory writes are not built, which its pages say.
 
 The site is four documentations, one per reader, each a tab of its own after the home and the pages of
 the project:

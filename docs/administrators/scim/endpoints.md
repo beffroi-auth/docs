@@ -12,8 +12,8 @@ each answers an error.
 
 ## The switch
 
-SCIM is off unless the operator of the instance turns it on, with `BEFFROI_SCIM` set to `true` ([the
-configuration](../../operators/application/configuration.md)). Off, nothing of it is built: every path under
+SCIM is off unless the operator of the instance turns it on, with `BEFFROI_SCIM` set to `true` ([turning it
+on](../../operators/scim/index.md#turning-it-on)). Off, nothing of it is built: every path under
 `/scim/v2` answers the `404` of a path the provider does not know, whatever its method, and spends no budget. A
 process that does not serve the protocol plane answers them so too, as it answers any path it does not serve.
 

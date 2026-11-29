@@ -182,8 +182,9 @@ What a client may register is what the specifications define, and what the tenan
 - **A member the provider does not understand is left out** (RFC 7591 §2), from the body as from a software
   statement: it is neither kept nor answered, so the answer tells the client what was left out (RFC 7591
   §3.2.1). A `client_id` or a `client_secret` sent to create a client is left out too: the provider draws
-  both. The log channel `registration` names each member left out, at the level `notice`, and never its
-  value. The members of the provider above are understood, and stay refused.
+  both. The [log channel](../../operators/application/observability.md#the-logs) `registration` names each
+  member left out, at the level `notice`, and never its value. The members of the provider above are
+  understood, and stay refused.
 - **What a member names is one the provider is wired with**: a grant, a method, an algorithm, a mode of
   delivery, a kind of subject, a type of authorization detail.
 - **A scope is one the tenant hands out**, the ones its discovery document lists in `scopes_supported`.
