@@ -16,7 +16,8 @@ their own file which door to knock on.
 |---|---|
 | Name | Unique within the tenant and compared exactly, case included. [Plain text](users.md#plain-text) in Unicode Normalization Form C, without whitespace at either end, 255 characters at most |
 | Source | Where the group comes from: `local` for every group, a group being created here and never by a provider |
-| Created at | When it was created |
+| Created at, last changed | When it was created, and when it last changed, a member added or taken out included |
+| Version | A count, 1 when the group is created and raised by each change of it, a member added or taken out included. No answer of the administration API carries it, and no request of it asks for it |
 
 A membership is a group, a person of the same tenant, the source of that membership and the date it was added.
 The table holds one membership per group and person, whatever its source.
@@ -27,7 +28,7 @@ The table holds one membership per group and person, whatever its source.
 |---|---|---|
 | `local` | A membership decided in this provider | `beffroi:group:add-member` and `beffroi:group:remove-member`, and an administrator through the administration API |
 | `upstream_claims` | A membership an upstream identity provider asserted at the last sign-in | The sign-in through that provider, when its declaration maps groups |
-| `scim` | A membership a directory pushed | Nothing: SCIM is [not implemented](../scim/index.md) |
+| `scim` | A membership a directory pushed | Nothing yet: no endpoint of [SCIM](../scim/index.md) writes one |
 
 ## A group is created here
 
@@ -60,8 +61,8 @@ bin/console beffroi:group:remove-member Staff alice
 An administrator does the same through the administration API. Adding a person who is a member already is
 refused, and so is taking out a person who is not one. The tenant takes back no membership an upstream provider
 or a directory gave: the next assertion or the next push would write it again. Each change is an act of the
-person, `group_membership.added` or `group_membership.removed`, which names the administrator who made it
-through the API.
+person, `group_membership.added` or `group_membership.removed`, whose author is the administrator who made it
+through the API, or the host at the console.
 
 ## Who administers the tenant
 
@@ -91,6 +92,11 @@ provider created, when its declaration maps groups:
 The removals are written before the additions, in the same unit as the rest of the sign-in, so all of it is kept
 or none of it, and before the session the sign-in opens serves anything: nothing that session serves reads a
 membership the provider has taken away.
+
+**Each membership a sign-in changes is an act of the person**, `group_membership.removed` for each one taken away,
+then `group_membership.added` for each one granted, whose author is the provider, `upstream` with the name its
+declaration gives it ([journal](journal.md#who-did-it)). They are written once the unit of the sign-in is, and a
+sign-in that changes no membership, or that is refused, writes none.
 
 **A membership of another source is left as it is.** A membership of source `local` or `scim` stays when the
 provider asserts its group, which gives no second membership, and stays when the provider stops asserting it. A

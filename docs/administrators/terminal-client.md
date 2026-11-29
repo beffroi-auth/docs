@@ -244,16 +244,18 @@ A deployment that names no sender, `BEFFROI_MAIL_SENDER`, writes no mail, and re
 
 ### Users
 
-The Users section reads nobody until you type a username in its first field, `Username:`, and press Enter. The
-person is shown with their username, whether they are enabled, their source, groups, subject and claims, beside
-their credentials. The second field, `New person:`, creates the username typed, with no credential ([creating
+The Users section reads nobody until you type a username in its first field, `Username:`, and press Enter: the
+username is [compared as the profile of usernames compares it](people/users.md#the-username), so `ALICE` finds
+`alice`. The person is shown with their username, whether they are enabled, their source, `local`, or `identity
+provider` or `directory` followed by its name, their groups, subject and claims, beside their credentials. The
+second field, `New person:`, creates the username typed, with no credential ([creating
 one](people/users.md#creating-one)).
 
 | Key | What it does |
 |---|---|
 | `c` | Shows their credentials |
 | `s` | Reads their sessions that have not ended, one past its expiry included, with the proof, the dates and where each came from |
-| `j` | Reads their last acts |
+| `j` | Reads their last fifty acts, with who did each one ([journal](people/journal.md)) |
 | `a` | Reads the applications they agreed to |
 | `x` on a credential | Asks to revoke it ([revoked and forgotten](people/credentials/index.md#revoked-and-forgotten)). A password is replaced, never revoked |
 | `x` on a session | Asks to end it, past its expiry or not; the applications it signed in to are told ([ending one](people/authentication-sessions.md#ending-one)) |
@@ -284,9 +286,10 @@ at a time ([groups](people/groups.md#reading-them)).
 
 ## Every act names you
 
-Each change you make through the client is an act of the journal that names you, by the subject of your
-account, and the line that says it was done ends with "Logged under your name." Reading a person, their
-sessions, their last acts or the applications they agreed to, and reading the members of a group, are acts of
+Each change you make through the client is an act of the journal whose author is you,
+`{"kind": "administrator", "subject": …}` with the subject of your account ([who did
+it](people/journal.md#who-did-it)), and the line that says it was done ends with "Logged under your name." Reading
+a person, their sessions, their last acts or the applications they agreed to, and reading the members of a group, are acts of
 each person read, which name you as well: the Users and Groups sections say so before the first read. So is a
 change that changes nothing, saving a form that says what the account already says, disabling or enabling a
 person already in that state, or revoking a credential already revoked: the answer delivers the person, or the
@@ -311,7 +314,7 @@ A request past the budget delivers nobody, changes nothing and writes no read: t
 
 `beffroi-tui --version` prints the release a file was built from, and the home page and the Instance section
 say it too. When the administration opens, before any sign-in, a release looks once for a newer release of its
-line, `0.1.*` for `0.1.0`, in the GitHub API and without any credential. The screen then names the newer release
+line, `0.2.*` for `0.2.0`, in the GitHub API and without any credential. The screen then names the newer release
 with the command that installs it, says the client is the newest of its line, or says the update was not
 checked and why, as it does on a machine that cannot reach GitHub. Nothing turns that look off.
 
@@ -332,6 +335,10 @@ published again under another tag are refused. Only then is the file downloaded,
   no option.
 - It never moves to another line, where a `0.x` version may break what it talks to: the next line is a new
   download, checked as above.
+- A client talks to an instance of its own line. An instance of `0.2` writes the source of a person and the author
+  of an act as objects, where an instance of `0.1` writes strings, so a client of either line refuses the account
+  of a person and their journal from an instance of the other, and says "The administration API answered a
+  document this program cannot read".
 - A copy that runs from its sources, as Composer installs it, is updated by Composer, and a build of anything
   but a release does not replace itself.
 
