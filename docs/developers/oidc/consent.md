@@ -24,10 +24,10 @@ The question is asked during an [interaction](interactions.md), once the person 
 - **Any other client** is asked about when no consent of this person is in force for it, when the one in
   force does not cover every scope of the request, every authorization detail of it or every claim it asks
   for by name, and whenever the request says `prompt=consent`.
-- **A public client sent back to a redirect URI other than HTTPS**, the loopback interface, is asked about at
-  every request, whatever consent is in force: any program of the machine can take its `client_id`, listen
-  on a loopback port and receive the code, so the redirect URI proves nothing of who receives it
-  (RFC 8252 §7.3, §8.6). The consent given on such a request is recorded as any other, and a request of the
+- **A public client sent back to a redirect URI other than HTTPS**, on the loopback interface or of a
+  private-use scheme, is asked about at every request, whatever consent is in force: any program of the
+  device can take its `client_id` and listen on a loopback port or claim the scheme, so the redirect URI
+  proves nothing of who receives the code (RFC 8252 §7.1, §7.3, §8.6). The consent given on such a request is recorded as any other, and a request of the
   same client on an HTTPS redirect URI, like any request of a confidential client, keeps the consent in
   force. Such a client cannot be declared `requires_consent: false`: the start fails, naming the client, the
   redirect URI and RFC 8252 §8.6.
@@ -66,7 +66,8 @@ stands for is agreed to with that scope, and a claim no scope of the client stan
 no error (OIDC Core §5.5.1), so the page does not ask about it ([scopes and claims](scopes-and-claims.md)).
 
 Its Content-Security-Policy is the one of the deployment, completed with the origin of the client's logo and
-the one of the tenant's logo in `img-src`, and the origin of the redirect URI in `form-action`, where the
+the one of the tenant's logo in `img-src`, and the origin of the redirect URI in `form-action`, or its scheme
+for a private-use URI (CSP Level 3 §2.3.1), where the
 answer is carried after an Allow: nothing a client registers makes the page load anything else. The template
 is `consent.html.twig`, in `apps/beffroi/templates/beffroi/` with every other page of the provider, and it lists
 the claims with `claims.html.twig`, as the pages of the account list those a consent holds

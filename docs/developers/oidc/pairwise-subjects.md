@@ -60,8 +60,11 @@ it, and a public client of the device code that registers itself cannot be `pair
 `sector_identifier_uri` of a client the deployment declares is not read: its host is the sector, whatever the
 client authenticates with.
 
-A `pairwise` client whose redirect URIs and login URI are on several hosts and who registered no
-`sector_identifier_uri` names no sector, and neither does one that matches no line of the table: both are
+A redirect URI of a private-use scheme (RFC 8252 §7.1) names no host, so a `pairwise` client sent back there
+registers a `sector_identifier_uri`, whose document lists that URI as any other, and is refused with
+`invalid_client_metadata` otherwise. A `pairwise` client whose redirect URIs and login URI are on several hosts
+and who registered no `sector_identifier_uri` names no sector, and neither does one that matches no line of the
+table: both are
 refused when the client is read, rather than served an identifier computed from whichever value came first,
 because the sector decides which clients see a person under the same identifier.
 

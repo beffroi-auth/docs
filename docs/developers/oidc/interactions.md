@@ -109,7 +109,8 @@ accounts exist.
 §3.1.2.1). A hint names only a person the client may be told of, one who gave it a consent still in force, or
 anybody for a client the configuration declares `requires_consent: false`: a client learns
 nothing of a person who never agreed to it. A consent counts only where it would be read: a hint of a public
-client sent back to a redirect URI other than HTTPS names nobody, and the same client keeps its hints on its
+client sent back to a redirect URI other than HTTPS, on the loopback interface or of a private-use scheme,
+names nobody, and the same client keeps its hints on its
 HTTPS redirect URIs (RFC 8252 §8.6). Read as a `sub`, what the hint names fills the username field with
 the name that person signs in with, and a hint that names nobody leaves the field empty, as a request without
 a hint would: the value the client sent appears nowhere on the login form. Read as a username, the hint fills

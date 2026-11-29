@@ -5,8 +5,9 @@ description: The documents the provider encrypts for a client that asks, the alg
 
 # Encryption
 
-A client may ask for three of the documents the provider hands it to be encrypted to a key of its own: its ID
-token, its UserInfo answer, and its signed authorization responses. Its logout tokens follow its ID tokens. The
+A client may ask for four of the documents the provider hands it to be encrypted to a key of its own: its ID
+token, its UserInfo answer, its signed authorization responses, and the JWT answers of the introspection
+endpoint. Its logout tokens follow its ID tokens. The
 provider encrypts for the client that registered it and for nobody else, and a client that registered nothing
 receives its documents unencrypted.
 
@@ -15,6 +16,7 @@ receives its documents unencrypted.
 | [ID token](id-tokens.md) (OIDC Core §3.1.3.7) | `id_token_encrypted_response_alg`, `id_token_encrypted_response_enc` | Always |
 | [UserInfo](../userinfo.md) answer (OIDC Core §5.3.2) | `userinfo_encrypted_response_alg`, `userinfo_encrypted_response_enc` | When the client also registered `userinfo_signed_response_alg`; otherwise what is encrypted is the plain JSON of the claims |
 | Signed [authorization response](../response-modes.md) (JARM §3) | `authorization_encrypted_response_alg`, `authorization_encrypted_response_enc` | Always |
+| [Introspection](../introspection-and-revocation.md#a-signed-answer) answer (RFC 9701 §5, §6) | `introspection_encrypted_response_alg`, `introspection_encrypted_response_enc` | Always, whatever the `Accept` header of the request asks |
 | [Logout token](../logout.md#the-logout-token) (Back-Channel Logout 1.0 §2.4, §2.6) | None of its own: the pair of the ID token, and the key the ID tokens are encrypted to | Always |
 
 Access tokens and refresh tokens are never encrypted. A logout token is signed with the algorithm the client
@@ -47,9 +49,10 @@ tokens](id-tokens.md#signing)):
 }
 ```
 
-- **The two members of a pair come together.** OIDC Registration §2 lets the `enc` be left out and defaults it
-  to `A128CBC-HS256`, which this provider is not wired with, so it takes no default: one member without the
-  other is refused.
+- **The two members of a pair come together.** An `enc` without its `alg` is refused. OIDC Registration §2,
+  JARM §3 and RFC 9701 §6 let the `enc` be left out and default it to `A128CBC-HS256`, which the provider
+  takes when it is wired with it and refuses otherwise: the application is not wired with it, so one member
+  without the other is refused.
 - **Each name is one the provider is wired with**, below, and any other is refused.
 - **The client publishes its keys**, in `jwks` or behind a `jwks_uri`, and a client that registers an
   encryption and publishes neither is refused. A `jwks` written down is read at registration and has to hold
@@ -64,8 +67,8 @@ A registration that breaks one of these rules is refused with `invalid_client_me
 
 | | Wired | Announced in the discovery document as |
 |---|---|---|
-| Key management, the `alg` | `ECDH-ES+A256KW`, to an `EC` key, and `RSA-OAEP-256`, to an `RSA` key | `id_token_encryption_alg_values_supported`, `userinfo_encryption_alg_values_supported`, `authorization_encryption_alg_values_supported` |
-| Content encryption, the `enc` | `A256GCM` | `id_token_encryption_enc_values_supported`, `userinfo_encryption_enc_values_supported`, `authorization_encryption_enc_values_supported` |
+| Key management, the `alg` | `ECDH-ES+A256KW`, to an `EC` key, and `RSA-OAEP-256`, to an `RSA` key | `id_token_encryption_alg_values_supported`, `userinfo_encryption_alg_values_supported`, `authorization_encryption_alg_values_supported`, `introspection_encryption_alg_values_supported` |
+| Content encryption, the `enc` | `A256GCM` | `id_token_encryption_enc_values_supported`, `userinfo_encryption_enc_values_supported`, `authorization_encryption_enc_values_supported`, `introspection_encryption_enc_values_supported` |
 
 The document announces what is wired and nothing else. The two `authorization_` members are announced only
 while the provider serves a response mode that signs its answer, and a provider wired with no algorithm of one

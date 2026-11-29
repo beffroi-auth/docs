@@ -188,8 +188,9 @@ What a client may register is what the specifications define, and what the tenan
   delivery, a kind of subject, a type of authorization detail.
 - **A scope is one the tenant hands out**, the ones its discovery document lists in `scopes_supported`.
 - **What the provider signs for the client, it holds a key for**: an algorithm named in
-  `id_token_signed_response_alg`, `authorization_signed_response_alg` or `userinfo_signed_response_alg` is one
-  the tenant holds an active key for, at the registration and at every replacement. An algorithm left out is
+  `id_token_signed_response_alg`, `authorization_signed_response_alg`, `userinfo_signed_response_alg`, or, for a
+  client that authenticates, `introspection_signed_response_alg`, is one the tenant holds an active key for, at
+  the registration and at every replacement. An algorithm left out is
   the default one, whose key is the deployment's to draw and never a reason to refuse the client.
 - **A `sector_identifier_uri` is proven**: the document behind it is the JSON array of URIs of OIDC
   Registration §5 that lists every URI the sector of the client could be judged on, its redirect URIs and its
