@@ -83,7 +83,8 @@ Beffroi paints that last box the same colour as the other two.</p>
 | [`beffroi/saml2-model`](developers/saml/packages.md#saml2-model) | The SAML 2.0 messages, assertions and metadata, read strictly, validated and written. No HTTP | `beffroi/xml-security` |
 | [`beffroi/saml2-bindings`](developers/saml/packages.md#saml2-bindings) | The HTTP-Redirect and HTTP-POST bindings, on strings and arrays | `beffroi/saml2-model` |
 | [`beffroi/xml-security`](developers/saml/packages.md#xml-security) | A safe DOM, XML Signature and XML Encryption | PHP, with `dom`, `libxml` and `openssl` |
-| [`beffroi/beffroi`](operators/application/index.md) | The provider: the application that serves the protocols, with its configuration, controllers, security, persistence, pages and console, on FrankenPHP | the core and both protocols, plus Symfony |
+| [`beffroi/scim`](developers/scim/package.md) | SCIM 2.0, the service provider a directory pushes the persons and the groups of a tenant to: the reading of a request and the filter language, no resource a directory writes yet. Pure PHP | `beffroi/core` |
+| [`beffroi/beffroi`](operators/application/index.md) | The provider: the application that serves the protocols, with its configuration, controllers, security, persistence, pages and console, on FrankenPHP | the core and the three protocols, plus Symfony |
 
 ## What it will not do
 
