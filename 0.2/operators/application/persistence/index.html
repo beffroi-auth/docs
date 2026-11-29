@@ -603,9 +603,32 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../../migration/" class="md-nav__link">
+    
+    
+      
         
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../migration/" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
@@ -618,16 +641,60 @@
   </span>
   
   
-    
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_6" id="__nav_1_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_6">
+            <span class="md-nav__icon md-icon"></span>
+            
   
-  
-    <span class="md-status md-status--draft" title="This page is a stub, the section it belongs to is not written yet">
-    </span>
+    Migration
   
 
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../migration/0.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From 0.1 to 0.2
+  
+
+    
+  </span>
+  
   
 
       </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2678,6 +2745,8 @@
       
         
       
+        
+      
     
     
     
@@ -4041,6 +4110,8 @@
     
       
         
+          
+        
       
         
       
@@ -4058,7 +4129,108 @@
         <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
         
           
-          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+          <div class="md-nav__link md-nav__container">
+            <a href="../../scim/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SCIM
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    SCIM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/directories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The directory of the tenant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_7" id="__nav_3_7_label" tabindex="0">
             
   
   
@@ -4076,8 +4248,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -5462,11 +5634,11 @@ it.</p>
 </tr>
 <tr>
 <td><code>beffroi_user</code></td>
-<td>A person: the subject, in the clear and unique in the tenant, the username, the e-mail address, the telephone number, the postal address, the claims of the profile and the source that created them</td>
+<td>A person: the subject, in the clear and unique in the tenant, the username, the e-mail address, the telephone number, the postal address, the claims of the profile, the source that created them, and a version, at 1 when created and raised once by each change</td>
 </tr>
 <tr>
 <td><code>beffroi_password_credential</code></td>
-<td>The password of a person, its hash typed by its algorithm, and when a list of compromised passwords was last asked about it and when it was found there</td>
+<td>The password of a person, its hash typed by its algorithm, whether it was hashed over the bytes as typed, before the OpaqueString profile of PRECIS, and when a list of compromised passwords was last asked about it and when it was found there</td>
 </tr>
 <tr>
 <td><code>beffroi_passkey_credential</code></td>
@@ -5486,7 +5658,7 @@ it.</p>
 </tr>
 <tr>
 <td><code>beffroi_group</code>, <code>beffroi_group_membership</code></td>
-<td>The groups of the tenant and who belongs to them, each with its source</td>
+<td>The groups of the tenant and who belongs to them, each with its source, and of a group its version and the date of its last change. A change of membership raises the version of both sides, the one it writes in its own transaction and the other through <a href="../messenger/#the-contract-of-the-provider"><code>version_raises</code></a></td>
 </tr>
 <tr>
 <td><code>beffroi_push_subscription</code></td>
@@ -5502,11 +5674,11 @@ it.</p>
 </tr>
 <tr>
 <td><code>beffroi_journal</code></td>
-<td>One act of the provider</td>
+<td>One act of the provider, and its author</td>
 </tr>
 <tr>
 <td><code>beffroi_claim_change</code></td>
-<td>What a claim of a person said before they or an administrator changed it, what it says now, and the administrator who changed it when one did</td>
+<td>What a claim of a person said before it changed, what it says now, and the author of the change</td>
 </tr>
 <tr>
 <td><code>beffroi_personal_archive</code></td>
@@ -5559,6 +5731,10 @@ it.</p>
 <tr>
 <td><code>beffroi_refresh_token</code>, <code>beffroi_refresh_token_family</code></td>
 <td>A refresh token by its hash, and the lineage every token of a grant names</td>
+</tr>
+<tr>
+<td><code>beffroi_announced_session_end</code></td>
+<td>That the tokens the end of a session revoked were announced, so that a revocation run again announces nothing, deleted with the session</td>
 </tr>
 <tr>
 <td><code>beffroi_access_token</code>, <code>beffroi_client_access_token</code>, <code>beffroi_subject_access_token</code></td>
@@ -5620,6 +5796,10 @@ it.</p>
 <td><code>beffroi_data_key</code></td>
 <td>A data key of a tenant, wrapped by its master key, with the client and the master key that wrapped it. No mapping describes it: it is the table of the data key store, created by a migration of the application and declared to the schema the ORM assembles, so that a comparison of the schema does not offer to drop it</td>
 </tr>
+<tr>
+<td><code>beffroi_blind_index_derivation</code></td>
+<td>What the <a href="../console-commands/#the-blind-indexes">blind indexes</a> of the persons of a tenant were last derived under, the derivation and the version of Unicode, when, how many persons the reindex named, and the tags of the usernames it found held by several persons. Declared to the schema the same way</td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -5662,13 +5842,14 @@ to restart what serves requests and what consumes the buses once it has run, bec
 before it reads those columns with the type they had.</p>
 <h2 id="a-value-object-in-one-column">A value object in one column<a class="headerlink" href="#a-value-object-in-one-column" title="Link to this section">&para;</a></h2>
 <p><strong>A value object a column holds whole goes in one column</strong>, with a DBAL type of the application: the tree
-declares thirty-nine of them, <code>beffroi_subject</code>, <code>beffroi_scopes</code>, <code>beffroi_request_context</code> or
+declares forty-one of them, <code>beffroi_subject</code>, <code>beffroi_scopes</code>, <code>beffroi_request_context</code> or
 <code>beffroi_password_hash</code> among them. What the column holds is written by the object itself, in the package
 that owns it, and read back through its constructor, so a row edited by hand into something the object
 refuses fails when it is loaded, as a conversion error naming the type, and never further down.</p>
 <p><strong>Some of them read the wiring back.</strong> A stored password hash names its algorithm, a confirmation of
 RFC 8705 or RFC 9449 names its kind, an <code>authorization_details</code> names its type, a PKCE challenge names its
-method, and the <code>acr</code> vocabulary and the floor of a tenant name their predicates. Each is read back as the
+method, the <code>acr</code> vocabulary and the floor of a tenant name their predicates, the author of an act or of a
+change names its kind, and the source of a person the kind of what created them. Each is read back as the
 class the application wires under that name, so a row naming something the application no longer wires fails
 at load rather than being read as something else: a password algorithm leaves the wiring once no hash of it
 is left, or every row holding one fails to load.</p>
@@ -5769,15 +5950,17 @@ lists, moves to another client and erases.</p>
 <li><strong>It cannot be searched.</strong> Every value is sealed under a random initialisation vector, so two writes of the
   same username give two ciphertexts and <code>WHERE username = ?</code> matches nothing.</li>
 <li><strong>What is searched is a blind index</strong>, a keyed tag of the value in a column beside it, equal for equal
-  values. Four columns carry one: <code>beffroi_user.username</code> in <code>username_index</code>, <code>beffroi_user.email</code> in
-  <code>email_index</code>, folded whole, local part and domain, and the pair <code>provider</code> and <code>subject</code> of
+  values. Four columns carry one: <code>beffroi_user.username</code> in <code>username_index</code>, by its enforced form under
+  the profile of PRECIS, <code>beffroi_user.email</code> in <code>email_index</code>, folded whole, local part and domain, and the
+  pair <code>provider</code> and <code>subject</code> of
   <code>beffroi_linked_identity</code> in <code>provider_index</code> and <code>subject_index</code>. The unique constraints are held on those
   columns, a constraint on a sealed column refusing nothing. The key of the tags is one per tenant, a data key
   of its own that never rotates.</li>
 <li><strong>The tag is written by the application, on the flush of the entity manager</strong>, in the same statement as the
   value. A row written through DBAL, or changed by a bulk <code>UPDATE</code>, keeps whatever tag it had, and a search
   then finds the row by what it used to hold. <code>beffroi:user:reindex</code> derives the tags of every person of the
-  tenant again.</li>
+  tenant again, and the server of the image does it at its start whenever the build changed what a tag
+  derives (<a href="../console-commands/#the-blind-indexes">the blind indexes</a>).</li>
 <li><strong>The column is unbounded binary.</strong> The <code>length</code> a mapping gives a sealed column is the length the model
   checks, not the width of the column, and an option that describes the stored value no longer holds: no
   query reads into the JSON of <code>beffroi_user.address</code>, which is a ciphertext.</li>
@@ -5901,7 +6084,7 @@ and the logout chains drop their closed rows before each insertion.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:32:18 UTC">November 29, 2026</span>
   </span>
 
     

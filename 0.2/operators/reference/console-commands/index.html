@@ -603,9 +603,32 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../../migration/" class="md-nav__link">
+    
+    
+      
         
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../migration/" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
@@ -618,16 +641,60 @@
   </span>
   
   
-    
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_6" id="__nav_1_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_6">
+            <span class="md-nav__icon md-icon"></span>
+            
   
-  
-    <span class="md-status md-status--draft" title="This page is a stub, the section it belongs to is not written yet">
-    </span>
+    Migration
   
 
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../migration/0.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From 0.1 to 0.2
+  
+
+    
+  </span>
+  
   
 
       </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2678,6 +2745,8 @@
       
         
       
+        
+      
     
     
     
@@ -3873,6 +3942,109 @@
                 
   
   
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../scim/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SCIM
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    SCIM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/directories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The directory of the tenant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -3895,10 +4067,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" checked>
         
           
-          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_7" id="__nav_3_7_label" tabindex="0">
             
   
   
@@ -3916,8 +4088,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_3_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -5544,7 +5716,11 @@ records</a> says when to run each.</p>
 </tr>
 <tr>
 <td><code>beffroi:user:reindex</code></td>
-<td>Derive again the blind indexes of every person of the tenant, after the projection of one changed.</td>
+<td>Derive the blind indexes of every person of the tenant under the projections of this build, and name the usernames to rename and the addresses to write again.</td>
+</tr>
+<tr>
+<td><code>beffroi:user:rename</code></td>
+<td>Give a person another username, the profile of RFC 8265 refusing what it refuses and no other person of the tenant comparing as it; the person is named by their identifier when two usernames compare as one.</td>
 </tr>
 <tr>
 <td><code>beffroi:user:revoke-consent</code></td>
@@ -5576,6 +5752,18 @@ records</a> says when to run each.</p>
 </tr>
 </tbody>
 </table>
+<p><strong>A person is named</strong> by their username or by their identifier, the UUID <code>beffroi:user:show</code> prints. A
+username is prepared and compared by the UsernameCaseMapped profile of PRECIS (RFC 8265 §3.3), so that <code>Alice</code>
+and <code>alice</code> name one person, and <code>beffroi:user:create</code> and <code>beffroi:user:rename</code> refuse what the profile
+refuses: a space, a symbol or a punctuation mark outside ASCII, an emoji, a code point with a compatibility
+equivalent, and a username written right to left that breaks the Bidi Rule (RFC 5893 §2). The username is kept
+as it was written. <code>beffroi:user:reindex --when-due</code>, which the image runs at its start, derives the blind
+indexes only when this build or the version of its Unicode changed what they derive, and the command ends with
+the status 3 when it names persons to rename or to give another address:
+<a href="../../application/console-commands/#the-blind-indexes">the blind indexes</a>.</p>
+<p><strong>A password</strong> set by <code>beffroi:user:set-password</code> is prepared by the OpaqueString profile of PRECIS (RFC 8265
+§4.2) before it is hashed: a password holding a control character, an ignorable code point, a code point
+Unicode does not assign or one of private use is refused.</p>
 <p><strong>A ticket</strong> is a link that lets one person act once on their account without a session: pose a passkey,
 <code>beffroi:user:enrolment-ticket</code>; pose a new password without the one in use, <code>beffroi:user:password-ticket</code>;
 or set up an authenticator application in place of the one they hold, <code>beffroi:user:totp-ticket</code>. It opens
@@ -5588,7 +5776,12 @@ ticket ends every session of the person.</p>
 user</a> says where they are refused.</p>
 <p><strong>The journal of a person</strong> is read over <code>--from</code> and <code>--to</code>, two days in UTC, both included, narrowed with
 <code>--act</code>, repeatable, and <code>--client</code>, and written as a table or, with <code>--format=json</code>, as the document a
-request under article 15 of the GDPR is answered with. A period that reaches past what the deployment keeps is
+request under article 15 of the GDPR is answered with. Each act names its author, of one of seven kinds: the
+person, an administrator of the tenant by the subject of their account, a client by its identifier, a
+directory or an upstream provider by the name the deployment declares it under, an unauthenticated caller, or
+the host. The JSON writes it as an object, <code>{"kind": "administrator", "subject": "&lt;subject&gt;"}</code> for instance. An
+act written before acts named their author names its administrator when one did it, and no author otherwise.
+Neither the table nor the JSON writes the reason or the method of a refusal. A period that reaches past what the deployment keeps is
 answered with how long it keeps an act and the day that reaches, never with an empty table that looks
 complete.</p>
 <h2 id="groups">Groups<a class="headerlink" href="#groups" title="Link to this section">&para;</a></h2>
@@ -5833,7 +6026,7 @@ rest.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:26:54 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:41:51 UTC">November 29, 2026</span>
   </span>
 
     

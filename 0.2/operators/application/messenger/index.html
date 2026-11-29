@@ -603,9 +603,32 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../../migration/" class="md-nav__link">
+    
+    
+      
         
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../migration/" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
@@ -618,16 +641,60 @@
   </span>
   
   
-    
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_6" id="__nav_1_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_6">
+            <span class="md-nav__icon md-icon"></span>
+            
   
-  
-    <span class="md-status md-status--draft" title="This page is a stub, the section it belongs to is not written yet">
-    </span>
+    Migration
   
 
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../migration/0.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From 0.1 to 0.2
+  
+
+    
+  </span>
+  
   
 
       </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2678,6 +2745,8 @@
       
         
       
+        
+      
     
     
     
@@ -3996,6 +4065,8 @@
     
       
         
+          
+        
       
         
       
@@ -4013,7 +4084,108 @@
         <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
         
           
-          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+          <div class="md-nav__link md-nav__container">
+            <a href="../../scim/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SCIM
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    SCIM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/directories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The directory of the tenant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_7" id="__nav_3_7_label" tabindex="0">
             
   
   
@@ -4031,8 +4203,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -5343,6 +5515,11 @@ what decides where it goes.</p>
 <td>A write whose result the request does not need</td>
 </tr>
 <tr>
+<td><code>App\Message\VersionRaise</code></td>
+<td><code>version_raises</code></td>
+<td>A raise of the versions of the persons or the groups on the other side of a change of membership, written in the transaction of that change</td>
+</tr>
+<tr>
 <td><code>App\Message\Event</code>, and every event of the core, of OpenID Connect and of SAML</td>
 <td><code>async_priority_low</code></td>
 <td>Something that happened. The events of the packages are routed by the interface they all implement, so an event added to one of them leaves the process without a line of configuration</td>
@@ -5364,7 +5541,8 @@ what decides where it goes.</p>
 </tr>
 </tbody>
 </table>
-<p>No message of the application implements <code>Query</code> or <code>SyncMessage</code>. A class implements one marker and never two:
+<p>No message of the application implements <code>Query</code> or <code>SyncMessage</code>, and a raise of a version is never a
+<code>Command</code> as well. A class implements one marker and never two:
 Messenger sends a message to every transport its class, its parents and its interfaces are routed to, so a
 message with two markers would be handled twice. The core announces its events in PSR-14, and its dispatcher
 puts each one on <code>event.bus</code>, once the handler in progress has committed when one is raised inside a handler:
@@ -5388,7 +5566,11 @@ the lane carries it to a worker, and nothing listens to an event in the process 
 </tr>
 <tr>
 <td><code>async_notifications</code></td>
-<td>A logout token posted to a client (Back-Channel Logout 1.0 §2.5), and one issued for a client whose key could not be obtained when its session ended; a backchannel request whose client is told it was answered (CIBA Core §10.2); a person told that a request waits for them, or that a way of signing in to their account changed, through each channel the deployment wires, <a href="../web-push/">web push</a>, a mail or a text; the code that confirms an address, by mail or by text</td>
+<td>A logout token posted to a client (Back-Channel Logout 1.0 §2.5), and one issued for a client whose key could not be obtained when its session ended; a backchannel request whose client is told it was answered (CIBA Core §10.2); a person told that a request waits for them, or that a way of signing in to their account changed, through each channel the deployment wires, <a href="../web-push/">web push</a>, a mail or a text, a change of their address or their number told as well to the one it replaced; the code that confirms an address, by mail or by text</td>
+</tr>
+<tr>
+<td><code>version_raises</code></td>
+<td>The version of each person, or of each group, that a change of membership raises on the side it did not write: a hundred identifiers a message at most</td>
 </tr>
 </tbody>
 </table>
@@ -5453,6 +5635,11 @@ would break the asynchronous half of the provider, and nothing in a browser woul
 <td>On the schedule of <code>App\Messenger\NotificationRetryPolicy</code>, the waits exact. A notice of a change to the credentials of an account, on the one <code>beffroi.notices</code> sets: by default thirty times, a minute before the first, each wait twice the one before, an hour at most. Every other message, on the one <code>beffroi.back_channel_logout</code> sets: by default six times, two seconds before the first, each wait three times the one before, sixty seconds at most</td>
 </tr>
 <tr>
+<td><code>version_raises</code></td>
+<td><code>doctrine://default?table_name=messenger_messages&amp;queue_name=version_raises</code></td>
+<td>Thirty times, a minute before the first, each wait twice the one before, an hour at most: thirty-one attempts over twenty-five hours</td>
+</tr>
+<tr>
 <td><code>failed</code>, the failure transport</td>
 <td><code>doctrine://default?table_name=messenger_messages&amp;queue_name=failed</code></td>
 <td></td>
@@ -5460,13 +5647,16 @@ would break the asynchronous half of the provider, and nothing in a browser woul
 </tbody>
 </table>
 <p>The failure transport is a queue of the table <code>messenger_messages</code> of the database, whatever
-<code>BEFFROI_MESSENGER_DSN</code> names: a failure transport on the broker that failed is one nobody reads. The contract
-routes no message to <code>async_priority_high</code>.</p>
+<code>BEFFROI_MESSENGER_DSN</code> names: a failure transport on the broker that failed is one nobody reads. So is
+<code>version_raises</code>, so that a raise is a row of the transaction of the change that asks for it, leaving once that
+change is committed and never when it rolls back, and its schedule rides out an outage of the database a lane
+would not wait for. The contract routes no message to <code>async_priority_high</code>.</p>
 <p><strong>The serializer.</strong> <code>beffroi.messenger.serializer</code> is the default serializer of every transport, the failure
 transport included: what it writes is the subject of <a href="#what-leaves-the-process-is-sealed">the last section</a>.</p>
 <h2 id="what-the-application-writes">What the application writes<a class="headerlink" href="#what-the-application-writes" title="Link to this section">&para;</a></h2>
 <p><strong>Nothing, for a deployment.</strong> <code>config/packages/messenger.yaml</code> declares no transport: every lane is the
 database, through the default connection, and a provider runs with no broker, each lane a queue of its own.
+A migration creates the table of the queues, as the owner of the tables, and no transport creates it.
 <code>BEFFROI_MESSENGER_DSN</code> moves every lane to one DSN at once, and keeps them four: <code>{lane}</code> in it is where the
 name of each lane goes, and a DSN that names no <code>{lane}</code> is refused when the transport of a lane is built.</p>
 <p><strong>Its transports, for its tests.</strong> A transport the application declares under the name of a lane keeps its
@@ -5479,7 +5669,8 @@ sent it:</p>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">        </span><span class="nt">async_priority_medium</span><span class="p">:</span><span class="w"> </span><span class="s">'sync://'</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">        </span><span class="nt">async_priority_low</span><span class="p">:</span><span class="w"> </span><span class="s">'sync://'</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">        </span><span class="nt">async_notifications</span><span class="p">:</span><span class="w"> </span><span class="s">'sync://'</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">        </span><span class="nt">failed</span><span class="p">:</span><span class="w"> </span><span class="s">'sync://'</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">        </span><span class="nt">version_raises</span><span class="p">:</span><span class="w"> </span><span class="s">'sync://'</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">        </span><span class="nt">failed</span><span class="p">:</span><span class="w"> </span><span class="s">'sync://'</span>
 </span></code></pre></div>
 <p>The block is under <code>messenger</code> and not <code>framework.messenger</code>: in Symfony 8.2 the component has an extension
 of its own, and a block written under <code>framework</code> does not override what <code>BeffroiExtension</code> prepends to
@@ -5511,11 +5702,19 @@ hours is back.</p>
 <p><strong>What the lane gives up on is an act.</strong> A logout token the lane gives up on is the act
 <code>logout_token.given_up</code>, and a notice one channel did not deliver in any of its sends is
 <code>credential_change.not_told</code>, an act of the person, which their page of acts shows.</p>
+<p><strong>A raise that ran out of its attempts waits in the failure transport</strong>, and the version of each person or
+group it names, with its last change, stays behind the change of membership until it is retried from there.
+<code>beffroi:doctor</code> counts those messages by the class their header carries in the clear, without opening one,
+and is red while any is left. <code>messenger:failed:retry</code> replays them once what failed is mended: a raise made
+twice is a version a weak tag tolerates (RFC 9110 §8.8.1).</p>
 <h2 id="the-worker">The worker<a class="headerlink" href="#the-worker" title="Link to this section">&para;</a></h2>
-<p>The application runs one worker, which consumes the schedule and then the lanes, the notifications first so
-that a relying party learns of a logout without waiting behind a batch of enrichments:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>bin/console<span class="w"> </span>messenger:consume<span class="w"> </span>scheduler_beffroi<span class="w"> </span>async_notifications<span class="w"> </span>async_priority_high<span class="w"> </span>async_priority_medium<span class="w"> </span>async_priority_low<span class="w"> </span>--time-limit<span class="o">=</span><span class="m">3600</span><span class="w"> </span>--memory-limit<span class="o">=</span>256M
+<p>The application runs one worker, which consumes the schedule, then the lanes and the queue of the raises of a
+version, the notifications first so that a relying party learns of a logout without waiting behind a batch of
+enrichments:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>bin/console<span class="w"> </span>messenger:consume<span class="w"> </span>scheduler_beffroi<span class="w"> </span>async_notifications<span class="w"> </span>async_priority_high<span class="w"> </span>version_raises<span class="w"> </span>async_priority_medium<span class="w"> </span>async_priority_low<span class="w"> </span>--time-limit<span class="o">=</span><span class="m">3600</span><span class="w"> </span>--memory-limit<span class="o">=</span>256M
 </span></code></pre></div>
+<p>A worker that names its transports names <code>version_raises</code> among them: a raise nobody consumes waits in its
+queue, and the versions it would raise stay behind.</p>
 <p>One process at a time consumes <code>scheduler_beffroi</code>: the steps of the schedule are idempotent, not
 concurrent. The lanes may have more consumers than one. A worker asks the key management service once per key
 it opens and keeps the key for as long as it lives, which is what keeps the service off the path of every
@@ -5605,18 +5804,53 @@ service.</p>
 <li><strong>A tenant that holds no such key writes no message at all</strong>, rather than one in the clear, which is why it
   is the first key a tenant is given.</li>
 </ul>
-<p><strong>The headers of the transport say what the message is without opening it</strong>: <code>type</code>, the class of the
-message, and one <code>X-Message-Stamp-</code> header per class of stamp, among them the slug of the tenant the message
-was written for. So <code>messenger:failed:show</code> names, dates and explains a failed message without its body
-being opened, and nothing of a person is in any of them. What decides is not a header: the protected header
-of the JWE names the tenant as well, and being the authenticated data of the body, a header swapped on a
-transport makes the opening fail rather than succeed somewhere else.</p>
-<p><strong>A body that does not open is a failure of that message</strong>, which goes to the failure transport with the
+<p><strong>Four stamps travel in the clear, and the rest is sealed with the body.</strong> A stamp is written in a header
+of its own, <code>X-Message-Stamp-</code> followed by its class, only when it is read before a body opens or when a body
+never does, and none of the four carries anything of the message:</p>
+<table>
+<thead>
+<tr>
+<th>Stamp</th>
+<th>What it says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>App\Messenger\TenantStamp</code></td>
+<td>The slug of the tenant the body opens under</td>
+</tr>
+<tr>
+<td><code>RedeliveryStamp</code></td>
+<td>How many times the message was retried</td>
+</tr>
+<tr>
+<td><code>BusNameStamp</code></td>
+<td>The bus a worker hands it to</td>
+</tr>
+<tr>
+<td><code>SentToFailureTransportStamp</code></td>
+<td>The transport a failure came from</td>
+</tr>
+</tbody>
+</table>
+<p>Beside them, <code>type</code> names the class of the message. Every other stamp, of Messenger or of the provider, named
+or not, is sealed to the same message key as the body, together, in one header, <code>X-Message-Sealed-Stamps</code>:
+among them the error details Messenger adds when a handler fails, whose message can name a person. The seal is
+bound to the body it was written with, so a seal copied from another message, or from an earlier write of a
+message whose body was sealed again, does not open with it. A row of the failure transport therefore says in
+the clear what failed, for which tenant, how many times and on which transport, and why only to a process that
+opens it with the key management service, <code>messenger:failed:show</code> among them. What decides is not a header:
+the protected header of the JWE names the tenant as well, and being the authenticated data of the body, a
+header swapped on a transport makes the opening fail rather than succeed somewhere else.</p>
+<p><strong>A message that does not open is a failure of that message</strong>, and ends in the failure transport with the
 headers it arrived with: a body that is not a JWE, a message written for another tenant than the one the
-process serves, a key that has retired, a body that opens as another class than its header names, a header of
-a stamp that does not read back as a stamp of the class it names. A header is read with that class alone and
-what a stamp of Messenger holds besides scalars, so a row written into the table of a transport builds no other
-object in the worker. A key
+process serves, a key that has retired, a body that opens as another class than its header names, a seal of
+its stamps that does not open or that was written with another body. A header of a stamp, in the clear or
+sealed, that does not read back as a stamp of the class it names fails its message at every write, the other
+stamps kept, so that the message goes through the retry strategy of its transport; when that header is the
+count of its retries, the message goes to the failure transport at once, since retried without its count it
+would be retried forever. A header is read with that class alone and what a stamp of Messenger holds besides
+scalars, so a row written into the table of a transport builds no other object in the worker. A key
 management service that does not answer is a failure of the process and not of the message, and is not turned
 into a failed message nobody would replay.</p>
 
@@ -5639,7 +5873,7 @@ into a failed message nobody would replay.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:38:57 UTC">November 29, 2026</span>
   </span>
 
     

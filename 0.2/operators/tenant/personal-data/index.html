@@ -603,9 +603,32 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../../migration/" class="md-nav__link">
+    
+    
+      
         
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../migration/" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
@@ -618,16 +641,60 @@
   </span>
   
   
-    
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_6" id="__nav_1_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_6">
+            <span class="md-nav__icon md-icon"></span>
+            
   
-  
-    <span class="md-status md-status--draft" title="This page is a stub, the section it belongs to is not written yet">
-    </span>
+    Migration
   
 
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../migration/0.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From 0.1 to 0.2
+  
+
+    
+  </span>
+  
   
 
       </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2678,6 +2745,8 @@
       
         
       
+        
+      
     
     
     
@@ -4018,6 +4087,8 @@
     
       
         
+          
+        
       
         
       
@@ -4035,7 +4106,108 @@
         <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
         
           
-          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+          <div class="md-nav__link md-nav__container">
+            <a href="../../scim/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SCIM
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    SCIM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/directories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The directory of the tenant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_7" id="__nav_3_7_label" tabindex="0">
             
   
   
@@ -4053,8 +4225,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -5476,13 +5648,13 @@ a lookup matches and what a unique constraint holds.</p>
 <tbody>
 <tr>
 <td>The username of a person</td>
-<td>Byte for byte</td>
+<td>By its enforced form under the UsernameCaseMapped profile of PRECIS (RFC 8265 §3.3), so that <code>Alice</code> and <code>alice</code> are one</td>
 <td>A login, the console naming a person, the uniqueness of a username in the tenant</td>
 </tr>
 <tr>
 <td>The email address of a person</td>
-<td>The whole address in lower case, its local part included</td>
-<td>A sign-in through an upstream provider, the first one or a later one that brings another address, which refuses an address another person holds</td>
+<td>The whole address, its local part read unquoted when it is quoted whole (RFC 5322 §3.2.4), in Normalization Form C and in lower case, its domain by the IDNA of UTS #46</td>
+<td>A sign-in through an upstream provider, the first one or a later one that brings another address, which refuses an address another person holds, and the creation of a local person, which refuses an address a person of a directory or of an upstream provider holds</td>
 </tr>
 <tr>
 <td>The provider of a linked identity</td>
@@ -5503,11 +5675,14 @@ share one and the largest group is guessable. It carries a tag because a linked 
 unique, by the pair.
 <code>gender</code>, <code>locale</code>, <code>zoneinfo</code> and <code>birthdate</code> carry none.</p>
 <p>The columns derive their tags under subkeys named after themselves, so a username that happens to be an address
-does not share the tag of that address. A deployment whose projection of the username or of the address changed
-derives those tags again for every person of the tenant, in pages of a hundred, a second run writing nothing; the
-tags of the linked identities are not re-derived by it:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>bin/console<span class="w"> </span>beffroi:user:reindex
+does not share the tag of that address. A build that changes what the username or the address derives, its
+version of Unicode included, derives those tags again for every person of the tenant at the first start of its
+image, in pages of a hundred, and the tenant records what they were derived under; the tags of the linked
+identities are not derived again:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>bin/console<span class="w"> </span>beffroi:user:reindex<span class="w"> </span>--when-due
 </span></code></pre></div>
+<p><a href="../../application/console-commands/#the-blind-indexes">The blind indexes</a> say what the command names, and what
+an administrator does about each.</p>
 <h2 id="the-data-keys-of-a-tenant">The data keys of a tenant<a class="headerlink" href="#the-data-keys-of-a-tenant" title="Link to this section">&para;</a></h2>
 <table>
 <thead>
@@ -5687,7 +5862,7 @@ says so.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:32:18 UTC">November 29, 2026</span>
   </span>
 
     

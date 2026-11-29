@@ -603,9 +603,32 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../../migration/" class="md-nav__link">
+    
+    
+      
         
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../migration/" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
@@ -618,16 +641,60 @@
   </span>
   
   
-    
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_6" id="__nav_1_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_6">
+            <span class="md-nav__icon md-icon"></span>
+            
   
-  
-    <span class="md-status md-status--draft" title="This page is a stub, the section it belongs to is not written yet">
-    </span>
+    Migration
   
 
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../migration/0.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From 0.1 to 0.2
+  
+
+    
+  </span>
+  
   
 
       </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2678,6 +2745,8 @@
       
         
       
+        
+      
     
     
     
@@ -4063,6 +4132,8 @@
     
       
         
+          
+        
       
         
       
@@ -4080,7 +4151,108 @@
         <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
         
           
-          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+          <div class="md-nav__link md-nav__container">
+            <a href="../../scim/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SCIM
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    SCIM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/directories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The directory of the tenant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_7" id="__nav_3_7_label" tabindex="0">
             
   
   
@@ -4098,8 +4270,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -5510,7 +5682,7 @@ program the provider starts, starts with none of the environment of the provider
 <code>/usr/local/bin/gpg</code>, hands Debian's its <code>PATH</code> and its <code>GNUPGHOME</code> and nothing else.</p>
 <h2 id="the-http-server">The HTTP server<a class="headerlink" href="#the-http-server" title="Link to this section">&para;</a></h2>
 <p>The command of the image is <code>frankenphp run --config /etc/frankenphp/Caddyfile</code>. Before it starts, the
-entrypoint checks the sizes that bound a request, below, then does three things when <code>.env</code> names a
+entrypoint checks the sizes that bound a request, below, then does four things when <code>.env</code> names a
 <code>DATABASE_URL</code>, which the one of the application does:</p>
 <ol>
 <li>it waits for the database, sixty attempts one second apart, and stops at once on an error it cannot
@@ -5522,7 +5694,12 @@ entrypoint checks the sizes that bound a request, below, then does three things 
    the processes serve, <code>beffroi:database:grant</code>: <a href="../persistence/#the-role-the-processes-connect-as">the role the processes connect as</a>;</li>
 <li>it writes the row of the tenant its environment describes, <code>beffroi:tenant:synchronize</code>, which changes
    only what changed. A configuration the tenant refuses, or that moved its issuer, stops the container
-   before it serves, at every start.</li>
+   before it serves, at every start;</li>
+<li>it derives the blind indexes of the persons of the tenant when they are due,
+   <code>beffroi:user:reindex --when-due</code>: at the first start of a build whose derivation, or whose version of
+   Unicode, the tenant was not last indexed under, and never otherwise. The exit status 3, persons named for an administrator to
+   rename or to give another address, lets the server start; any other failure stops the container
+   (<a href="../console-commands/#the-blind-indexes">the blind indexes</a>).</li>
 </ol>
 <p>The production image runs Caddy without its own administration API, which answers whoever reaches its address
 with no credential and can stop or reconfigure the server. A deployment that wants it, for the metrics Caddy
@@ -5574,7 +5751,11 @@ without an answer. When it fails, it writes the URL, the host and what was answe
 container. It reads <code>BEFFROI_ISSUER</code>, <code>SERVER_NAME</code>, <code>TLS_TERMINATION</code> and <code>BEFFROI_PLANE</code> as Symfony does,
 from the environment first, then from the <code>.env</code> the image compiled.</p>
 <p>Both documents read the row of the tenant, so the check fails while the server cannot reach the database, and
-while the kernel refuses its configuration, which fails every request. Behind a proxy, it passes only when
+while the kernel refuses its configuration, which fails every request.</p>
+<p>The entrypoint plays the migrations and derives the blind indexes before FrankenPHP starts, so a start that
+derives them is not healthy until they are, in a time that grows with the persons of the tenant. An
+orchestrator that replaces an unhealthy container, Swarm for one, is given a longer start period than the
+sixty seconds of the image for the first start of a build that derives them on a large tenant. Behind a proxy, it passes only when
 Symfony reads its <code>X-Forwarded-Proto</code> from the loopback address: <a href="#behind-a-proxy">behind a proxy</a>.</p>
 <p>Only the server runs Caddy, so a container that runs the worker turns that check off or replaces it. The
 Compose file of the image gives its worker a check of its own, that the consumer is the first process of its
@@ -5619,12 +5800,12 @@ the plane of every path. The administration API is reached by its own host, the 
 <code>/etc/frankenphp/administration.Caddyfile</code>, <a href="#the-host-of-the-administration-api">below</a>, whose worker serves
 that plane whatever <code>BEFFROI_PLANE</code> the container sets.</p>
 <h2 id="the-worker">The worker<a class="headerlink" href="#the-worker" title="Link to this section">&para;</a></h2>
-<p>The worker is the same image, running the consumer of Messenger on the schedule and the four lanes of the
-provider, in this order, which is the order it takes them in:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bin/console<span class="w"> </span>messenger:consume<span class="w"> </span>scheduler_beffroi<span class="w"> </span>async_notifications<span class="w"> </span>async_priority_high<span class="w"> </span>async_priority_medium<span class="w"> </span>async_priority_low<span class="w"> </span>--time-limit<span class="o">=</span><span class="m">3600</span><span class="w"> </span>--memory-limit<span class="o">=</span>256M
+<p>The worker is the same image, running the consumer of Messenger on the schedule, the four lanes of the
+provider and the queue of the raises of a version, in this order, which is the order it takes them in:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bin/console<span class="w"> </span>messenger:consume<span class="w"> </span>scheduler_beffroi<span class="w"> </span>async_notifications<span class="w"> </span>async_priority_high<span class="w"> </span>version_raises<span class="w"> </span>async_priority_medium<span class="w"> </span>async_priority_low<span class="w"> </span>--time-limit<span class="o">=</span><span class="m">3600</span><span class="w"> </span>--memory-limit<span class="o">=</span>256M
 </span></code></pre></div>
 <p>Started with <code>bin/console</code>, the entrypoint waits for the database as it does for the server, and checks no
-size, plays no migration and writes no tenant: the server does all three, and the development stack starts
+size, plays no migration, writes no tenant and derives no index: the server does all four, and the development stack starts
 the worker once the server reports healthy. The consumer stops after an hour, or once it holds 256 MB, and the restart policy of the stack
 starts it again.</p>
 <table>
@@ -5648,6 +5829,10 @@ starts it again.</p>
 <td>Nothing the application routes</td>
 </tr>
 <tr>
+<td><code>version_raises</code></td>
+<td>The versions of the persons or the groups a change of membership raises on the side it did not write, which stay behind while nobody consumes it</td>
+</tr>
+<tr>
 <td><code>async_priority_medium</code></td>
 <td>The writes a request does not wait for, and the timed steps the schedule hands over</td>
 </tr>
@@ -5661,7 +5846,8 @@ starts it again.</p>
 <a href="../observability/">journal</a>. A provider whose worker stops goes on answering requests, and the lanes keep the
 messages until a worker consumes them.</p>
 <p>The lanes are four queues of the table <code>messenger_messages</code> of the database, one per lane, which a migration
-creates as the owner of the tables, no transport creating it. The application requires the transport of no broker, and the image
+creates as the owner of the tables, no transport creating it, and <code>version_raises</code> is a queue of the same
+table whatever <code>BEFFROI_MESSENGER_DSN</code> names. The application requires the transport of no broker, and the image
 carries the PHP extension of none. What fails for good lands in the failure transport, <code>failed</code>, a queue of the
 same table.</p>
 <h2 id="what-the-processes-share">What the processes share<a class="headerlink" href="#what-the-processes-share" title="Link to this section">&para;</a></h2>
@@ -5993,7 +6179,7 @@ keeps, the list of compromised passwords and the bridge of mail and SMS, are not
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 26, 2026 11:17:08 UTC">November 26, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:34:23 UTC">November 29, 2026</span>
   </span>
 
     

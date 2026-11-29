@@ -281,6 +281,10 @@
          <lastmod>2026-11-29</lastmod>
     </url>
     <url>
+         <loc>https://doc.beffroi.tech/0.2/migration/0.2/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
          <loc>https://doc.beffroi.tech/0.2/operators/</loc>
          <lastmod>2026-11-29</lastmod>
     </url>
@@ -402,6 +406,14 @@
     </url>
     <url>
          <loc>https://doc.beffroi.tech/0.2/operators/saml/upstream-identity-providers/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://doc.beffroi.tech/0.2/operators/scim/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://doc.beffroi.tech/0.2/operators/scim/directories/</loc>
          <lastmod>2026-11-29</lastmod>
     </url>
     <url>

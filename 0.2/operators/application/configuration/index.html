@@ -603,9 +603,32 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../../migration/" class="md-nav__link">
+    
+    
+      
         
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../migration/" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
@@ -618,16 +641,60 @@
   </span>
   
   
-    
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_6" id="__nav_1_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_6">
+            <span class="md-nav__icon md-icon"></span>
+            
   
-  
-    <span class="md-status md-status--draft" title="This page is a stub, the section it belongs to is not written yet">
-    </span>
+    Migration
   
 
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../migration/0.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From 0.1 to 0.2
+  
+
+    
+  </span>
+  
   
 
       </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2678,6 +2745,8 @@
       
         
       
+        
+      
     
     
     
@@ -3171,6 +3240,17 @@
     <span class="md-ellipsis">
       
         SAML
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scim" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SCIM
       
     </span>
   </a>
@@ -4095,6 +4175,8 @@
     
       
         
+          
+        
       
         
       
@@ -4112,7 +4194,108 @@
         <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
         
           
-          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+          <div class="md-nav__link md-nav__container">
+            <a href="../../scim/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SCIM
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    SCIM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/directories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The directory of the tenant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_7" id="__nav_3_7_label" tabindex="0">
             
   
   
@@ -4130,8 +4313,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -5424,6 +5607,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#scim" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SCIM
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-journal-and-the-load" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5516,7 +5710,7 @@
 
 <h1 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Link to this section">&para;</a></h1>
 <p>Everything a deployment chooses is an environment variable: the issuer, the key management service, the
-database, the lifetimes, the look of the tenant, the roles it plays and the lists of its policy. The
+database, the lifetimes, the look of the tenant, the roles it plays, its directory and the lists of its policy. The
 configuration files hold what stays the same from one deployment to the next, and the clients.</p>
 <p><code>apps/beffroi/.env</code> holds the value an image takes when the deployment names none, and the production image
 compiles it with <code>composer dump-env prod</code>. A real environment variable wins over it, which is how a deployment
@@ -5639,7 +5833,7 @@ file, and plays the migrations and the grant with the URL of the owner, or its f
 <tr>
 <td><code>BEFFROI_MESSENGER_DSN</code></td>
 <td><code>doctrine://default?queue_name={lane}</code></td>
-<td>Where the four lanes go: one DSN for the four, <code>{lane}</code> in it standing for the name of each lane, so that each is a queue of its own. A DSN that names no <code>{lane}</code> is refused when the transport of a lane is built. The value of <code>.env</code> is a queue of the table <code>messenger_messages</code> per lane, which the transport creates the first time it reaches it. The image carries the transport of no broker, so a deployment of it keeps its lanes in the database. A message that fails stays in the database whatever this names</td>
+<td>Where the four lanes go: one DSN for the four, <code>{lane}</code> in it standing for the name of each lane, so that each is a queue of its own. A DSN that names no <code>{lane}</code> is refused when the transport of a lane is built. The value of <code>.env</code> is a queue of the table <code>messenger_messages</code> per lane, which a migration creates, no transport creating it. The image carries the transport of no broker, so a deployment of it keeps its lanes in the database. A message that fails, and a raise of the version of a person or a group, stay in the database whatever this names (<a href="../messenger/#the-contract-of-the-provider">Messenger</a>)</td>
 </tr>
 <tr>
 <td><code>BEFFROI_MTLS_ORIGIN</code></td>
@@ -5669,7 +5863,7 @@ file, and plays the migrations and the grant with the URL of the owner, or its f
 </tbody>
 </table>
 <h2 id="the-tenant">The tenant<a class="headerlink" href="#the-tenant" title="Link to this section">&para;</a></h2>
-<p>Fifteen variables are lists of the configuration, seven of them here. Each is a JSON document of the shape the
+<p>Sixteen variables are lists of the configuration, seven of them here. Each is a JSON document of the shape the
 list has in the <a href="../../reference/configuration/">configuration tree</a>, <code>[]</code> or <code>{}</code> for none. An empty variable
 is no JSON document, and is refused.</p>
 <table>
@@ -6028,7 +6222,7 @@ say what each one decides.</p>
 <tr>
 <td><code>BEFFROI_MAIL_DSN</code></td>
 <td>empty</td>
-<td>The transport of <code>symfony/mailer</code> a mail leaves through, as <code>smtp://user:password@smtp.example.com:587</code>: SMTP, <code>smtp://</code> or <code>smtps://</code>, the one a mail leaves the image through, or the scheme of a bridge the application installs, none in the image. Naming one turns mail on, to the address of a person marked verified and to no other, and empty turns it off: no mail leaves the deployment. A DSN no installed factory reads writes no mail, and the log says why at each one. The relay has click tracking off for the domain a mail is sent from, or it rewrites the link to the page where the person answers</td>
+<td>The transport of <code>symfony/mailer</code> a mail leaves through, as <code>smtp://user:password@smtp.example.com:587</code>: SMTP, <code>smtp://</code> or <code>smtps://</code>, the one a mail leaves the image through, or the scheme of a bridge the application installs, none in the image. Naming one turns mail on, to the address of a person marked verified, and to the address a change replaced when the person held it verified, and to no other; empty turns it off: no mail leaves the deployment. A DSN no installed factory reads writes no mail, and the log says why at each one. The relay has click tracking off for the domain a mail is sent from, or it rewrites the link to the page where the person answers</td>
 </tr>
 <tr>
 <td><code>BEFFROI_MAIL_SENDER</code></td>
@@ -6038,7 +6232,7 @@ say what each one decides.</p>
 <tr>
 <td><code>BEFFROI_SMS_DSN</code></td>
 <td>empty</td>
-<td>The texter transport of <code>symfony/notifier</code> a text leaves through, by the scheme of a bridge the application installs, the number or the name it is sent from among the options of the DSN. Naming one turns SMS on, to the number of a person marked verified and to no other, and empty turns it off. The image installs the bridge of Sweego and no other, <code>sweego://API_KEY@default?region=FR&amp;campaign_type=transac&amp;shorten_urls=false</code>, where <code>shorten_urls=false</code> keeps the links of a text as the provider wrote them: a DSN no installed factory reads sends nothing, and the log says why at each one</td>
+<td>The texter transport of <code>symfony/notifier</code> a text leaves through, by the scheme of a bridge the application installs, the number or the name it is sent from among the options of the DSN. Naming one turns SMS on, to the number of a person marked verified, and to the number a change replaced when the person held it verified, and to no other; empty turns it off. The image installs the bridge of Sweego and no other, <code>sweego://API_KEY@default?region=FR&amp;campaign_type=transac&amp;shorten_urls=false</code>, where <code>shorten_urls=false</code> keeps the links of a text as the provider wrote them: a DSN no installed factory reads sends nothing, and the log says why at each one</td>
 </tr>
 <tr>
 <td><code>BEFFROI_BACK_CHANNEL_LOGOUT_TIMEOUT</code></td>
@@ -6097,6 +6291,11 @@ the pushes, the mails, the texts and the notifications of the backchannel flow a
 notice of a change to the credentials of an account, whatever its channel, comes back on the four
 <code>BEFFROI_NOTICE_*</code> figures instead: 31 attempts over 25 hours with the values of <code>.env</code>. A notice no attempt
 delivered is an act of the person.</p>
+<p>A change of the address or of the phone number of a person is such a notice, told to every channel that
+reaches them and to the address or the number it replaced. No variable sets how many are told: they are
+counted in windows of an hour, for the channels of the person and for each value replaced apart, the first
+change of a window told at once, the second at the end of the window, and those after it with the second.
+What the person is told is on <a href="../../../users/notifications/#a-change-of-your-email-address-or-phone-number">Notifications</a>.</p>
 <h2 id="saml">SAML<a class="headerlink" href="#saml" title="Link to this section">&para;</a></h2>
 <table>
 <thead>
@@ -6158,6 +6357,28 @@ delivered is an act of the person.</p>
 names a peer of it is refused whole wherever it is read, the sign-in and the logout among them, until the role
 is turned on again or the list is emptied. With both off, the tenant draws no SAML key.
 The SAML key is the key of both roles, rotated by the three figures above whichever role is on.</p>
+<h2 id="scim">SCIM<a class="headerlink" href="#scim" title="Link to this section">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>In <code>.env</code></th>
+<th>What it decides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BEFFROI_SCIM</code></td>
+<td><code>false</code></td>
+<td>Whether the tenant serves <a href="../../scim/">SCIM</a> under <code>/scim/v2</code>, on the protocol plane, <code>true</code> or <code>false</code>. Off, every path under <code>/scim/v2</code> answers <code>404</code></td>
+</tr>
+<tr>
+<td><code>BEFFROI_DIRECTORIES</code></td>
+<td><code>{}</code></td>
+<td><a href="../../scim/directories/">The directory</a> that pushes the persons and the groups of the tenant, one at most, keyed by its name, with the e-mail domains it answers for, as <code>'{"Entra ID":{"domains":["acme.example"]}}'</code>. The name is the identity of the directory, and never changes. A second directory, a blank name, a directory without a domain or a domain that is no name of the DNS is refused when the service that reads the declaration is built, which no service of the image is yet</td>
+</tr>
+</tbody>
+</table>
 <h2 id="the-journal-and-the-load">The journal and the load<a class="headerlink" href="#the-journal-and-the-load" title="Link to this section">&para;</a></h2>
 <table>
 <thead>
@@ -6538,7 +6759,7 @@ reads none of them.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:51:12 UTC">November 29, 2026</span>
   </span>
 
     

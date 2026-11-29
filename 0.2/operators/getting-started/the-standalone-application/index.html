@@ -603,9 +603,32 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../../migration/" class="md-nav__link">
+    
+    
+      
         
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../migration/" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
@@ -618,16 +641,60 @@
   </span>
   
   
-    
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_6" id="__nav_1_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_6">
+            <span class="md-nav__icon md-icon"></span>
+            
   
-  
-    <span class="md-status md-status--draft" title="This page is a stub, the section it belongs to is not written yet">
-    </span>
+    Migration
   
 
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../migration/0.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From 0.1 to 0.2
+  
+
+    
+  </span>
+  
   
 
       </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2678,6 +2745,8 @@
       
         
       
+        
+      
     
     
     
@@ -4019,6 +4088,8 @@
     
       
         
+          
+        
       
         
       
@@ -4036,7 +4107,108 @@
         <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
         
           
-          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+          <div class="md-nav__link md-nav__container">
+            <a href="../../scim/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SCIM
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    SCIM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/directories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The directory of the tenant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_7" id="__nav_3_7_label" tabindex="0">
             
   
   
@@ -4054,8 +4226,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -5403,6 +5575,9 @@ the lanes. No broker runs beside them.</p>
   which it gives a value: <code>SERVER_NAME</code>, the host Caddy serves and obtains a certificate for, which makes the
   issuer <code>https://&lt;host&gt;</code>; <code>APP_SECRET</code>; <code>POSTGRES_PASSWORD</code>, written into a URL as it stands; and
   <code>BEFFROI_KMS_DSN</code> with <code>BEFFROI_KMS_KEY_ID</code>.</li>
+<li><strong>It runs the tag of the image <code>BEFFROI_VERSION</code> names</strong>, <code>0.1.x</code> when the variable is not set. The image
+  these pages document is <code>0.2.x</code>, the tag that follows the branch, which that <code>.env</code> names:
+  <code>BEFFROI_VERSION=0.2.x</code>.</li>
 <li><strong>No client exists until <code>BEFFROI_REGISTRATION_MODE</code> is set</strong> in that <code>.env</code>: the image declares none, a
   client registers itself (RFC 7591), and while the mode is empty the tenant serves no registration endpoint
   and its discovery document names no <code>registration_endpoint</code>. For the clients of an organisation, the mode is
@@ -5455,8 +5630,9 @@ one messages are sealed to. The worker is therefore started last. Each command r
 <ol>
 <li>
 <p><strong>The schema and the tenant.</strong> The server waits for the database, plays the migrations as the role that
-   owns the tables, grants the role the processes connect as when it is another, and writes the row of the
-   tenant its environment describes (<code>beffroi:tenant:synchronize</code>) before FrankenPHP starts, every time it
+   owns the tables, grants the role the processes connect as when it is another, writes the row of the
+   tenant its environment describes (<code>beffroi:tenant:synchronize</code>) and derives the blind indexes of its
+   persons when they are due (<code>beffroi:user:reindex --when-due</code>) before FrankenPHP starts, every time it
    starts:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>compose.prod.yaml<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--wait<span class="w"> </span>op
 </span></code></pre></div>
@@ -5498,7 +5674,7 @@ development stack draws both.</p>
 </li>
 <li>
 <p><strong>The worker</strong>, once the steps above are done: the same image, running <code>bin/console messenger:consume</code> on
-   the schedule and the four lanes of the provider.</p>
+   the schedule, the four lanes of the provider and the queue of the raises of a version.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>compose.prod.yaml<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--wait
 </span></code></pre></div>
 </li>
@@ -5552,7 +5728,9 @@ worker is created and left stopped, because it refuses to start without one.</p>
    software statements the tenant accepts to what their keys publish, and under Vault it writes a new token into
    <code>BEFFROI_KMS_DSN</code> when the one there no longer works;</li>
 <li>it plays the migrations;</li>
-<li>it writes the row of the tenant with <code>beffroi:tenant:synchronize</code>;</li>
+<li>it writes the row of the tenant with <code>beffroi:tenant:synchronize</code>, then derives the blind indexes of the
+   persons when they are due, <code>beffroi:user:reindex --when-due</code>, as the image does, and stops on a failure
+   other than the status 3;</li>
 <li>it draws the keys of the tenant, the key messages are sealed to first, or checks with the key management
    service that the keys already there still open;</li>
 <li>it creates the user <code>alice</code> with a verified email address, describes her with the claims of the <code>profile</code>,
@@ -5654,7 +5832,7 @@ code and configuration, in its own directories.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 26, 2026 11:17:08 UTC">November 26, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:32:18 UTC">November 29, 2026</span>
   </span>
 
     

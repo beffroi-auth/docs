@@ -603,9 +603,32 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../../migration/" class="md-nav__link">
+    
+    
+      
         
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../migration/" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
@@ -618,16 +641,60 @@
   </span>
   
   
-    
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_6" id="__nav_1_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_6">
+            <span class="md-nav__icon md-icon"></span>
+            
   
-  
-    <span class="md-status md-status--draft" title="This page is a stub, the section it belongs to is not written yet">
-    </span>
+    Migration
   
 
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../migration/0.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From 0.1 to 0.2
+  
+
+    
+  </span>
+  
   
 
       </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2678,6 +2745,8 @@
       
         
       
+        
+      
     
     
     
@@ -4007,6 +4076,8 @@
     
       
         
+          
+        
       
         
       
@@ -4024,7 +4095,108 @@
         <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
         
           
-          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+          <div class="md-nav__link md-nav__container">
+            <a href="../../scim/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SCIM
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    SCIM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/directories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The directory of the tenant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_7" id="__nav_3_7_label" tabindex="0">
             
   
   
@@ -4042,8 +4214,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -5385,7 +5557,7 @@ never on the path of a request, and an act that cannot be written down does not 
 <td>In the clear</td>
 </tr>
 <tr>
-<td>The administrator who did it through the administration API, by the subject their account carries, when one did</td>
+<td>Who did it, its author, of one of seven kinds: the person, an administrator of the tenant by the subject of their account, a client by its identifier, a directory or an upstream provider by the name the deployment declares it under, an unauthenticated caller, or the host, which every console command and every timed step is. An act written before acts named their author names its administrator when one did it, and nobody otherwise</td>
 <td>In the clear, as the subject is</td>
 </tr>
 <tr>
@@ -5398,6 +5570,8 @@ never on the path of a request, and an act that cannot be written down does not 
 </tr>
 </tbody>
 </table>
+<p><a href="../../../administrators/people/journal/#who-did-it">Who did it</a> says which acts each kind of author does, and
+the document that names it.</p>
 <p><strong>The reads that hand a person over to a third party are acts too</strong>: an introspection that tells a resource
 server who a token names, <code>introspection.answered</code>, and a UserInfo answer, <code>userinfo.answered</code>. An
 introspection that describes nobody, because the token is inactive or held by a client for itself, writes
@@ -5405,8 +5579,9 @@ nothing. The reads an administrator makes of a person through the administration
 as well, each naming the administrator: <code>administration.person_read</code>, <code>administration.sessions_read</code>,
 <code>administration.journal_read</code>, <code>administration.consents_read</code>, and <code>administration.membership_read</code> once for
 each member of a group read. A write of the API that changes nothing and answers with the person is the read
-<code>administration.person_read</code>, and the logout tokens sent for a session an administrator ended,
-<code>logout_token.issued</code> and <code>logout_token.given_up</code>, name that administrator. A read refused because the
+<code>administration.person_read</code>, and the logout tokens sent for an ended session, <code>logout_token.issued</code> and
+<code>logout_token.given_up</code>, name whoever ended it, an administrator among them. The end of a session is also, for
+each client whose tokens it revoked, the act <code>session_tokens.revoked</code> of the person. A read refused because the
 administrator spent <a href="../security/#attempts-and-budgets">their budget of persons</a> delivers nobody and is the act
 <code>administration.read_refused</code>, in the journal of the administrator.</p>
 <p>A person reads the acts of their account on <a href="../account/#the-pages">the page of their acts</a>.
@@ -5415,7 +5590,9 @@ An operator reads them with <code>beffroi:user:journal</code>:</p>
 </span></code></pre></div>
 <p><code>--from</code> and <code>--to</code> are two days in UTC, both included, <code>--act</code> is repeatable, <code>--client</code> narrows to one
 application, and <code>--format=json</code> writes the document a request about what happened in somebody's name is
-answered with. A period that reaches past what the deployment keeps is answered with how long it keeps an act
+answered with. It writes of each act its name, its moment, its client, where it came from and its author, and
+neither the reason nor the method of a refusal, which the administration API does not write either: those are
+read in the columns <code>reason</code> and <code>method</code> of <code>beffroi_journal</code>. A period that reaches past what the deployment keeps is answered with how long it keeps an act
 and the day that reaches, never with an empty table that looks complete.</p>
 <h2 id="where-a-request-came-from">Where a request came from<a class="headerlink" href="#where-a-request-came-from" title="Link to this section">&para;</a></h2>
 <table>
@@ -5441,7 +5618,9 @@ and the day that reaches, never with an empty table that looks complete.</p>
 </tbody>
 </table>
 <p>A console command records <code>beffroi-console/&lt;command&gt; (&lt;user&gt;@&lt;host&gt;)</code> in place of a user agent, and a timed
-step <code>beffroi-scheduler/&lt;schedule&gt; (&lt;host&gt;)</code>, with no address in either.</p>
+step <code>beffroi-scheduler/&lt;schedule&gt; (&lt;host&gt;)</code>, with no address in either. The record, the administration API
+and <code>beffroi:user:journal</code> keep it; the page of the acts of the person and their archive leave out the user
+agent of a request without an address, and tell the host by its role.</p>
 <p><strong>A provenance says from where and not only from which address.</strong> The databases are read locally: what leaves
 the provider is a request for a file once a week, carrying the licence key of the deployment and nothing of
 anybody who signed in. They are published by MaxMind under their own licence, so nothing is shipped and
@@ -5475,7 +5654,7 @@ whose head the worker signs every five minutes and keeps beside the keys of the 
 and the role that keeps the processes from rewriting a row in
 <a href="../persistence/#the-role-the-processes-connect-as">persistence</a>.</p>
 <h2 id="the-logs">The logs<a class="headerlink" href="#the-logs" title="Link to this section">&para;</a></h2>
-<p>The logs are for failures. In production, Monolog writes JSON to the standard error of the process, in three
+<p>The logs are for failures. In production, Monolog writes JSON to the standard error of the process, in four
 handlers:</p>
 <table>
 <thead>
@@ -5487,11 +5666,15 @@ handlers:</p>
 <tbody>
 <tr>
 <td><code>main</code></td>
-<td>Every channel but deprecations and <code>chain</code>, held in a buffer of the fifty latest records and written, with what follows, once one of them is an error. An error that is a <code>404</code> or a <code>405</code> is not one</td>
+<td>Every channel but deprecations, <code>chain</code> and <code>registration</code>, held in a buffer of the fifty latest records and written, with what follows, once one of them is an error. An error that is a <code>404</code> or a <code>405</code> is not one</td>
 </tr>
 <tr>
 <td><code>chain</code></td>
 <td>The signed head of a <a href="#the-chains">chain</a>, at <code>notice</code>, as it comes and never held back for an error: one line naming the chain, the tenant and the position signed, with the hash of that position and the JWS itself, which <code>beffroi:chain:verify --against</code> reads</td>
+</tr>
+<tr>
+<td><code>registration</code></td>
+<td>The members of its metadata a client sent that the provider does not understand, left out of its registration or of its replacement (RFC 7591 §2), at <code>notice</code>, as they come, once the registration holds: one line, <code>The client "{client_id}" sent members this provider does not understand, left out of its registration (RFC 7591 section 2): {members}</code>, the client and each member, quoted, in its context, and never a value</td>
 </tr>
 <tr>
 <td><code>deprecation</code></td>
@@ -5573,7 +5756,7 @@ profiler is registered in the development and test environments alone: a product
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:51:12 UTC">November 29, 2026</span>
   </span>
 
     

@@ -603,9 +603,32 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../../migration/" class="md-nav__link">
+    
+    
+      
         
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../migration/" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
@@ -618,16 +641,60 @@
   </span>
   
   
-    
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_6" id="__nav_1_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_6">
+            <span class="md-nav__icon md-icon"></span>
+            
   
-  
-    <span class="md-status md-status--draft" title="This page is a stub, the section it belongs to is not written yet">
-    </span>
+    Migration
   
 
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../migration/0.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From 0.1 to 0.2
+  
+
+    
+  </span>
+  
   
 
       </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2678,6 +2745,8 @@
       
         
       
+        
+      
     
     
     
@@ -4024,6 +4093,8 @@
     
       
         
+          
+        
       
         
       
@@ -4041,7 +4112,108 @@
         <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
         
           
-          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+          <div class="md-nav__link md-nav__container">
+            <a href="../../scim/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SCIM
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    SCIM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scim/directories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The directory of the tenant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_7" id="__nav_3_7_label" tabindex="0">
             
   
   
@@ -4059,8 +4231,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -5400,6 +5572,13 @@ container of the image, or with <code>castor console</code> on the development s
    of every process with the new value, the first server that starts writing the row. A changed
    <code>BEFFROI_ISSUER</code> is refused, and stops the server before it serves: the issuer of a tenant does not change, every token issued so far names it, and another issuer is
    another tenant, under another <code>BEFFROI_TENANT_SLUG</code>.</li>
+<li><strong>The blind indexes</strong> of the persons are derived again when the build changed what they derive, its
+   version of Unicode included: the server of the image runs <code>beffroi:user:reindex --when-due</code> every time it
+   starts, after the row of the tenant, and nobody is created or renamed until it has run. It ends with the
+   status 3 when it names persons an administrator renames or gives another address, which lets the server
+   start; <a href="../console-commands/#the-blind-indexes">the blind indexes</a> say what to do about each. Every process of
+   a deployment, the console included, runs the same image: a password posed under one version of Unicode may
+   be refused under another.</li>
 <li><strong>Two questions for the pipeline</strong>, both of which write nothing and fail when the answer is no:
    <code>beffroi:keys:list --check</code> opens the keys in use and the ones about to be with the key management
    service, and fails on one it cannot open or that has worked past its age with nothing staged behind it;
@@ -5542,10 +5721,13 @@ blind index with them.</p>
 </table>
 <h2 id="when-something-fails">When something fails<a class="headerlink" href="#when-something-fails" title="Link to this section">&para;</a></h2>
 <p><strong><code>beffroi:doctor</code> is what to ask first.</strong> It reads, writes nothing, and is safe on a provider serving
-traffic. What it looks at is what is wired, and in this application that is five points: whether every client
-is signed for with an algorithm the tenant holds an active key for; for each of the three chains of records,
-whether it follows from its last signature and was signed and walked on time; and whether a logout token is
-retried for as long as it stays verifiable. No variable sends the notifications to another transport or retries
+traffic. What it looks at is what is wired, and in this application that is ten points: whether every client
+is signed for with an algorithm the tenant holds an active key for; whether the last reindex of this build
+left usernames to rename or addresses to write again; how many passwords are still hashed as they were typed,
+which is never red; whether the process reads the version of Unicode the tenant was last indexed under; for
+each of the three chains of records, whether it follows from its last signature and was signed and walked on
+time; whether a raise of a version waits in the failure transport; and whether a logout token is retried for
+as long as it stays verifiable. <a href="../console-commands/#the-doctor">The doctor</a> says what makes each one green. No variable sends the notifications to another transport or retries
 them on another schedule, so the last point holds on a deployment of the image; a configuration of the
 application that did either would keep a provider that works and logout tokens a client may refuse when they
 arrive late, after a rotation or after the client restarts, which nothing else shows.</p>
@@ -5561,7 +5743,8 @@ that consumes the schedule, whose log says at <code>error</code> why a chain was
 <p><strong>A message that fails is tried again, then kept.</strong> The three lanes of the provider's own writes retry it on
 the numbers the application prepends to Messenger. The lane of the notifications retries a notice of a change
 to the credentials of an account on the schedule of the notices, about a day, and every other message on the
-schedule of the back-channel logout, which is also how long a logout token stays verifiable.</p>
+schedule of the back-channel logout, which is also how long a logout token stays verifiable. The queue of the
+raises of a version retries on a schedule of its own, which no variable sets, about a day as well.</p>
 <table>
 <thead>
 <tr>
@@ -5594,13 +5777,22 @@ schedule of the back-channel logout, which is also how long a logout token stays
 <td>3</td>
 <td>60 seconds</td>
 </tr>
+<tr>
+<td><code>version_raises</code></td>
+<td>30</td>
+<td>60 seconds</td>
+<td>2</td>
+<td>3600 seconds</td>
+</tr>
 </tbody>
 </table>
 <p>A logout token or a notice the lane gives up on is an act of the journal, <code>logout_token.given_up</code> or
 <code>credential_change.not_told</code>. What is still failing after that lands in the failure transport, <code>failed</code>, a
-queue of the table <code>messenger_messages</code>. Its body stays sealed there; the class of the message, its stamps and
-its tenant are in the clear, so that <code>messenger:failed:show</code> names a failed message, dates it and says why
-without opening it. The message key it is sealed to waits for it, unless it is retired by force or rotated as
+queue of the table <code>messenger_messages</code>. Its body stays sealed there, and so do its stamps, the error details
+of the handler that failed among them: the class of the message, its tenant, the count of its retries, its bus
+and the transport it failed on are in the clear, and <code>messenger:failed:show</code> says why it failed once it opens
+the message with the key management service (<a href="../messenger/#what-leaves-the-process-is-sealed">what leaves the process is
+sealed</a>). The message key it is sealed to waits for it, unless it is retired by force or rotated as
 compromised: <code>messenger:failed:retry</code> replays it however long it waited, and <code>messenger:failed:remove</code> lets the
 key retire.</p>
 <p><strong>A key management service that does not answer is a <code>503</code>.</strong> Wherever a request needed it, the answer is
@@ -5611,7 +5803,9 @@ management service at all, <code>BEFFROI_KMS_DSN</code> naming none. A process t
 answer starts all the same, the worker as a thread of the server: it writes so to its log at the level
 <code>error</code>, and opens each key at its first use.</p>
 <p><strong>A spent load budget is a <code>429</code></strong>, with a <code>Retry-After</code> and <code>Cache-Control: no-store</code>, and an act of the
-journal, <code>load.budget_spent</code>.</p>
+journal, <code>load.budget_spent</code>, whose reason is the budget, <code>origin</code> or <code>client</code>, whose method is the name of the
+route it refused, and which names the client a budget of a client was counted on. A route named past the 64
+characters of a word of the journal names none.</p>
 <h2 id="what-to-back-up">What to back up<a class="headerlink" href="#what-to-back-up" title="Link to this section">&para;</a></h2>
 <p>One database and one directory to back up, one key management service and one secret to keep, and one log to
 keep outside the instance.</p>
@@ -5676,7 +5870,7 @@ again by the commands that wrote them.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:51:28 UTC">November 29, 2026</span>
   </span>
 
     
