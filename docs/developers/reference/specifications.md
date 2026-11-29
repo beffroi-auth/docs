@@ -19,6 +19,7 @@ rather than this paraphrase of it. The table below is the index.
 | RFC 7591, RFC 7592 | Dynamic client registration, and managing a registration | [Dynamic registration](../oidc/dynamic-registration.md) |
 | RFC 7636 | PKCE, mandatory here, `S256` only | [Authorization request](../oidc/authorization-request.md) |
 | RFC 7662 | Token introspection | [Introspection and revocation](../oidc/introspection-and-revocation.md) |
+| RFC 8252 | Native applications: a redirect URI on the loopback interface on any port (§7.3), of a private-use scheme (§7.1, §8.4) or claimed in HTTPS (§7.2), and the consent asked again where a redirect URI proves nothing of its client (§8.6) | [Clients](../oidc/clients.md#the-addresses-a-client-registers), [consent](../oidc/consent.md) |
 | RFC 8414 | Authorization server metadata | [Discovery and JWKS](../oidc/discovery-and-jwks.md) |
 | RFC 8628 | The device authorization grant | [Device code](../oidc/grants/device-code.md) |
 | RFC 8693 | Token exchange, delegation and impersonation | [Token exchange](../oidc/grants/token-exchange.md) |
@@ -31,7 +32,7 @@ rather than this paraphrase of it. The table below is the index.
 | RFC 9207 | `iss` in the authorization response, always | [Authorization request](../oidc/authorization-request.md) |
 | RFC 9396 | Rich authorization requests, `authorization_details` | [Authorization details](../oidc/authorization-details.md) |
 | RFC 9449 | DPoP, a token bound to a key the client proves it holds | [DPoP](../oidc/sender-constrained/dpop.md) |
-| RFC 9701 | A signed introspection response, `application/token-introspection+jwt` | [Introspection and revocation](../oidc/introspection-and-revocation.md) |
+| RFC 9701 | A signed introspection response, `application/token-introspection+jwt`, encrypted when the client registers it (§6) | [Introspection and revocation](../oidc/introspection-and-revocation.md#a-signed-answer) |
 | RFC 9728 | `protected_resources`, the resources a client may name, read from the clients themselves | [Resources](../oidc/resources.md) |
 
 RFC 8725 (JSON Web Token best current practices) and RFC 9700 (OAuth 2.0 security best current practice)
