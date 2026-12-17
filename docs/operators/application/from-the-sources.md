@@ -44,9 +44,10 @@ installed, Composer checks the PHP at hand against all of them:
 composer check-platform-reqs --no-dev
 ```
 
-The image installs four extensions no `composer.json` of the repository requires: `opcache`, which
-[the PHP settings](#the-php-settings) tune, `apcu`, `gmp` and `uuid`. Several locked libraries recommend
-`gmp` or `bcmath`, those that read CBOR, COSE and JOSE among them. The application runs without `uuid`.
+Beside those of the table, the image installs four extensions, which no `composer.json` of the repository
+requires: `opcache`, which [the PHP settings](#the-php-settings) tune, `apcu`, `gmp` and `uuid`. Several
+locked libraries recommend `gmp` or `bcmath`, those that read CBOR, COSE and JOSE among them. The
+application runs without `uuid`.
 
 **The Argon2 of that PHP hashes on four lanes.** The provider hashes a password and the secret of a client
 with Argon2id on four lanes, the `threads` of `password_hash()`, and its hasher refuses to be built with
