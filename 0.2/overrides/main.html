@@ -22,10 +22,13 @@
 
 {#-
   The favicon set of the brand and the default share image. A social network needs an absolute address, so
-  the image is read from the version the page belongs to: mike sets site_url to the address of that version,
-  without a trailing slash.
+  the image is read from site_url: mike sets it to the address of the version, or to that of "latest" for the
+  newest released one, without a trailing slash. A version other than the newest released one is not indexed.
 -#}
 {% block extrahead %}
+  {% if config.extra.noindex %}
+  <meta name="robots" content="noindex">
+  {% endif %}
   <link rel="icon" href="{{ 'assets/images/favicon.ico' | url }}" sizes="32x32">
   <link rel="apple-touch-icon" href="{{ 'assets/images/apple-touch-icon.png' | url }}">
   <meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)">
