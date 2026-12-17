@@ -227,6 +227,12 @@ and no deletion of `beffroi_tenant`. Such a role forgets the rows of a chain onl
 `beffroi_forget_chained_rows`, a function a migration writes, which runs as the owner of the tables and deletes
 the oldest rows of one chain up to a position.
 
+**The second role is created by a role that may create one.** A role without that right is answered
+`permission denied to create role`, which is what a managed database may give the one role of its
+database. The processes then connect as the role that owns the tables: `BEFFROI_MIGRATIONS_DATABASE_URL`
+stays unset, the server plays the migrations as the role of `DATABASE_URL` and grants nothing, and whoever
+holds that role can rewrite a row of a chained record, which the chain shows and does not prevent.
+
 ## What goes away, and when
 
 The protocol writes rows that stop being worth anything, and it keeps them past that moment on purpose, so
