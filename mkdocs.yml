@@ -59,6 +59,12 @@ extra_css:
 
 plugins:
   - search
+  # mike sets site_url to the address of the version it publishes, or to that of the version named here, which
+  # the canonical address of every page and the sitemap follow. The workflow names "latest" when it publishes
+  # the newest released version, so that the addresses search engines keep do not change from one release
+  # to the next; any other build keeps the address of its own version.
+  - mike:
+      canonical_version: !ENV [DOCS_CANONICAL_VERSION, null]
   # Any external asset the theme asks for is downloaded at build time and served from this site, except the
   # script of OpenPanel: it is loaded from where it is published, which serves its current version, and
   # OpenPanel is the one third party a reader reaches.
@@ -219,6 +225,9 @@ validation:
     omitted_files: warn
 
 extra:
+  # Every version but the newest released one asks search engines not to index it: the workflow sets this
+  # when it publishes any other version.
+  noindex: !ENV [DOCS_NOINDEX, false]
   status:
     draft: This page is a stub, the section it belongs to is not written yet
     new: Added in this version
