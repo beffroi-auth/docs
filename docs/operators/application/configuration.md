@@ -256,7 +256,7 @@ act of the person or of the administrator.
 | `APP_SHARE_DIR` | `var/share` | The share directory of Symfony, one per environment beneath it, `var/share/prod` for a production kernel. It holds the filesystem pool of `cache.app`, and with it the [caches the processes share](deployment.md#what-the-processes-share). It is compiled into the container when the image is built: set when a container starts, it moves nothing |
 | `DEFAULT_URI` | `https://op.localhost` | The URL Symfony generates absolute URLs under outside a request, in the console and in the worker, `framework.router.default_uri`: the issuer |
 | `DEFAULT_LOCALE` | `en` | The language a page falls back to, one of the languages the deployment serves |
-| `DATABASE_URL` | `postgresql://beffroi:beffroi@127.0.0.1:5432/beffroi?serverVersion=16&charset=utf8` | The PostgreSQL database, and the role the processes connect to it as. The entrypoint of the image waits for it, and the migrations refuse any other platform |
+| `DATABASE_URL` | `postgresql://beffroi:beffroi@127.0.0.1:5432/beffroi?serverVersion=16&charset=utf8` | The PostgreSQL database, and the role the processes connect to it as. The entrypoint of the image waits for it, and the migrations refuse any other platform. `serverVersion` names the version of the server the deployment connects to: `16` here and in the Compose file of the image, which runs PostgreSQL 16 |
 | `BEFFROI_MIGRATIONS_DATABASE_URL` | not set | The same database as the role that owns the tables, which the server of the image plays the migrations as every time it starts. When the role of `DATABASE_URL` is another, the server then grants it, with `beffroi:database:grant`, what the processes serve: that role reads and writes what they serve, and adds to the journal, to the history of claims and to what clients were given without rewriting a row. Not set, the server plays the migrations as the role of `DATABASE_URL` and grants nothing. Read by the entrypoint alone, from the variable or from the file `BEFFROI_MIGRATIONS_DATABASE_URL_FILE` names: [a secret in a file](#a-secret-in-a-file) |
 | `SYMFONY_TRUSTED_PROXIES` | not set | The proxies whose forwarded address and scheme Symfony reads, `framework.trusted_proxies`. The application names none. Behind a proxy that terminates TLS, a deployment names it, and the loopback address the [health check](deployment.md#the-health-check) of the image asks from: without the proxy, every request reads as plain HTTP from the address of the proxy, and without the loopback address the container is unhealthy. Addresses or networks separated by commas, `private_ranges` standing for every private network and the loopback address |
 | `SYMFONY_TRUSTED_HEADERS` | not set | The headers Symfony reads from those proxies, separated by commas. Not set, `x-forwarded-for`, `x-forwarded-port` and `x-forwarded-proto` |
@@ -313,6 +313,19 @@ the same. An envelope sealed by one backend does not open with another.
     ```
 
     Whoever reads the environment of the process holds the master key.
+
+    The key is thirty-two random bytes in base64url, forty-three characters, which the development stack
+    writes without the `=` that would pad them:
+
+    ``` bash
+    head -c 32 /dev/urandom | base64 | tr '+/' '-_' | tr -d '=\n'
+    ```
+
+    The name between the brackets is the one `BEFFROI_KMS_KEY_ID` gives. The key is drawn once, before
+    anything is sealed, and a copy of it is kept somewhere else: lost, it opens nothing it sealed. It
+    needs no directory, which makes it the backend of a deployment that has neither a key management
+    service nor a directory that persists for the key of the file backend. Given as a file,
+    [`BEFFROI_KMS_DSN_FILE`](#a-secret-in-a-file), the DSN stays out of the environment.
 
 === "A file"
 

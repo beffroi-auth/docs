@@ -89,4 +89,14 @@ bin/console beffroi:user:set-password alice
 The subject the clients will know Alice by is generated and stable. You pass `--subject` only when you are
 importing an identity that already has one somewhere else.
 
+`beffroi:user:set-password` asks for the password twice on the terminal, and sets nothing when the two
+differ. Where there is no terminal, in a script or in a shell that has none, `--password-stdin` reads the
+password from the standard input, up to the end of the first line:
+
+``` bash
+printf '%s\n' "$PASSWORD" | bin/console beffroi:user:set-password alice --password-stdin
+```
+
+Without a terminal and without that option, the command sets nothing and names the option.
+
 [:beffroi-arrow-right: Keys, in full](../tenant/keys.md)
