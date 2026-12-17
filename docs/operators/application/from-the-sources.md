@@ -1,6 +1,6 @@
 ---
 title: From the sources
-description: 'The provider run from a working copy of the monorepo where the image cannot run: the PHP it requires, the build, what runs before each start, the PHP settings, the directories that persist, the worker, and FrankenPHP in classic mode.'
+description: 'The provider run from a working copy of the monorepo where the image cannot run: the PHP it requires, the build, what runs before each start, the PHP settings, the directories that persist, the worker, and the server, FrankenPHP in classic mode or PHP-FPM behind a web server.'
 ---
 
 # From the sources
@@ -22,7 +22,7 @@ them step by step.
 | The PHP settings | `10-app.ini` and `20-app.prod.ini` | [The PHP settings](#the-php-settings) |
 | `var/keys` and the directories beside it | Volumes of the Compose file | [The directories that persist](#the-directories-that-persist) |
 | The worker | A second container, restarted by its policy | [The worker](#the-worker), under a supervisor |
-| The HTTP server | FrankenPHP in worker mode, inside the `Caddyfile` of the image | [The server](#the-server) |
+| The HTTP server | FrankenPHP in worker mode, inside the `Caddyfile` of the image | [The server](#the-server): FrankenPHP in classic mode, or PHP-FPM behind a web server |
 | The bounds of a request, the access log, `gpg` | The `Caddyfile` and a wrapper of the image | [What the image has that this does not](#what-the-image-has-that-this-does-not) |
 
 ## What PHP it needs
@@ -280,7 +280,7 @@ Argon2, each checked as [above](#what-php-it-needs).
 thread of FrankenPHP it boots the kernel once and opens the keys of the tenant before the first request,
 and anywhere else it is the runtime of Symfony unchanged. In classic mode:
 
-| | Worker mode, in the image | Classic mode |
+| | Worker mode, in the image | Classic mode, and PHP-FPM |
 |---|---|---|
 | The kernel | Booted once per thread, and kept | Booted at each request |
 | The keys of the tenant | Opened once per thread, before its first request | Opened at each request that needs one, so the key management service is asked at each of those requests |
@@ -294,6 +294,62 @@ a console command one while it runs, and the two commands that run before a star
 request for `/` under a host `SYMFONY_TRUSTED_HOSTS` does not name is answered `400`. The request that says
 the provider serves is the discovery document, `/.well-known/openid-configuration`, under the host of the
 issuer, with `X-Forwarded-Proto: https` from an address `SYMFONY_TRUSTED_PROXIES` names.
+
+### PHP-FPM behind a web server
+
+A web server answers the files of `public/` itself and hands every other request to PHP-FPM, which runs
+`public/index.php`. The kernel, the keys and the connection to PostgreSQL are those of classic mode above:
+built, opened and held for one request. The repository holds no configuration of a web server and none of
+a pool, and five things are the deployment's to set.
+
+**The Argon2 of the PHP of the pool, before anything else.** The PHP of a pool is a build of its own, and
+one whose Argon2 comes from libsodium [cannot hash for the provider](#what-php-it-needs): the pages answer,
+and nobody signs in with a password. The question is asked with the `php` of the same build as the pool.
+No setting and no variable lowers the four lanes the provider asks for, so a build that answers `sodium` is
+replaced by one that does not.
+
+**The front controller.** Every request that names no file of `public/` reaches `public/index.php` with its
+path and its query. Under Apache, one line in a file the deployment adds does it:
+
+``` apacheconf title="public/.htaccess"
+FallbackResource /index.php
+```
+
+The `Authorization` header reaches PHP as the client sent it: the token endpoint reads the secret of a
+client there (RFC 6749 §2.3.1), and the endpoints that take an access token read it there (RFC 6750 §2.1).
+A web server that keeps the header from PHP is told to hand it over, which a request carrying one shows
+before a client meets it.
+
+**The settings a directory can carry.** PHP-FPM reads a `.user.ini` in the directory of the script, for the
+settings PHP lets a directory change. Three of [the settings of the image](#the-php-settings) are of that
+kind:
+
+``` ini title="public/.user.ini"
+session.use_strict_mode = 1
+date.timezone = UTC
+zend.detect_unicode = 0
+```
+
+`expose_php`, the realpath cache and the sizes of OPcache are read from the `php.ini` of the pool alone,
+which is written where the platform lets a deployment write it. The console and the worker read no
+`.user.ini`: their settings are those of `php --ini`.
+
+**The size of the pool.** A child of the pool serves one request at a time and holds one connection to
+PostgreSQL while it does, so `pm.max_children` is the most the server holds. The worker holds one more, a
+console command one while it runs, and a redeployment that runs the old pool beside the new one holds the
+children of both. Under a role the database holds to five connections, a pool of three leaves one to the
+worker and one to a command:
+
+``` ini
+pm.max_children = 3
+```
+
+**Where the log goes.** In production the application writes its log to the standard error of the process,
+`php://stderr` ([the logs](observability.md#the-logs)). In a child of a pool, that stream goes where the
+pool sends it, and PHP-FPM discards it unless the pool sets `catch_workers_output = yes`. Where it is
+discarded, a request that fails leaves no line anywhere: the `500` is all there is to read, and the
+exception is read only by playing the request again in a process whose standard error is at hand. The
+worker and the console are processes of their own, whose standard error is the one of what started them.
 
 ## What the image has that this does not
 
