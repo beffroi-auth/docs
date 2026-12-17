@@ -16,6 +16,10 @@ It runs two ways:
 
 ## With the image alone
 
+Compose on one host is how these pages run the image. An orchestrator or a platform that runs it another
+way gives it what the Compose file does, the directories that persist and the second process first:
+[the image on a platform](../application/on-a-platform.md).
+
 ### The Compose file of the image
 
 The published image, `ghcr.io/beffroi-auth/beffroi`, is deployed by one file,
