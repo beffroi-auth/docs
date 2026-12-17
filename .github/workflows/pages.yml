@@ -4,7 +4,11 @@ name: Pages
 # alias "latest" follows the highest released version, which is what the root of the site redirects to. Pages is
 # configured to deploy from the gh-pages branch, root folder, on the domain doc.beffroi.tech that the CNAME
 # file at the root of gh-pages names: mike writes only the directories of a version and of its aliases, the
-# root redirect and versions.json, so it never touches that file.
+# root redirect and versions.json, so it never touches that file, nor the robots.txt beside it.
+#
+# Search engines index the version that carries "latest" alone, at its addresses under /latest/: its pages
+# name them as canonical, and its sitemap lists them. Every other version asks not to be indexed. When
+# "latest" moves to a new version, the one that carried it before is published again, so that it asks too.
 on:
     push:
         branches:
@@ -88,12 +92,49 @@ jobs:
                     echo "latest=false" >> "$GITHUB_OUTPUT"
                   fi
 
+            # The version that carries "latest" before this run, read from the published versions.json.
+            - name: Which version is the latest one now?
+              id: previous
+              run: |
+                  set -o pipefail
+                  previous=""
+                  if git cat-file -e origin/gh-pages:versions.json 2>/dev/null; then
+                    previous=$(git show origin/gh-pages:versions.json \
+                      | jq -r '.[] | select(.aliases | index("latest")) | .version')
+                  fi
+                  echo "The latest version is '${previous}' before this run."
+                  echo "version=${previous}" >> "$GITHUB_OUTPUT"
+
             - name: Publish this version
               if: steps.newest.outputs.latest == 'false'
+              env:
+                  DOCS_NOINDEX: 'true'
               run: mike deploy --push --update-aliases "${GITHUB_REF_NAME}"
 
             - name: Publish this version as the latest one
               if: steps.newest.outputs.latest == 'true'
+              env:
+                  DOCS_CANONICAL_VERSION: latest
               run: |
                   mike deploy --push --update-aliases "${GITHUB_REF_NAME}" latest
                   mike set-default --push latest
+
+            # Built from its own branch and toolchain, in a worktree of this checkout. A version whose branch no
+            # longer exists keeps what was published.
+            - name: Publish again the version that was the latest one
+              if: >-
+                  steps.newest.outputs.latest == 'true'
+                  && steps.previous.outputs.version != ''
+                  && steps.previous.outputs.version != github.ref_name
+              env:
+                  PREVIOUS: ${{ steps.previous.outputs.version }}
+                  DOCS_NOINDEX: 'true'
+              run: |
+                  if ! git rev-parse --verify --quiet "refs/remotes/origin/${PREVIOUS}" > /dev/null; then
+                    echo "The branch '${PREVIOUS}' no longer exists, its published version is kept as it is."
+                    exit 0
+                  fi
+                  git worktree add --detach "${RUNNER_TEMP}/previous" "origin/${PREVIOUS}"
+                  cd "${RUNNER_TEMP}/previous"
+                  pip install -r requirements.txt
+                  mike deploy --push "${PREVIOUS}"
