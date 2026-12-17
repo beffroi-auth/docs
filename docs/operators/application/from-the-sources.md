@@ -299,8 +299,8 @@ issuer, with `X-Forwarded-Proto: https` from an address `SYMFONY_TRUSTED_PROXIES
 
 A web server answers the files of `public/` itself and hands every other request to PHP-FPM, which runs
 `public/index.php`. The kernel, the keys and the connection to PostgreSQL are those of classic mode above:
-built, opened and held for one request. The repository holds no configuration of a web server and none of
-a pool, and five things are the deployment's to set.
+built, opened and held for one request. The repository holds no configuration of such a web server and none
+of a pool, and five things are the deployment's to set.
 
 **The Argon2 of the PHP of the pool, before anything else.** The PHP of a pool is a build of its own, and
 one whose Argon2 comes from libsodium [cannot hash for the provider](#what-php-it-needs): the pages answer,
@@ -315,7 +315,7 @@ path and its query. Under Apache, one line in a file the deployment adds does it
 FallbackResource /index.php
 ```
 
-The `Authorization` header reaches PHP as the client sent it: the token endpoint reads the secret of a
+The `Authorization` header has to reach PHP as the client sent it: the token endpoint reads the secret of a
 client there (RFC 6749 §2.3.1), and the endpoints that take an access token read it there (RFC 6750 §2.1).
 A web server that keeps the header from PHP is told to hand it over, which a request carrying one shows
 before a client meets it.
