@@ -31,7 +31,8 @@ asynchronously, to four lanes that are queues of the database, `doctrine://defau
 identity model, the pages, the console and the persistence, and a deployment chooses what differs from one
 machine to the next through the environment: the issuer, the database, the key management service, and the
 rest the configuration page lists. It runs on your machine as a development stack, and anywhere else from its
-production image.
+production image. Where no container runs, a deployment does from the sources what the image does:
+[from the sources](../application/from-the-sources.md).
 
 [:beffroi-arrow-right: The application, on your machine and as a deployment](the-standalone-application.md)
 
