@@ -17,6 +17,7 @@ them is its own integration.
 | Database | PostgreSQL, through Doctrine ORM |
 | A key management service | To seal the signing keys and the data keys. A key in a file of its own is the floor where no service is at hand, and holds against a dump of the storage, not against a compromise of the host; Vault, AWS KMS or another provider `symfony/key-management` supports keeps the key off the host |
 | TLS | The provider serves nothing useful over plain HTTP, and the specifications require HTTPS on every endpoint |
+| A directory that persists | The sealed keys of the tenant are files, in `var/keys` of the application, which every process reads and which outlives a restart as the database does. A deployment that loses it has no key left to sign with: [which directories persist](../application/deployment.md#which-directories-persist) |
 
 The image of the application carries the rest: PHP with the extensions the provider needs, and FrankenPHP to
 serve it.
