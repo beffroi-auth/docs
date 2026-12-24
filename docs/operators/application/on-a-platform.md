@@ -15,9 +15,9 @@ The image itself is run unchanged, with its entrypoint and its command.
 
 | What | In `compose.prod.yaml` | Without it |
 |---|---|---|
-| `var/keys`, kept and seen by every process | The volume `keys_data`, mounted on the server and on the worker | The keys of the tenant go with the container: after a restart the JWK Set is empty and the token endpoint answers `500` |
+| `var/keys`, kept and seen by every process | The volume `keys_data`, mounted on the server and on the worker | The keys of the tenant go with the container: in the one that replaces it, the JWK Set is empty, and the token endpoint and the sign-in answer `500` |
 | `var/kms`, under the file backend | The volume `kms_data` | The master key goes with the container, and nothing it sealed opens |
-| `var/share` | The volume `share_data` | The guards against replay and the counts of the limits forget at each restart, and two containers each hold their own |
+| `var/share` | The volume `share_data` | The guards against replay and the counts of the limits forget with each container replaced, and two containers each hold their own |
 | `var/geoip`, `var/webauthn` | A volume each | What they hold is downloaded again |
 | The worker | A second service of the same image, with the same volumes and a restart policy | No act of the journal, no notification, no timed step |
 | PostgreSQL | The service `database` | A database the platform provides |
@@ -35,9 +35,9 @@ database, and is backed up and restored with it.
 !!! danger "A container with nothing mounted on `/app/var/keys`"
 
     The first start works, the keys are drawn, the discovery document answers and a person signs in. The
-    keys are then lost with the container, at the first restart or redeployment: the JWK Set answers
-    `{"keys":[]}`, the token endpoint answers `500`, and no command brings back what they signed or
-    sealed. A platform that gives a container no directory that persists cannot run the provider.
+    keys are then lost with the container, at the first redeployment that replaces it: the JWK Set answers
+    `{"keys":[]}`, the token endpoint and the sign-in answer `500`, and no command brings back what the
+    keys signed or sealed. A platform that gives a container no directory that persists cannot run the provider.
 
 **Then `var/share`**, where the provider remembers the assertions, request objects and DPoP proofs it has
 seen and counts the attempts at a password or a code. **Then `var/kms`**, for a deployment that seals with
@@ -183,8 +183,9 @@ bin/console beffroi:keys:list --check
 `beffroi:user:set-password` asks for the password on the terminal. In a shell that has none, it reads it
 from its standard input, up to the end of the first line, with `--password-stdin`.
 
-Then comes the test that tells a deployment that holds from one that only started: restart the container,
-and read the JWK Set again.
+Then comes the test that tells a deployment that holds from one that only started: redeploy, so that a new
+container replaces the first, and read the JWK Set again. Restarting the same container proves nothing: it
+keeps its files, with or without a volume.
 
 ``` bash
 curl -s https://op.example.com/jwks
