@@ -97,6 +97,6 @@ password from the standard input, up to the end of the first line:
 printf '%s\n' "$PASSWORD" | bin/console beffroi:user:set-password alice --password-stdin
 ```
 
-Without a terminal and without that option, the command sets nothing and names the option.
+With `--no-interaction` and without that option, the command sets nothing and names the option.
 
 [:beffroi-arrow-right: Keys, in full](../tenant/keys.md)
