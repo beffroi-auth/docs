@@ -320,16 +320,17 @@ No setting and no variable lowers the four lanes the provider asks for, so a bui
 replaced by one that does not.
 
 **The front controller.** Every request that names no file of `public/` reaches `public/index.php` with its
-path and its query. Under Apache, one line in a file the deployment adds does it:
+path and its query. Under Apache, a file the deployment adds does it, where `AllowOverride` lets it:
 
 ``` apacheconf title="public/.htaccess"
 FallbackResource /index.php
+CGIPassAuth On
 ```
 
 The `Authorization` header has to reach PHP as the client sent it: the token endpoint reads the secret of a
 client there (RFC 6749 §2.3.1), and the endpoints that take an access token read it there (RFC 6750 §2.1).
-A web server that keeps the header from PHP is told to hand it over, which a request carrying one shows
-before a client meets it.
+Apache keeps the header from PHP-FPM unless `CGIPassAuth On` says otherwise, and the token endpoint then
+answers `401` to a client whose secret is right.
 
 **The settings a directory can carry.** PHP-FPM reads a `.user.ini` in the directory of the script, for the
 settings PHP lets a directory change. Three of [the settings of the image](#the-php-settings) are of that
