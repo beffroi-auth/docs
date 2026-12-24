@@ -65,7 +65,7 @@ php -r 'echo PASSWORD_ARGON2_PROVIDER, PHP_EOL;'
 | `sodium` | `password_hash()` refuses any number of lanes but one, with `ValueError: A thread value other than 1 is not supported by this implementation` |
 
 On a PHP that answers `sodium`, `beffroi:user:set-password` fails, a person who posts a password to the
-login page is answered `500`, and so is a client that authenticates with a secret at the token endpoint.
+login page is answered `500`, and no secret of a client can be hashed.
 The discovery document, the JWK Set and the pages answer all the same, and `beffroi:doctor`, which hashes
 nothing, answers for every point it looks at. The question is asked of each PHP the deployment runs, the
 one that serves requests and the one of the console, before anything else.
