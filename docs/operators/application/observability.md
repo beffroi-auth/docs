@@ -124,6 +124,11 @@ handlers:
 A console command also writes its log lines on its own output, the `event` and `doctrine` channels aside. In
 the development environment every channel but `event` goes to `var/log/dev.log`, from `debug` up.
 
+The standard error of a process is the one of whatever started it: Docker keeps the one of a container of
+the image. Under PHP-FPM, the process that serves a request is a child of a pool, whose standard error
+reaches a log only where the pool catches it:
+[where the log goes](from-the-sources.md#php-fpm-behind-a-web-server).
+
 The records Symfony writes of every request it routes, on the `request` channel, which `main` writes out with
 the first error of the request, keep no value of a ticket or of the confirmation of an address and no value of
 a parameter of the query: each is written `REDACTED`, its name kept. No log line carries the endpoint of a push
