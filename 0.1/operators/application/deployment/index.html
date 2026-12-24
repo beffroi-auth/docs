@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The image, the HTTP server in worker mode and its health check, the worker, the planes, what the processes share, TLS and the host that asks for a client certificate.">
+        <meta name="description" content="The image, the HTTP server in worker mode and its health check, the worker, the connections to PostgreSQL, the planes, what the processes share and which of it persists, TLS and the host that asks for a client certificate.">
       
       
         <meta name="author" content="The Beffroi contributors">
@@ -18,14 +18,14 @@
         <link rel="prev" href="../">
       
       
-        <link rel="next" href="../configuration/">
+        <link rel="next" href="../on-a-platform/">
       
       
         
       
       
       <link rel="icon" href="../../../assets/images/favicon.svg">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../../assets/stylesheets/beffroi.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
   <script>
     window.op=window.op||function(){var n=[];return new Proxy(function(){arguments.length&&n.push([].slice.call(arguments))},{get:function(t,r){return"q"===r?n:function(){n.push([r].concat([].slice.call(arguments)))}} ,has:function(t,r){return"q"===r}}) }();
@@ -83,7 +83,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Beffroi">
   <meta property="og:title" content="Deployment">
-  <meta property="og:description" content="The image, the HTTP server in worker mode and its health check, the worker, the planes, what the processes share, TLS and the host that asks for a client certificate.">
+  <meta property="og:description" content="The image, the HTTP server in worker mode and its health check, the worker, the connections to PostgreSQL, the planes, what the processes share and which of it persists, TLS and the host that asks for a client certificate.">
   <meta property="og:image" content="https://doc.beffroi.tech/latest/assets/images/beffroi-og-image-1200x630.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -2871,6 +2871,8 @@
       
         
       
+        
+      
     
     
     
@@ -3053,6 +3055,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-connections-to-postgresql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The connections to PostgreSQL
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-the-processes-share" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3060,6 +3073,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="What the processes share">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#which-directories-persist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which directories persist
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3128,6 +3158,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../on-a-platform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The image on a platform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -5170,6 +5228,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-connections-to-postgresql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The connections to PostgreSQL
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-the-processes-share" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5177,6 +5246,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="What the processes share">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#which-directories-persist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which directories persist
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -5395,6 +5481,12 @@ Symfony reads its <code>X-Forwarded-Proto</code> from the loopback address: <a h
 <p>Only the server runs Caddy, so a container that runs the worker turns that check off or replaces it. The
 Compose file of the image gives its worker a check of its own, that the consumer is the first process of its
 container.</p>
+<p><strong>The check is run by Docker, and by nothing else unless it is told to.</strong> A platform that probes a container
+its own way sends its own request, and a request for <code>/</code> under a host the site of <code>SERVER_NAME</code> does not
+name, the address of the container for instance, gets the empty <code>200</code> of Caddy whatever the provider
+answers. A probe that says something asks what the check asks: the discovery document, under the host of
+the issuer, with <code>X-Forwarded-Proto: https</code> behind a proxy, from an address <code>SYMFONY_TRUSTED_PROXIES</code> names:
+<a href="../on-a-platform/#what-the-probe-of-the-platform-sees">the image on a platform</a>.</p>
 <h3 id="the-planes">The planes<a class="headerlink" href="#the-planes" title="Link to this section">&para;</a></h3>
 <p>Every route of the provider, the ones <code>config/beffroi/routes.php</code> imports, carries its plane in its name,
 <code>beffroi_protocol_*</code> for what a client or a resource server calls and <code>beffroi_interaction_*</code> for what a browser
@@ -5480,6 +5572,43 @@ messages until a worker consumes them.</p>
 creates as the owner of the tables, no transport creating it. The application requires the transport of no broker, and the image
 carries the PHP extension of none. What fails for good lands in the failure transport, <code>failed</code>, a queue of the
 same table.</p>
+<h2 id="the-connections-to-postgresql">The connections to PostgreSQL<a class="headerlink" href="#the-connections-to-postgresql" title="Link to this section">&para;</a></h2>
+<p>Every process holds its connections for as long as it lives, so a deployment counts them before the
+database refuses one.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>The connections it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The server</td>
+<td>One per thread of its worker, opened as the thread starts: 4 for the site of <code>SERVER_NAME</code> (<code>FRANKENPHP_WORKER_NUM</code>), and 2 for the administration API when the server serves it (<code>FRANKENPHP_ADMINISTRATION_WORKER_NUM</code>), whatever the cores of the host</td>
+</tr>
+<tr>
+<td>The entrypoint of the server</td>
+<td>One at a time, before the threads start, to wait for the database, play the migrations, grant the role and write the tenant</td>
+</tr>
+<tr>
+<td>The worker</td>
+<td>One, for the schedule and the four lanes</td>
+</tr>
+<tr>
+<td>A console command</td>
+<td>One while it runs</td>
+</tr>
+</tbody>
+</table>
+<p>A server that serves the administration API and its worker therefore hold seven at rest, and a deployment
+that starts a new server before it stops the old one holds the connections of both at once.
+<code>max_connections</code> of PostgreSQL, 100 by default and shared by every application of the database, is sized
+on that, and so is the limit a managed database sets on a role. Under such a limit,
+<code>FRANKENPHP_WORKER_NUM</code> is what lowers the share of the server: with <code>2</code>, a server holds two connections.</p>
+<p>A pooler in front of PostgreSQL lowers none of it. The locks of the provider are advisory locks of a
+session, which a pooler keeps in its session mode alone, one connection of the database per connection of a
+thread.</p>
 <h2 id="what-the-processes-share">What the processes share<a class="headerlink" href="#what-the-processes-share" title="Link to this section">&para;</a></h2>
 <p>The server signs with keys the worker rotates, and the worker enriches with databases the console downloads,
 so some state has to be the same for all of them.</p>
@@ -5586,6 +5715,41 @@ data is, bound to that hash: a row moved under another identifier opens as no se
 tied to no server: servers behind one proxy that share the database, the volumes above and the key management
 service each read the sessions the others wrote, and a redeployment that replaces them one at a time signs
 nobody out.</p>
+<h3 id="which-directories-persist">Which directories persist<a class="headerlink" href="#which-directories-persist" title="Link to this section">&para;</a></h3>
+<p>The directories above do not weigh the same. A deployment that cannot keep them all keeps them in this
+order, and one that cannot keep the first does not hold.</p>
+<table>
+<thead>
+<tr>
+<th>Directory</th>
+<th>What a restart without it loses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>var/keys</code></td>
+<td>Every key of the tenant, its pairwise salt and the signatures of its chains. The JWK Set is empty, <code>{"keys":[]}</code>, and the token endpoint answers <code>500</code>. Nothing brings them back: the directory is backed up with the database, and restored with it (<a href="../operating/#what-to-back-up">what to back up</a>)</td>
+</tr>
+<tr>
+<td><code>var/kms</code>, under the file backend</td>
+<td>The master key, without which no sealed key and no data key opens. Another backend keeps nothing there</td>
+</tr>
+<tr>
+<td><code>var/share</code></td>
+<td>The pools of <code>cache.app</code>. The client assertions, the assertions of trusted issuers, the software statements, the request objects and the DPoP proofs already seen are forgotten, so one presented again while it is still valid is taken as new. The counts of the limits on guesses and of the budgets start again, and the keys read from a <code>jwks_uri</code> are read again</td>
+</tr>
+<tr>
+<td><code>var/geoip</code>, <code>var/webauthn</code></td>
+<td>The GeoLite2 databases, the FIDO metadata and the list of passkey providers, until the commands that wrote them write them again (<a href="../operating/#the-data-downloaded">the data downloaded</a>)</td>
+</tr>
+</tbody>
+</table>
+<p><code>/data</code>, where Caddy keeps the certificate it obtains, counts only when Caddy terminates TLS: a container
+that loses it asks the authority again. Behind a proxy that terminates TLS, the site of <code>SERVER_NAME</code> has
+no certificate to keep.</p>
+<p><code>var/keys</code>, <code>var/share</code>, <code>var/geoip</code> and <code>var/webauthn</code> are directories of the application that no
+variable of a container moves, <code>/app/var/&lt;name&gt;</code> in the image, and the directory of the file backend is
+the one its DSN names. What keeps a directory is therefore mounted at that path, on every process.</p>
 <h2 id="tls-and-the-hosts">TLS and the hosts<a class="headerlink" href="#tls-and-the-hosts" title="Link to this section">&para;</a></h2>
 <p>Caddy terminates TLS for the host of <code>SERVER_NAME</code>, unless a proxy in front of the image does
 (<a href="#behind-a-proxy">below</a>), and for the host that asks for a client certificate in every deployment. On these
@@ -5641,6 +5805,10 @@ variable takes when it is not set, the site carries the TLS above, and Caddy ref
 misspelt value, <code>Proxy</code> or an empty one, stops Caddy as it starts without a word in its log, and
 <code>frankenphp adapt --config /etc/frankenphp/Caddyfile</code>, run in the image with the same environment, says why.
 The TLS a client meets on the host of <code>SERVER_NAME</code> is then the one of the proxy.</p>
+<p>A host and a port together are one address as well: <code>SERVER_NAME=op.example.com:8080</code> serves
+<code>http://op.example.com:8080</code>, for a proxy that reaches the container on a port of its own and asks for
+<code>op.example.com</code>. The issuer stays <code>https://op.example.com</code>, the port being the one of the container and
+not one a client sees.</p>
 <p>The scheme and the address of a request are read by Symfony behind the proxies it trusts, and the application
 names none: <code>framework.trusted_proxies</code> reads <code>SYMFONY_TRUSTED_PROXIES</code>. That address is what the load budget
 of an origin is counted under, an IPv6 address by its /64, 2400 requests a minute by default before a <code>429</code>,
@@ -5653,6 +5821,12 @@ served as they came, under the address of the proxy.</p>
 <code>SYMFONY_TRUSTED_HEADERS</code>, when it is set, keeps <code>x-forwarded-proto</code>. Otherwise Symfony reads the check as
 plain HTTP, sends it to HTTPS, and the container is unhealthy. <code>private_ranges</code> holds the loopback address,
 and a deployment that names its proxy by its address adds <code>127.0.0.1</code>.</p>
+<p><strong><code>private_ranges</code> names no public address.</strong> A proxy that reaches the server from public addresses, as the
+load balancer of a platform may, is not one of them: under <code>private_ranges</code> it is a proxy Symfony does not
+trust, and every <code>GET</code> is sent to HTTPS without end. Such a proxy is named by the addresses or the network
+it connects from, beside the loopback address:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>SYMFONY_TRUSTED_PROXIES=127.0.0.1,203.0.113.0/24
+</span></code></pre></div>
 <p>A proxy that names the client in a header Symfony does not read, <code>CF-Connecting-IP</code> behind Cloudflare, has
 Caddy read it, with <code>client_ip_headers</code> and <code>trusted_proxies</code> in <code>CADDY_SERVER_OPTIONS</code>, the options of the one
 <code>servers</code> block the image writes for every listener of its sites, and write it into <code>X-Forwarded-For</code>, with
@@ -5809,7 +5983,7 @@ keeps, the list of compromised passwords and the bridge of mail and SMS, are not
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 26, 2026 11:17:08 UTC">November 26, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 17, 2026 12:53:28 UTC">December 17, 2026</span>
   </span>
 
     
@@ -5864,13 +6038,13 @@ keeps, the list of compromised passwords and the bridge of mail and SMS, are not
         
         
           
-          <a href="../configuration/" class="md-footer__link md-footer__link--next" aria-label="Next: Configuration">
+          <a href="../on-a-platform/" class="md-footer__link md-footer__link--next" aria-label="Next: The image on a platform">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Configuration
+                The image on a platform
               </div>
             </div>
             <div class="md-footer__button md-icon">

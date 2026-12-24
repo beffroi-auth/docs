@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.svg">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../../assets/stylesheets/beffroi.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
   <script>
     window.op=window.op||function(){var n=[];return new Proxy(function(){arguments.length&&n.push([].slice.call(arguments))},{get:function(t,r){return"q"===r?n:function(){n.push([r].concat([].slice.call(arguments)))}} ,has:function(t,r){return"q"===r}}) }();
@@ -2871,6 +2871,8 @@
       
         
       
+        
+      
     
     
     
@@ -2938,6 +2940,34 @@
     
   
     Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../on-a-platform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The image on a platform
   
 
     
@@ -5070,7 +5100,8 @@
 <p>Each example runs the image as it is published, configured by its environment alone, with Docker Compose and
 the Compose file of the image, <a href="../../getting-started/the-standalone-application/#the-compose-file-of-the-image"><code>compose.prod.yaml</code></a>.
 <code>op.example.com</code> stands for the name of the deployment, and every variable it gives the provider is in
-<a href="../configuration/">configuration</a>.</p>
+<a href="../configuration/">configuration</a>. Run without Compose, the image takes the same variables, and from its
+platform what the Compose file gives it: <a href="../on-a-platform/">the image on a platform</a>.</p>
 <h2 id="one-host">One host<a class="headerlink" href="#one-host" title="Link to this section">&para;</a></h2>
 <p><code>compose.prod.yaml</code> is one host: the server and the worker beside PostgreSQL, the lanes in the database, and
 Caddy terminating TLS for a public name, with a certificate it obtains itself. A deployment writes two files
@@ -5175,6 +5206,9 @@ asking for <code>op.example.com</code>. The issuer and <code>SERVER_NAME</code> 
   a proxy on a private network, and a proxy elsewhere is named by its address beside <code>127.0.0.1</code>. Without
   it, every request comes from the proxy and over plain HTTP, the provider sends a <code>GET</code> to HTTPS again and
   again, and the container is unhealthy.</li>
+<li><strong>A proxy on public addresses is not in <code>private_ranges</code>.</strong> The load balancer of a platform may reach the
+  server from a public network, and the variable then names that network:
+  <code>SYMFONY_TRUSTED_PROXIES: 127.0.0.1,203.0.113.0/24</code>.</li>
 <li><strong><code>SYMFONY_TRUSTED_HOSTS</code> refuses with <code>400</code> any other host that reaches Symfony.</strong> Caddy answers a host
   other than <code>op.example.com</code> with an empty <code>200</code> before it does, and the variable is what holds the line under
   <code>SERVER_NAME: ":80"</code>. <code>$$</code> is how a Compose file writes a <code>$</code>.</li>
@@ -5260,7 +5294,7 @@ row as it starts:
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 17, 2026 12:53:28 UTC">December 17, 2026</span>
   </span>
 
     
