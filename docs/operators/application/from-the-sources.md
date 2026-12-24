@@ -37,11 +37,11 @@ is built on PHP 8.5.
 | `pdo_pgsql` | No `composer.json`: it is how Doctrine reaches PostgreSQL, the one database the migrations are written for |
 | `sodium` | The two sodium backends of the [key management service](key-management.md#the-backends) |
 
-The locked packages require a few more, `xml` and `simplexml` among them. Once the dependencies are
+The locked packages require a few more, `xml` and `simplexml` among them. Before the dependencies are
 installed, Composer checks the PHP at hand against all of them:
 
 ``` bash
-composer check-platform-reqs --no-dev
+composer check-platform-reqs --no-dev --lock
 ```
 
 Beside those of the table, the image installs four extensions, which no `composer.json` of the repository
@@ -69,6 +69,16 @@ login page is answered `500`, and so is a client that authenticates with a secre
 The discovery document, the JWK Set and the pages answer all the same, and `beffroi:doctor`, which hashes
 nothing, answers for every point it looks at. The question is asked of each PHP the deployment runs, the
 one that serves requests and the one of the console, before anything else.
+
+**A PHP that answers `sodium` is replaced, as no setting changes its answer.** It was built with neither
+`--with-password-argon2` nor `--with-openssl-argon2`. The official Docker images of PHP, the packages of
+Debian and the `frankenphp` binary all hash on four lanes. That binary carries a PHP of its own, whatever
+the `php` of the machine answers. It is asked the same question, and runs the console too:
+
+``` bash
+frankenphp php-cli -r 'echo PASSWORD_ARGON2_PROVIDER, PHP_EOL;'
+frankenphp php-cli bin/console beffroi:doctor
+```
 
 ## The working copy
 
@@ -173,8 +183,8 @@ opcache.enable_file_override = 1
 opcache.validate_timestamps = 0
 ```
 
-- **`session.use_strict_mode = 1`** has PHP refuse a session identifier it did not issue. It is off in a PHP
-  left to its defaults.
+- **`session.use_strict_mode = 1`** has PHP refuse a session identifier it did not issue. It is off by
+  default up to PHP 8.5.
 - **`expose_php = 0`** keeps the version of PHP out of the answers. A server whose answers carry an
   `X-Powered-By: PHP/<version>` header has not read these settings, which is the quickest way to tell.
 - **`opcache.validate_timestamps = 0`** has PHP read a file once: the files change with a build only, so a
@@ -199,9 +209,10 @@ and the console.
 | `var/geoip`, `var/webauthn` | What the console downloads | Downloaded again by the commands that wrote it |
 
 `var/keys` is backed up with the database and restored with it:
-[what to back up](operating.md#what-to-back-up). The locks of the provider are advisory locks of
-PostgreSQL (`config/packages/lock.yaml`), which the filesystem is not asked for: the directories may be
-mounts of a network filesystem, NFS for instance.
+[what to back up](operating.md#what-to-back-up). The directories may be mounts of a network filesystem, NFS
+for instance, as long as it supports file locks: the provider locks a key file while it writes it, and the
+write fails when the lock does. The locks between processes are advisory locks of PostgreSQL
+(`config/packages/lock.yaml`).
 The user the processes run as writes `var/`, where the build also compiled the container, and reads the
 rest of the working copy.
 
@@ -303,7 +314,7 @@ they did:
 
 | In the image | From the sources |
 |---|---|
-| Caddy bounds a request before PHP reads it: `431` past 16 KiB of request line and headers, `413` past 2 MiB of body | The bounds are those of the server and of the proxy in front, which the deployment sets itself |
+| Caddy bounds a request before PHP reads it: `431` past about 20 KiB of request line and headers, the 16 KiB of `max_header_size` and the margin Go adds, `413` past 2 MiB of body | The bounds are those of the server and of the proxy in front, which the deployment sets itself |
 | The access log of Caddy keeps the name of every parameter of the query and no value, nor the value of a ticket in a path | An access log written by another server or by the proxy keeps them: a `login_hint`, an `id_token_hint`, a request object, a ticket |
 | `gpg`, which encrypts the mail written to a person who gave an OpenPGP key, starts with its `PATH` and its `GNUPGHOME` and nothing else of the environment | The `gpg` of the machine, when it has one, starts with the environment of the provider, its secrets among them |
 | The entrypoint waits for the database, sixty attempts one second apart | The first command that needs the database fails when it does not answer |
