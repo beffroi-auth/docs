@@ -6118,7 +6118,7 @@ act of the person or of the administrator.</p>
 <tr>
 <td><code>DATABASE_URL</code></td>
 <td><code>postgresql://beffroi:beffroi@127.0.0.1:5432/beffroi?serverVersion=16&amp;charset=utf8</code></td>
-<td>The PostgreSQL database, and the role the processes connect to it as. The entrypoint of the image waits for it, and the migrations refuse any other platform</td>
+<td>The PostgreSQL database, and the role the processes connect to it as. The entrypoint of the image waits for it, and the migrations refuse any other platform. <code>serverVersion</code> names the version of the server the deployment connects to: <code>16</code> here and in the Compose file of the image, which runs PostgreSQL 16</td>
 </tr>
 <tr>
 <td><code>BEFFROI_MIGRATIONS_DATABASE_URL</code></td>
@@ -6254,16 +6254,25 @@ the same. An envelope sealed by one backend does not open with another.</p>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">BEFFROI_KMS_KEY_ID</span><span class="o">=</span><span class="s2">"signing"</span>
 </span></code></pre></div>
 <p>Whoever reads the environment of the process holds the master key.</p>
+<p>The key is thirty-two random bytes in base64url, forty-three characters, which the development stack
+writes without the <code>=</code> that would pad them:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>head<span class="w"> </span>-c<span class="w"> </span><span class="m">32</span><span class="w"> </span>/dev/urandom<span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span><span class="s1">'+/'</span><span class="w"> </span><span class="s1">'-_'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>-d<span class="w"> </span><span class="s1">'=\n'</span>
+</span></code></pre></div>
+<p>The name between the brackets is the one <code>BEFFROI_KMS_KEY_ID</code> gives. The key is drawn once, before
+anything is sealed, and a copy of it is kept somewhere else: lost, it opens nothing it sealed. It
+needs no directory, which makes it the backend of a deployment that has neither a key management
+service nor a directory that persists for the key of the file backend. Given as a file,
+<a href="#a-secret-in-a-file"><code>BEFFROI_KMS_DSN_FILE</code></a>, the DSN stays out of the environment.</p>
 </div>
 <div class="tabbed-block">
 <p>The same sodium key read from a file of its own, one per tenant, outside the web root and outside the
 sealed keys: it holds against a dump of the storage, not against a compromise of the host.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">BEFFROI_KMS_DSN</span><span class="o">=</span><span class="s2">"sodium+dir:///app/var/kms?ext=.key"</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">BEFFROI_KMS_KEY_ID</span><span class="o">=</span><span class="s2">"beffroi-{tenant}"</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">BEFFROI_KMS_DSN</span><span class="o">=</span><span class="s2">"sodium+dir:///app/var/kms?ext=.key"</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">BEFFROI_KMS_KEY_ID</span><span class="o">=</span><span class="s2">"beffroi-{tenant}"</span>
 </span></code></pre></div>
 <p>The file of the tenant <code>default</code> is <code>/app/var/kms/beffroi-default.key</code>: thirty-two bytes and nothing else,
 mode <code>0600</code> in a directory <code>0700</code>, which the development stack writes this way when it is missing:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/app/var/kms<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>chmod<span class="w"> </span><span class="m">700</span><span class="w"> </span>/app/var/kms<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>head<span class="w"> </span>-c<span class="w"> </span><span class="m">32</span><span class="w"> </span>/dev/urandom<span class="w"> </span>&gt;<span class="w"> </span>/app/var/kms/beffroi-default.key
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/app/var/kms<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>chmod<span class="w"> </span><span class="m">700</span><span class="w"> </span>/app/var/kms<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>head<span class="w"> </span>-c<span class="w"> </span><span class="m">32</span><span class="w"> </span>/dev/urandom<span class="w"> </span>&gt;<span class="w"> </span>/app/var/kms/beffroi-default.key
 </span></code></pre></div>
 <p>It is the backend of a deployment that has no key management service.
 <a href="../../getting-started/the-standalone-application/#the-compose-file-of-the-image">The Compose file of the image</a>
@@ -6272,8 +6281,8 @@ the same command, run in the image, to draw the key into it once before anything
 </div>
 <div class="tabbed-block">
 <p>The Transit engine wraps the data key of every envelope, and the private key never reaches Vault.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">BEFFROI_KMS_DSN</span><span class="o">=</span><span class="s2">"hashicorp-vault-transit://&lt;token&gt;@&lt;host&gt;:8200"</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">BEFFROI_KMS_KEY_ID</span><span class="o">=</span><span class="s2">"beffroi-{tenant}"</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">BEFFROI_KMS_DSN</span><span class="o">=</span><span class="s2">"hashicorp-vault-transit://&lt;token&gt;@&lt;host&gt;:8200"</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">BEFFROI_KMS_KEY_ID</span><span class="o">=</span><span class="s2">"beffroi-{tenant}"</span>
 </span></code></pre></div>
 <p>The Transit key of a tenant is <code>beffroi-&lt;slug&gt;</code>, of type <code>aes256-gcm96</code> and created with <code>derived=true</code>:
 each data key is wrapped under a context, its reference and its scope, and Vault honours a context on a
@@ -6281,29 +6290,29 @@ derived key only, so the bridge reads the configuration of the key once per proc
 data key under one that is not derived. The development stack also creates it not exportable, with no
 plaintext backup, and refuses its deletion. The token needs four paths and nothing else, <code>transit/encrypt</code>
 for the data key a rewrap towards Vault wraps again:</p>
-<div class="language-hcl highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="err">path</span><span class="w"> </span><span class="s2">"transit/datakey/plaintext/beffroi-*"</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="na">capabilities</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"update"</span><span class="p">]</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="p">}</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="err">path</span><span class="w"> </span><span class="s2">"transit/decrypt/beffroi-*"</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="na">capabilities</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"update"</span><span class="p">]</span>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="p">}</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="err">path</span><span class="w"> </span><span class="s2">"transit/encrypt/beffroi-*"</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span><span class="na">capabilities</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"update"</span><span class="p">]</span>
-</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="p">}</span>
-</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="err">path</span><span class="w"> </span><span class="s2">"transit/keys/beffroi-*"</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span><span class="na">capabilities</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"read"</span><span class="p">]</span>
-</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="p">}</span>
+<div class="language-hcl highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="err">path</span><span class="w"> </span><span class="s2">"transit/datakey/plaintext/beffroi-*"</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="na">capabilities</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"update"</span><span class="p">]</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="p">}</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="err">path</span><span class="w"> </span><span class="s2">"transit/decrypt/beffroi-*"</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="na">capabilities</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"update"</span><span class="p">]</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="p">}</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="err">path</span><span class="w"> </span><span class="s2">"transit/encrypt/beffroi-*"</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span><span class="na">capabilities</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"update"</span><span class="p">]</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="p">}</span>
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="err">path</span><span class="w"> </span><span class="s2">"transit/keys/beffroi-*"</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="w">  </span><span class="na">capabilities</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"read"</span><span class="p">]</span>
+</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="p">}</span>
 </span></code></pre></div>
 <p>The Vault of the development stack is a dev server answering over plain HTTP, which its DSN says with
 <code>?scheme=http</code>.</p>
 </div>
 <div class="tabbed-block">
 <p>A symmetric key of the account wraps the data key of every envelope.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">BEFFROI_KMS_DSN</span><span class="o">=</span><span class="s2">"aws-kms://default?region=&lt;region&gt;"</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">BEFFROI_KMS_KEY_ID</span><span class="o">=</span><span class="s2">"alias/beffroi-{tenant}"</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">BEFFROI_KMS_DSN</span><span class="o">=</span><span class="s2">"aws-kms://default?region=&lt;region&gt;"</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nv">BEFFROI_KMS_KEY_ID</span><span class="o">=</span><span class="s2">"alias/beffroi-{tenant}"</span>
 </span></code></pre></div>
 <p>The credentials come from the DSN or from the provider chain of async-aws, and any host other than
 <code>default</code> in the DSN is a custom endpoint. The key of a tenant is a <code>SYMMETRIC_DEFAULT</code> key for
@@ -6384,7 +6393,7 @@ reads none of them.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 22:02:25 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 17, 2026 12:59:32 UTC">December 17, 2026</span>
   </span>
 
     
