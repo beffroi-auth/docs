@@ -11,10 +11,12 @@ needs PostgreSQL, which holds the lanes of Messenger as well as the model, and a
 
 ## The image
 
-`apps/beffroi/Dockerfile` builds on `dunglas/frankenphp:1.14.0-php8.5-trixie` and adds the extensions the
-provider needs, `apcu`, `intl`, `opcache`, `zip`, `pdo_pgsql`, `gmp`, `sodium` and `uuid`, and the program
-`gpg`, which encrypts the mail written to a person who gave an OpenPGP key. Its build context is the root of
-the monorepo, because the application installs the packages beside it through path repositories.
+`apps/beffroi/Dockerfile` builds on `dunglas/frankenphp:1.14.2-php8.5-trixie` and adds eight extensions,
+`apcu`, `intl`, `opcache`, `zip`, `pdo_pgsql`, `gmp`, `sodium` and `uuid`, and the program `gpg`, which
+encrypts the mail written to a person who gave an OpenPGP key. The application does not require all eight:
+[what PHP it needs](from-the-sources.md#what-php-it-needs) says which it asks for, and that it runs without
+`uuid`. The build context of the image is the root of the monorepo, because the application installs the
+packages beside it through path repositories.
 
 | Stage | What it is |
 |---|---|
