@@ -20,7 +20,7 @@ bin/console beffroi:user:set-password alice
 
 With `--password-stdin`, the command reads the password from the standard input, up to the end of its first
 line, for a provisioning script. A password is never an argument nor an option, which a shell would keep in its
-history, and a command run without a terminal and without `--password-stdin` is refused. The command replaces a
+history, and a command run with `--no-interaction` and without `--password-stdin` is refused. The command replaces a
 password the person already holds, and ends none of their sessions.
 
 A person replaces their own on [the password page of their

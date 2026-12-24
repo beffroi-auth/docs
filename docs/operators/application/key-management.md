@@ -99,6 +99,7 @@ development stack of the project does, AWS through Floci, an AWS emulator, and a
 
     A sodium key written in the DSN itself, which is what the development stack provisions. Whoever reads the
     environment of the process holds the master key.
+    [Configuration](configuration.md#the-key-management-service) says how the key is drawn and written.
 
     ``` dotenv
     BEFFROI_KMS_DSN="sodium://?keys[signing]=<32 bytes, base64url>"
