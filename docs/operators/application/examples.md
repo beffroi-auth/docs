@@ -8,7 +8,8 @@ description: 'Whole deployments of the image written with its variables alone: o
 Each example runs the image as it is published, configured by its environment alone, with Docker Compose and
 the Compose file of the image, [`compose.prod.yaml`](../getting-started/the-standalone-application.md#the-compose-file-of-the-image).
 `op.example.com` stands for the name of the deployment, and every variable it gives the provider is in
-[configuration](configuration.md).
+[configuration](configuration.md). Run without Compose, the image takes the same variables, and from its
+platform what the Compose file gives it: [the image on a platform](on-a-platform.md).
 
 ## One host
 
@@ -135,6 +136,9 @@ services:
   a proxy on a private network, and a proxy elsewhere is named by its address beside `127.0.0.1`. Without
   it, every request comes from the proxy and over plain HTTP, the provider sends a `GET` to HTTPS again and
   again, and the container is unhealthy.
+- **A proxy on public addresses is not in `private_ranges`.** The load balancer of a platform may reach the
+  server from a public network, and the variable then names that network:
+  `SYMFONY_TRUSTED_PROXIES: 127.0.0.1,203.0.113.0/24`.
 - **`SYMFONY_TRUSTED_HOSTS` refuses with `400` any other host that reaches Symfony.** Caddy answers a host
   other than `op.example.com` with an empty `200` before it does, and the variable is what holds the line under
   `SERVER_NAME: ":80"`. `$$` is how a Compose file writes a `$`.

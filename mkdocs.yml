@@ -328,6 +328,7 @@ nav:
       - The application:
           - operators/application/index.md
           - operators/application/deployment.md
+          - operators/application/on-a-platform.md
           - operators/application/configuration.md
           - operators/application/examples.md
           - operators/application/configuration-tree.md

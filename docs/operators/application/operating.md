@@ -139,6 +139,11 @@ them on another schedule, so the last point holds on a deployment of the image; 
 application that did either would keep a provider that works and logout tokens a client may refuse when they
 arrive late, after a rotation or after the client restarts, which nothing else shows.
 
+**The doctor answers for those five points, and for nothing else.** None of them reads the lanes, and a
+chain that holds no row yet is not late: a deployment whose worker has never run, its acts waiting in their
+lane and its journal empty, is answered for on all five. `beffroi:statistics` gives the messages waiting in
+each lane, and a number that only grows there is a worker that does not consume.
+
 **A chain that does not follow is seen, and a person decides.** A row of the journal, of the history of claims
 or of what clients were given that was changed, added or removed in the database is seen by its position, never
 by what it holds. The doctor reads, at each check, the signature beside the keys, the row it signs, the first

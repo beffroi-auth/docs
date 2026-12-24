@@ -30,6 +30,7 @@ machine to the next through its environment.
 | Page | What it covers |
 |---|---|
 | [Deployment](deployment.md) | The image, FrankenPHP in worker mode, and the planes |
+| [The image on a platform](on-a-platform.md) | What the image needs where Compose does not run it: the directories that persist, the worker, the proxy, the probe |
 | [Configuration](configuration.md) | The environment the application reads, and what each variable decides |
 | [Examples](examples.md) | Whole deployments written with those variables: one host, behind a proxy, lists in JSON |
 | [Console commands](console-commands.md) | Tenant, users, groups, clients, keys, data keys, SAML metadata, FIDO metadata |

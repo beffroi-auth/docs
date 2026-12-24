@@ -1,6 +1,6 @@
 ---
 title: Deployment
-description: The image, the HTTP server in worker mode and its health check, the worker, the planes, what the processes share, TLS and the host that asks for a client certificate.
+description: The image, the HTTP server in worker mode and its health check, the worker, the connections to PostgreSQL, the planes, what the processes share and which of it persists, TLS and the host that asks for a client certificate.
 ---
 
 # Deployment
@@ -122,6 +122,13 @@ Only the server runs Caddy, so a container that runs the worker turns that check
 Compose file of the image gives its worker a check of its own, that the consumer is the first process of its
 container.
 
+**The check is run by Docker, and by nothing else unless it is told to.** A platform that probes a container
+its own way sends its own request, and a request for `/` under a host the site of `SERVER_NAME` does not
+name, the address of the container for instance, gets the empty `200` of Caddy whatever the provider
+answers. A probe that says something asks what the check asks: the discovery document, under the host of
+the issuer, with `X-Forwarded-Proto: https` behind a proxy, from an address `SYMFONY_TRUSTED_PROXIES` names:
+[the image on a platform](on-a-platform.md#what-the-probe-of-the-platform-sees).
+
 ### The planes
 
 Every route of the provider, the ones `config/beffroi/routes.php` imports, carries its plane in its name,
@@ -176,6 +183,28 @@ creates as the owner of the tables, no transport creating it. The application re
 carries the PHP extension of none. What fails for good lands in the failure transport, `failed`, a queue of the
 same table.
 
+## The connections to PostgreSQL
+
+Every process holds its connections for as long as it lives, so a deployment counts them before the
+database refuses one.
+
+| What | The connections it holds |
+|---|---|
+| The server | One per thread of its worker, opened as the thread starts: 4 for the site of `SERVER_NAME` (`FRANKENPHP_WORKER_NUM`), and 2 for the administration API when the server serves it (`FRANKENPHP_ADMINISTRATION_WORKER_NUM`), whatever the cores of the host |
+| The entrypoint of the server | One at a time, before the threads start, to wait for the database, play the migrations, grant the role and write the tenant |
+| The worker | One, for the schedule and the four lanes |
+| A console command | One while it runs |
+
+A server that serves the administration API and its worker therefore hold seven at rest, and a deployment
+that starts a new server before it stops the old one holds the connections of both at once.
+`max_connections` of PostgreSQL, 100 by default and shared by every application of the database, is sized
+on that, and so is the limit a managed database sets on a role. Under such a limit,
+`FRANKENPHP_WORKER_NUM` is what lowers the share of the server: with `2`, a server holds two connections.
+
+A pooler in front of PostgreSQL lowers none of it. The locks of the provider are advisory locks of a
+session, which a pooler keeps in its session mode alone, one connection of the database per connection of a
+thread.
+
 ## What the processes share
 
 The server signs with keys the worker rotates, and the worker enriches with databases the console downloads,
@@ -228,6 +257,26 @@ data is, bound to that hash: a row moved under another identifier opens as no se
 tied to no server: servers behind one proxy that share the database, the volumes above and the key management
 service each read the sessions the others wrote, and a redeployment that replaces them one at a time signs
 nobody out.
+
+### Which directories persist
+
+The directories above do not weigh the same. A deployment that cannot keep them all keeps them in this
+order, and one that cannot keep the first does not hold.
+
+| Directory | What a restart without it loses |
+|---|---|
+| `var/keys` | Every key of the tenant, its pairwise salt and the signatures of its chains. The JWK Set is empty, `{"keys":[]}`, and the token endpoint answers `500`. Nothing brings them back: the directory is backed up with the database, and restored with it ([what to back up](operating.md#what-to-back-up)) |
+| `var/kms`, under the file backend | The master key, without which no sealed key and no data key opens. Another backend keeps nothing there |
+| `var/share` | The pools of `cache.app`. The client assertions, the assertions of trusted issuers, the software statements, the request objects and the DPoP proofs already seen are forgotten, so one presented again while it is still valid is taken as new. The counts of the limits on guesses and of the budgets start again, and the keys read from a `jwks_uri` are read again |
+| `var/geoip`, `var/webauthn` | The GeoLite2 databases, the FIDO metadata and the list of passkey providers, until the commands that wrote them write them again ([the data downloaded](operating.md#the-data-downloaded)) |
+
+`/data`, where Caddy keeps the certificate it obtains, counts only when Caddy terminates TLS: a container
+that loses it asks the authority again. Behind a proxy that terminates TLS, the site of `SERVER_NAME` has
+no certificate to keep.
+
+`var/keys`, `var/share`, `var/geoip` and `var/webauthn` are directories of the application that no
+variable of a container moves, `/app/var/<name>` in the image, and the directory of the file backend is
+the one its DSN names. What keeps a directory is therefore mounted at that path, on every process.
 
 ## TLS and the hosts
 
@@ -292,6 +341,11 @@ misspelt value, `Proxy` or an empty one, stops Caddy as it starts without a word
 `frankenphp adapt --config /etc/frankenphp/Caddyfile`, run in the image with the same environment, says why.
 The TLS a client meets on the host of `SERVER_NAME` is then the one of the proxy.
 
+A host and a port together are one address as well: `SERVER_NAME=op.example.com:8080` serves
+`http://op.example.com:8080`, for a proxy that reaches the container on a port of its own and asks for
+`op.example.com`. The issuer stays `https://op.example.com`, the port being the one of the container and
+not one a client sees.
+
 The scheme and the address of a request are read by Symfony behind the proxies it trusts, and the application
 names none: `framework.trusted_proxies` reads `SYMFONY_TRUSTED_PROXIES`. That address is what the load budget
 of an origin is counted under, an IPv6 address by its /64, 2400 requests a minute by default before a `429`,
@@ -305,6 +359,15 @@ served as they came, under the address of the proxy.
 `SYMFONY_TRUSTED_HEADERS`, when it is set, keeps `x-forwarded-proto`. Otherwise Symfony reads the check as
 plain HTTP, sends it to HTTPS, and the container is unhealthy. `private_ranges` holds the loopback address,
 and a deployment that names its proxy by its address adds `127.0.0.1`.
+
+**`private_ranges` names no public address.** A proxy that reaches the server from public addresses, as the
+load balancer of a platform may, is not one of them: under `private_ranges` it is a proxy Symfony does not
+trust, and every `GET` is sent to HTTPS without end. Such a proxy is named by the addresses or the network
+it connects from, beside the loopback address:
+
+``` dotenv
+SYMFONY_TRUSTED_PROXIES=127.0.0.1,203.0.113.0/24
+```
 
 A proxy that names the client in a header Symfony does not read, `CF-Connecting-IP` behind Cloudflare, has
 Caddy read it, with `client_ip_headers` and `trusted_proxies` in `CADDY_SERVER_OPTIONS`, the options of the one
