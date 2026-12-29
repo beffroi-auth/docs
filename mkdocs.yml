@@ -331,6 +331,7 @@ nav:
           - operators/application/on-a-platform.md
           - operators/application/configuration.md
           - operators/application/examples.md
+          - operators/application/from-the-sources.md
           - operators/application/configuration-tree.md
           - operators/application/routes-and-planes.md
           - operators/application/persistence.md
