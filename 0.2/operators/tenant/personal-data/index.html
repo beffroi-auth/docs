@@ -3808,6 +3808,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#upgrading-from-011-or-earlier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrading from 0.1.1 or earlier
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#destroying-them" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5538,6 +5549,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#upgrading-from-011-or-earlier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrading from 0.1.1 or earlier
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#destroying-them" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5819,6 +5841,10 @@ never opens a key. A tenant that holds none has sealed nothing yet, and the comm
 <td><code>--accept-unbound</code></td>
 <td>Move as well the keys wrapped under no context, which open nothing until they are wrapped again under their reference and their scope</td>
 </tr>
+<tr>
+<td><code>--accept-v1-bindings</code></td>
+<td>Move as well the keys bound by Beffroi 0.1.1 or earlier, which open nothing until they are bound again: <a href="#upgrading-from-011-or-earlier">the step of an upgrade</a></td>
+</tr>
 </tbody>
 </table>
 <p>The master key is not asked for: it is the one <code>BEFFROI_KMS_KEY_ID</code> resolves for the slug of the tenant, so an
@@ -5849,8 +5875,45 @@ rewraps them: a key sealed by another service is replaced by a <a href="../keys/
 <p>While <code>BEFFROI_DATA_KEY_SECRETS</code> is not set, the secret of the kernel, <code>APP_SECRET</code>, binds them alone, and it
 is replaced the same way: its new value first in that variable and its previous value second. Changed alone,
 it leaves every value sealed under a data key unreadable, and no lookup by a blind index works.</p>
+<h2 id="upgrading-from-011-or-earlier">Upgrading from 0.1.1 or earlier<a class="headerlink" href="#upgrading-from-011-or-earlier" title="Link to this section">&para;</a></h2>
+<p>Beffroi 0.1.1 and earlier bind the data keys in a form that later versions refuse. On a database they wrote, the
+server of this version plays its migrations, then stops on <code>Decryption failed.</code> until the keys are bound again:</p>
+<ol>
+<li>Stop every process of the earlier version, the server and the workers.</li>
+<li>Back up the database. Once it is migrated and its keys are bound again, the earlier version no longer reads
+   it, and going back takes this backup.</li>
+<li>
+<p>Play the migrations with the new version, before any other command of it:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>bin/console<span class="w"> </span>doctrine:migrations:migrate<span class="w"> </span>--no-interaction<span class="w"> </span>--all-or-nothing
+</span></code></pre></div>
+<p>When the processes connect as another role than the one that owns the tables, the owner plays them, then
+grants that role (<a href="../../application/from-the-sources/#before-each-start">the migrations by hand</a>).</p>
+</li>
+<li>
+<p>Bind the keys again, <code>--to</code> naming the client that already wraps them, <code>op</code> unless a rewrap moved them, which
+   <code>beffroi:data-keys:list</code> says:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>bin/console<span class="w"> </span>beffroi:data-keys:rewrap<span class="w"> </span>--to<span class="o">=</span>op<span class="w"> </span>--accept-v1-bindings
+</span></code></pre></div>
+<p>When both clients hold keys, run it once for each, with <code>--from</code> and <code>--to</code> naming the same one.</p>
+</li>
+<li>
+<p>Start the server and the workers once the command has left no key behind.</p>
+</li>
+</ol>
+<p>Each database takes the step once, and every ciphertext stays as it is. A database whose keys 0.1.2 bound again,
+or created by 0.1.2 or later, does not need it.</p>
+<div class="admonition danger">
+<p class="admonition-title">The migrations come first</p>
+<p>The command writes its act to the journal in the form of this version. Run before the migrations, it leaves
+a row they refuse, and the way out is the backup.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Only on a database nobody else may have written to</p>
+<p>The binding is what refuses a key that somebody who can write the database planted there. This run binds
+such a row again with the others. If the database may have been written to, run it on a copy you trust.</p>
+</div>
 <h2 id="destroying-them">Destroying them<a class="headerlink" href="#destroying-them" title="Link to this section">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>bin/console<span class="w"> </span>beffroi:data-keys:destroy<span class="w"> </span>example
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>bin/console<span class="w"> </span>beffroi:data-keys:destroy<span class="w"> </span>example
 </span></code></pre></div>
 <p>The command erases every data key of the tenant, the index key included, and the slug has to be typed back:
 without it, or with another one, it says how many keys over which scopes it would erase, and erases nothing. There
@@ -5925,7 +5988,7 @@ says so.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 16:32:18 UTC">November 29, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 29, 2026 16:08:02 UTC">December 29, 2026</span>
   </span>
 
     

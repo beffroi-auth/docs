@@ -5738,7 +5738,8 @@ by the master key of the tenant.</p>
 </table>
 <p>The clients of this application are <code>op</code>, which every key of the tenant is sealed with, and <code>second</code>, which is
 built from <code>BEFFROI_KMS_DSN_SECOND</code> when that variable names one. Nothing schedules a rewrap: a person asks
-for it.</p>
+for it. An upgrade from Beffroi 0.1.1 or earlier takes one run of it, after the
+migrations and before the new version serves: <a href="../../tenant/personal-data/#upgrading-from-011-or-earlier">the steps</a>.</p>
 <p>The data keys are bound under <code>APP_SECRET</code> as long as <code>BEFFROI_DATA_KEY_SECRETS</code> is not set. A new value
 replaces it in the three steps of
 <a href="../../tenant/personal-data/#rotating-the-secret-that-binds-them">personal data</a>, given to every process:</p>
@@ -5937,7 +5938,7 @@ again by the commands that wrote them.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 17, 2026 12:53:28 UTC">December 17, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 29, 2026 16:08:02 UTC">December 29, 2026</span>
   </span>
 
     
