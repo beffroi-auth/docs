@@ -2873,6 +2873,8 @@
       
         
       
+        
+      
     
     
     
@@ -3024,6 +3026,34 @@
     
   
     Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../from-the-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From the sources
   
 
     
@@ -5498,8 +5528,7 @@ half sealed by the <a href="../key-management/">key management service</a>.</p>
 them to Doctrine Migrations. They are played with:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>bin/console<span class="w"> </span>doctrine:migrations:migrate
 </span></code></pre></div>
-<p><strong>They are written for PostgreSQL</strong>, and each one stops on another platform with <code>This migration is written
-for PostgreSQL.</code> The server of the image plays them each time it starts, as <a href="#the-role-the-processes-connect-as">the role that owns the
+<p><strong>They are written for PostgreSQL</strong>, and each one stops on another platform with <code>This migration is written for PostgreSQL.</code> The server of the image plays them each time it starts, as <a href="#the-role-the-processes-connect-as">the role that owns the
 tables</a>.</p>
 <p><strong>A migration that seals columns says two things before it runs.</strong> It refuses a table that holds rows,
 naming the table and the count: a sealed column is binary and refuses a null, and nothing puts a value in

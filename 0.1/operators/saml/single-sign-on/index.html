@@ -2871,6 +2871,8 @@
       
         
       
+        
+      
     
     
     
@@ -3022,6 +3024,34 @@
     
   
     Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../application/from-the-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From the sources
   
 
     
@@ -5287,8 +5317,7 @@ computed with (OIDC Core §8.1), sealed by the key management service. So:</p>
 <h2 id="the-page-that-posts-it">The page that posts it<a class="headerlink" href="#the-page-that-posts-it" title="Link to this section">&para;</a></h2>
 <p>The browser carries the response with a page that posts a form to the assertion consumer service: every
 name and value escaped for an HTML attribute, a one-line script that submits it and that its
-<code>Content-Security-Policy</code> allows by its hash and allows nothing else, <code>default-src 'none'</code>, <code>base-uri
-'none'</code> and <code>frame-ancestors 'none'</code>, a button inside <code>noscript</code> for a browser without scripts, and
+<code>Content-Security-Policy</code> allows by its hash and allows nothing else, <code>default-src 'none'</code>, <code>base-uri 'none'</code> and <code>frame-ancestors 'none'</code>, a button inside <code>noscript</code> for a browser without scripts, and
 <code>Cache-Control: no-cache, no-store</code>.</p>
 <p>That page names no <code>form-action</code>. A browser checks that directive over every redirection a submission
 follows, and an assertion consumer service answers the post by sending the browser on to wherever its

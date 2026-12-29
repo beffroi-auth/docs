@@ -3044,6 +3044,8 @@
       
         
       
+        
+      
     
     
     
@@ -3195,6 +3197,34 @@
     
   
     Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../operators/application/from-the-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From the sources
   
 
     
@@ -5371,8 +5401,7 @@ when the client registered <code>frontchannel_logout_session_required: true</cod
 two conditional.</p>
 <p><strong>The page loads nothing but those frames.</strong> Its <code>Content-Security-Policy</code> is <code>default-src 'none'</code>, with the
 origins of the frames in <code>frame-src</code>, the one script of the page named by its hash in <code>script-src</code>, and
-<code>form-action 'none'</code>, <code>base-uri 'none'</code> and <code>frame-ancestors 'none'</code>. It is served with <code>Cache-Control:
-no-store</code>. The script moves the browser on once every frame has loaded or failed, and after three seconds at
+<code>form-action 'none'</code>, <code>base-uri 'none'</code> and <code>frame-ancestors 'none'</code>. It is served with <code>Cache-Control: no-store</code>. The script moves the browser on once every frame has loaded or failed, and after three seconds at
 the latest, since a logout has to end even when a client never answers; a browser that runs no script is
 moved on after the same three seconds. With nowhere to go, the page has no script and says the browser may be
 closed.</p>

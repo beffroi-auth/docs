@@ -2966,6 +2966,8 @@
       
         
       
+        
+      
     
     
     
@@ -3117,6 +3119,34 @@
     
   
     Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../application/from-the-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From the sources
   
 
     
@@ -5139,7 +5169,8 @@ property of the deployment. The command writes the row that matches what the var
 </span></code></pre></div>
 <p>It writes what the variables say of the tenant, its name, its look, the claims its people may change of
 themselves and the classes it answers with, and prints the tenant it synchronised. The image runs it when its
-server starts, right after the migrations; an application run otherwise runs it on every deployment, and after
+server starts, right after the migrations; an application run otherwise, <a href="../../application/from-the-sources/#before-each-start">from the
+sources</a>, runs it on every deployment, and after
 a change of one of those variables. The issuer is the one thing it never changes: every
 token a tenant issued names it, so an environment that gives a tenant another issuer is refused, by this
 command and by the provider, which serves nothing while its row and its environment disagree. Another issuer

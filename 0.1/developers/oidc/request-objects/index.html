@@ -2999,6 +2999,8 @@
       
         
       
+        
+      
     
     
     
@@ -3150,6 +3152,34 @@
     
   
     Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../operators/application/from-the-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From the sources
   
 
     
@@ -5370,8 +5400,7 @@ be. The hash in the fragment is not compared with it.</p>
 <h2 id="an-encrypted-object">An encrypted object<a class="headerlink" href="#an-encrypted-object" title="Link to this section">&para;</a></h2>
 <p>A client may encrypt its object to a key the tenant publishes for encryption (RFC 9101 §6.1), the object
 signed first and then encrypted, which is what <code>request</code> and <code>request_uri</code> carry. The JWE names the key it
-was encrypted to in its <code>kid</code>, among the keys of the <a href="../discovery-and-jwks/">JWK Set</a> of the tenant with <code>use:
-enc</code>, its <code>alg</code> is the algorithm of that key, and its <code>alg</code> and <code>enc</code> are among those the provider is wired
+was encrypted to in its <code>kid</code>, among the keys of the <a href="../discovery-and-jwks/">JWK Set</a> of the tenant with <code>use: enc</code>, its <code>alg</code> is the algorithm of that key, and its <code>alg</code> and <code>enc</code> are among those the provider is wired
 with, which the discovery document announces in <code>request_object_encryption_alg_values_supported</code>,
 <code>ECDH-ES+A256KW</code> and <code>RSA-OAEP-256</code>, and <code>request_object_encryption_enc_values_supported</code>, <code>A256GCM</code>. A JWE that
 names no key, a key that signs or a key that has retired is refused.</p>
