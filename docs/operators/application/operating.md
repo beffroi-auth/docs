@@ -105,7 +105,8 @@ by the master key of the tenant.
 
 The clients of this application are `op`, which every key of the tenant is sealed with, and `second`, which is
 built from `BEFFROI_KMS_DSN_SECOND` when that variable names one. Nothing schedules a rewrap: a person asks
-for it.
+for it. An upgrade from Beffroi 0.1.1 or earlier takes one run of it before the new version serves:
+[the steps](../tenant/personal-data.md#upgrading-from-011-or-earlier).
 
 The data keys are bound under `APP_SECRET` as long as `BEFFROI_DATA_KEY_SECRETS` is not set. A new value
 replaces it in the three steps of
