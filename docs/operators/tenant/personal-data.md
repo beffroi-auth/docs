@@ -141,6 +141,7 @@ bin/console beffroi:data-keys:rewrap --to=second
 | `--from` | Move only the keys that client wraps; all of them when it is left out |
 | `--dry-run` | List what would move, and write nothing |
 | `--accept-unbound` | Move as well the keys wrapped under no context, which open nothing until they are wrapped again under their reference and their scope |
+| `--accept-v1-bindings` | Move as well the keys bound by Beffroi 0.1.1 or earlier, which open nothing until they are bound again: [the step of an upgrade](#upgrading-from-011-or-earlier) |
 
 The master key is not asked for: it is the one `BEFFROI_KMS_KEY_ID` resolves for the slug of the tenant, so an
 operator cannot type the master key of another tenant. No sealed value is read and none is rewritten, every
@@ -175,6 +176,47 @@ BEFFROI_DATA_KEY_SECRETS='["<the new secret>","<the old secret>"]'
 While `BEFFROI_DATA_KEY_SECRETS` is not set, the secret of the kernel, `APP_SECRET`, binds them alone, and it
 is replaced the same way: its new value first in that variable and its previous value second. Changed alone,
 it leaves every value sealed under a data key unreadable, and no lookup by a blind index works.
+
+## Upgrading from 0.1.1 or earlier
+
+Beffroi 0.1.1 and earlier bind the data keys in a form that later versions refuse. On a database they wrote, the
+server of this version plays its migrations, then stops on `Decryption failed.` until the keys are bound again:
+
+1. Stop every process of the earlier version, the server and the workers.
+2. Back up the database. Once it is migrated and its keys are bound again, the earlier version no longer reads
+   it, and going back takes this backup.
+3. Play the migrations with the new version, before any other command of it:
+
+    ``` bash
+    bin/console doctrine:migrations:migrate --no-interaction --all-or-nothing
+    ```
+
+    When the processes connect as another role than the one that owns the tables, the owner plays them, then
+    grants that role ([the migrations by hand](../application/from-the-sources.md#before-each-start)).
+
+4. Bind the keys again, `--to` naming the client that already wraps them, `op` unless a rewrap moved them, which
+   `beffroi:data-keys:list` says:
+
+    ``` bash
+    bin/console beffroi:data-keys:rewrap --to=op --accept-v1-bindings
+    ```
+
+    When both clients hold keys, run it once for each, with `--from` and `--to` naming the same one.
+
+5. Start the server and the workers once the command has left no key behind.
+
+Each database takes the step once, and every ciphertext stays as it is. A database whose keys 0.1.2 bound again,
+or created by 0.1.2 or later, does not need it.
+
+!!! danger "The migrations come first"
+
+    The command writes its act to the journal in the form of this version. Run before the migrations, it leaves
+    a row they refuse, and the way out is the backup.
+
+!!! warning "Only on a database nobody else may have written to"
+
+    The binding is what refuses a key that somebody who can write the database planted there. This run binds
+    such a row again with the others. If the database may have been written to, run it on a copy you trust.
 
 ## Destroying them
 
