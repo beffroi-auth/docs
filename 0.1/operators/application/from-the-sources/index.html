@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The provider run from a working copy of the monorepo where the image cannot run: the PHP it requires, the build, what runs before each start, the PHP settings, the directories that persist, the worker, and FrankenPHP in classic mode.">
+        <meta name="description" content="The provider run from a working copy of the monorepo where the image cannot run: the PHP it requires, the build, what runs before each start, the PHP settings, the directories that persist, the worker, and the server, FrankenPHP in classic mode or PHP-FPM behind a web server.">
       
       
         <meta name="author" content="The Beffroi contributors">
@@ -83,7 +83,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Beffroi">
   <meta property="og:title" content="From the sources">
-  <meta property="og:description" content="The provider run from a working copy of the monorepo where the image cannot run: the PHP it requires, the build, what runs before each start, the PHP settings, the directories that persist, the worker, and FrankenPHP in classic mode.">
+  <meta property="og:description" content="The provider run from a working copy of the monorepo where the image cannot run: the PHP it requires, the build, what runs before each start, the PHP settings, the directories that persist, the worker, and the server, FrankenPHP in classic mode or PHP-FPM behind a web server.">
   <meta property="og:image" content="https://doc.beffroi.tech/latest/assets/images/beffroi-og-image-1200x630.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -3229,6 +3229,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#php-fpm-behind-a-web-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PHP-FPM behind a web server
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5306,6 +5317,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#php-fpm-behind-a-web-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PHP-FPM behind a web server
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5408,7 +5430,7 @@ them step by step.</p>
 <tr>
 <td>The HTTP server</td>
 <td>FrankenPHP in worker mode, inside the <code>Caddyfile</code> of the image</td>
-<td><a href="#the-server">The server</a></td>
+<td><a href="#the-server">The server</a>: FrankenPHP in classic mode, or PHP-FPM behind a web server</td>
 </tr>
 <tr>
 <td>The bounds of a request, the access log, <code>gpg</code></td>
@@ -5720,7 +5742,7 @@ and anywhere else it is the runtime of Symfony unchanged. In classic mode:</p>
 <tr>
 <th></th>
 <th>Worker mode, in the image</th>
-<th>Classic mode</th>
+<th>Classic mode, and PHP-FPM</th>
 </tr>
 </thead>
 <tbody>
@@ -5752,6 +5774,48 @@ a console command one while it runs, and the two commands that run before a star
 request for <code>/</code> under a host <code>SYMFONY_TRUSTED_HOSTS</code> does not name is answered <code>400</code>. The request that says
 the provider serves is the discovery document, <code>/.well-known/openid-configuration</code>, under the host of the
 issuer, with <code>X-Forwarded-Proto: https</code> from an address <code>SYMFONY_TRUSTED_PROXIES</code> names.</p>
+<h3 id="php-fpm-behind-a-web-server">PHP-FPM behind a web server<a class="headerlink" href="#php-fpm-behind-a-web-server" title="Link to this section">&para;</a></h3>
+<p>A web server answers the files of <code>public/</code> itself and hands every other request to PHP-FPM, which runs
+<code>public/index.php</code>. The kernel, the keys and the connection to PostgreSQL are those of classic mode above:
+built, opened and held for one request. The repository holds no configuration of such a web server and none
+of a pool, and five things are the deployment's to set.</p>
+<p><strong>The Argon2 of the PHP of the pool, before anything else.</strong> The PHP of a pool is a build of its own, and
+one whose Argon2 comes from libsodium <a href="#what-php-it-needs">cannot hash for the provider</a>: the pages answer,
+and nobody signs in with a password. The question is asked with the <code>php</code> of the same build as the pool.
+No setting and no variable lowers the four lanes the provider asks for, so a build that answers <code>sodium</code> is
+replaced by one that does not.</p>
+<p><strong>The front controller.</strong> Every request that names no file of <code>public/</code> reaches <code>public/index.php</code> with its
+path and its query. Under Apache, a file the deployment adds does it, where <code>AllowOverride</code> lets it:</p>
+<div class="language-apacheconf highlight"><span class="filename">public/.htaccess</span><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">FallbackResource</span><span class="w"> </span><span class="sx">/index.php</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nb">CGIPassAuth</span><span class="w"> </span><span class="k">On</span>
+</span></code></pre></div>
+<p>The <code>Authorization</code> header has to reach PHP as the client sent it: the token endpoint reads the secret of a
+client there (RFC 6749 §2.3.1), and the endpoints that take an access token read it there (RFC 6750 §2.1).
+Apache keeps the header from PHP-FPM unless <code>CGIPassAuth On</code> says otherwise, and the token endpoint then
+answers <code>401</code> to a client whose secret is right.</p>
+<p><strong>The settings a directory can carry.</strong> PHP-FPM reads a <code>.user.ini</code> in the directory of the script, for the
+settings PHP lets a directory change. Three of <a href="#the-php-settings">the settings of the image</a> are of that
+kind:</p>
+<div class="language-ini highlight"><span class="filename">public/.user.ini</span><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="na">session.use_strict_mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="na">date.timezone</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">UTC</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="na">zend.detect_unicode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0</span>
+</span></code></pre></div>
+<p><code>expose_php</code>, the realpath cache and the sizes of OPcache are read from the <code>php.ini</code> of the pool alone,
+which is written where the platform lets a deployment write it. The console and the worker read no
+<code>.user.ini</code>: their settings are those of <code>php --ini</code>.</p>
+<p><strong>The size of the pool.</strong> A child of the pool serves one request at a time and holds one connection to
+PostgreSQL while it does, so <code>pm.max_children</code> is the most the server holds. The worker holds one more, a
+console command one while it runs, and a redeployment that runs the old pool beside the new one holds the
+children of both. Under a role the database holds to five connections, a pool of three leaves one to the
+worker and one to a command:</p>
+<div class="language-ini highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="na">pm.max_children</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">3</span>
+</span></code></pre></div>
+<p><strong>Where the log goes.</strong> In production the application writes its log to the standard error of the process,
+<code>php://stderr</code> (<a href="../observability/#the-logs">the logs</a>). In a child of a pool, that stream goes where the
+pool sends it, and PHP-FPM discards it unless the pool sets <code>catch_workers_output = yes</code>. Where it is
+discarded, a request that fails leaves no line anywhere: the <code>500</code> is all there is to read, and the
+exception is read only by playing the request again in a process whose standard error is at hand. The
+worker and the console are processes of their own, whose standard error is the one of what started them.</p>
 <h2 id="what-the-image-has-that-this-does-not">What the image has that this does not<a class="headerlink" href="#what-the-image-has-that-this-does-not" title="Link to this section">&para;</a></h2>
 <p>The <code>Caddyfile</code> of the image, its entrypoint and its wrapper of <code>gpg</code> are written for the paths of the
 image, <code>/app</code> and <code>/etc/frankenphp</code>. A deployment from the sources runs none of them, and answers for what
@@ -5799,22 +5863,22 @@ they did:</p>
 the build, the two commands that run before a start, the server, then the keys, a person and a client, and
 the worker last. The commands run from <code>apps/beffroi</code>, in a shell that carries the environment of the
 deployment:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>php<span class="w"> </span>bin/console<span class="w"> </span>beffroi:keys:generate<span class="w"> </span>--algorithm<span class="o">=</span>MESSAGE-SEAL
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>php<span class="w"> </span>bin/console<span class="w"> </span>beffroi:keys:generate
-</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>php<span class="w"> </span>bin/console<span class="w"> </span>beffroi:keys:generate<span class="w"> </span>--algorithm<span class="o">=</span>VAPID
-</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>php<span class="w"> </span>bin/console<span class="w"> </span>beffroi:keys:generate<span class="w"> </span>--algorithm<span class="o">=</span>SAML-SIGNING
-</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>php<span class="w"> </span>bin/console<span class="w"> </span>beffroi:user:create<span class="w"> </span>alice<span class="w"> </span>--email<span class="w"> </span>alice@example.com
-</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>php<span class="w"> </span>bin/console<span class="w"> </span>beffroi:user:set-password<span class="w"> </span>alice
-</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>php<span class="w"> </span>bin/console<span class="w"> </span>beffroi:client:token:issue<span class="w"> </span><span class="s1">'My application'</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>php<span class="w"> </span>bin/console<span class="w"> </span>beffroi:keys:generate<span class="w"> </span>--algorithm<span class="o">=</span>MESSAGE-SEAL
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>php<span class="w"> </span>bin/console<span class="w"> </span>beffroi:keys:generate
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>php<span class="w"> </span>bin/console<span class="w"> </span>beffroi:keys:generate<span class="w"> </span>--algorithm<span class="o">=</span>VAPID
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>php<span class="w"> </span>bin/console<span class="w"> </span>beffroi:keys:generate<span class="w"> </span>--algorithm<span class="o">=</span>SAML-SIGNING
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>php<span class="w"> </span>bin/console<span class="w"> </span>beffroi:user:create<span class="w"> </span>alice<span class="w"> </span>--email<span class="w"> </span>alice@example.com
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>php<span class="w"> </span>bin/console<span class="w"> </span>beffroi:user:set-password<span class="w"> </span>alice
+</span><span id="__span-14-7"><a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>php<span class="w"> </span>bin/console<span class="w"> </span>beffroi:client:token:issue<span class="w"> </span><span class="s1">'My application'</span>
 </span></code></pre></div>
 <p><code>beffroi:user:set-password</code> asks for the password on the terminal, and reads it from its standard input, up
 to the end of the first line, with <code>--password-stdin</code>. It is also the first command that hashes: on a PHP
 whose Argon2 comes from libsodium, it is where <a href="#what-php-it-needs">the requirement</a> shows.</p>
 <p>Then two questions that write nothing, and a restart that tells whether <code>var/keys</code> persists: after it, the
 JWK Set still holds its keys.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>php<span class="w"> </span>bin/console<span class="w"> </span>beffroi:keys:list<span class="w"> </span>--check
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>php<span class="w"> </span>bin/console<span class="w"> </span>beffroi:doctor
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>https://op.example.com/jwks
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>php<span class="w"> </span>bin/console<span class="w"> </span>beffroi:keys:list<span class="w"> </span>--check
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>php<span class="w"> </span>bin/console<span class="w"> </span>beffroi:doctor
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>https://op.example.com/jwks
 </span></code></pre></div>
 <p><a href="../../getting-started/tenant-and-keys/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" stroke="currentColor"><path d="M3 12H20M14 6L20 12L14 18"/></svg>
 </span> The tenant and its keys</a></p>
