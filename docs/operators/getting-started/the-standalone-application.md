@@ -16,6 +16,10 @@ It runs two ways:
 
 ## With the image alone
 
+Compose on one host is how these pages run the image. An orchestrator or a platform that runs it another
+way gives it what the Compose file does, the directories that persist and the second process first:
+[the image on a platform](../application/on-a-platform.md).
+
 ### The Compose file of the image
 
 The published image, `ghcr.io/beffroi-auth/beffroi`, is deployed by one file,
@@ -175,6 +179,10 @@ The application is the `apps/beffroi` directory of the monorepo,
 packages through path repositories to `../../src/*`, so the application is built from a working copy of the
 monorepo: [beffroi-auth/application](https://github.com/beffroi-auth/application) is a read-only mirror of that
 one directory, and installs nothing on its own.
+
+That working copy is also what serves the provider where the image cannot run, without Docker and without
+the development stack: [from the sources](../application/from-the-sources.md) says what the deployment
+then does in the place of the image.
 
 The development stack runs the application in Docker beside PostgreSQL, whose table `messenger_messages`
 holds the queues of the lanes as well. It is driven from the
