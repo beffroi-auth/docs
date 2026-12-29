@@ -153,6 +153,8 @@ bin/console beffroi:data-keys:rewrap --to=second --from=op
 - `--dry-run` lists what would move and writes nothing.
 - `--accept-unbound` moves as well the keys wrapped under no context, which open nothing until they are
   wrapped again under their reference and their scope.
+- `--accept-v1-bindings` moves as well the keys bound by Beffroi 0.1.1 or earlier, which is the step an
+  [upgrade from those versions](../tenant/personal-data.md#upgrading-from-011-or-earlier) asks for.
 
 The master key is the one `BEFFROI_KMS_KEY_ID` names for the tenant, resolved from the environment and never
 asked for: an operator who had to type it could type the one of another tenant. It moves one tenant, the one
