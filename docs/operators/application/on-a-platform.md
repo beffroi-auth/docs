@@ -55,7 +55,7 @@ The server answers requests and nothing else. The worker is a second container o
 same environment and the same directories, whose command is the consumer:
 
 ``` bash
-bin/console messenger:consume scheduler_beffroi async_notifications async_priority_high async_priority_medium async_priority_low --time-limit=3600 --memory-limit=256M
+bin/console messenger:consume scheduler_beffroi async_notifications async_priority_high version_raises async_priority_medium async_priority_low --time-limit=3600 --memory-limit=256M
 ```
 
 It stops by itself after an hour, or once it holds 256 MB, and that stop is no failure: what runs it starts
@@ -70,6 +70,7 @@ the worker does is what does not happen:
   nothing consumes it.
 - **Nobody is told anything.** No logout token reaches a client, no backchannel request is notified, no web
   push, mail or text leaves.
+- **No version is raised on the other side of a change of membership.** The raise waits in `version_raises`.
 - **No timed step runs.** A key that has worked its age gets no successor, no chain is signed, nothing is
   forgotten at the end of its retention, and the metadata of the SAML peers and the databases of addresses
   are not refreshed ([what time does on its own](operating.md#what-time-does-on-its-own)).
@@ -166,8 +167,9 @@ role that owns the tables, which supposes a database where a second role can be 
 
 The order is the one of [every deployment](../getting-started/the-standalone-application.md#the-first-start-in-order):
 the server first, then the keys, the key messages are sealed to before any other, then a person and a
-client, and the worker last. The server waits for the database, plays the migrations and writes the row of
-the tenant as it starts. The commands then run in a shell of its container, from `/app`:
+client, and the worker last. The server waits for the database, plays the migrations, writes the row of
+the tenant and derives the blind indexes when they are due, as it starts. The commands then run in a
+shell of its container, from `/app`:
 
 ``` bash
 bin/console beffroi:keys:generate --algorithm=MESSAGE-SEAL

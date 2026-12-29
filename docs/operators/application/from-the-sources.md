@@ -18,7 +18,7 @@ them step by step.
 |---|---|---|
 | PHP and its extensions | Installed by the `Dockerfile` | [What PHP it needs](#what-php-it-needs) |
 | The dependencies, the compiled `.env`, the stylesheet and the assets | Built into the image | [The build](#the-build), at each deployment |
-| The migrations and the row of the tenant | Played by the entrypoint each time the server starts | [Before each start](#before-each-start) |
+| The migrations, the row of the tenant and the blind indexes | Played by the entrypoint each time the server starts | [Before each start](#before-each-start) |
 | The PHP settings | `10-app.ini` and `20-app.prod.ini` | [The PHP settings](#the-php-settings) |
 | `var/keys` and the directories beside it | Volumes of the Compose file | [The directories that persist](#the-directories-that-persist) |
 | The worker | A second container, restarted by its policy | [The worker](#the-worker), under a supervisor |
@@ -33,7 +33,7 @@ is built on PHP 8.5.
 | Extension | What asks for it |
 |---|---|
 | `ctype`, `iconv`, `intl`, `zip` | The `composer.json` of the application |
-| `dom`, `libxml`, `openssl`, `zlib` | The packages beside it, `beffroi/xml-security` and `beffroi/saml2-bindings` |
+| `dom`, `libxml`, `mbstring`, `openssl`, `zlib` | The packages beside it, `beffroi/xml-security`, `beffroi/saml2-bindings` and `beffroi/scim` |
 | `pdo_pgsql` | No `composer.json`: it is how Doctrine reaches PostgreSQL, the one database the migrations are written for |
 | `sodium` | The two sodium backends of the [key management service](key-management.md#the-backends) |
 
@@ -89,7 +89,7 @@ the whole working copy is on the machine that serves, at the commit the deployme
 that directory, installs nothing on its own.
 
 ``` bash
-git clone --branch 0.1.x https://github.com/beffroi-auth/beffroi.git
+git clone --branch 0.2.x https://github.com/beffroi-auth/beffroi.git
 cd beffroi/apps/beffroi
 ```
 
@@ -133,18 +133,24 @@ declared for the development or the test environment alone.
 
 ## Before each start
 
-Two commands run before the server starts, each time it starts, as the entrypoint of the image runs them:
+Three commands run before the server starts, each time it starts, as the entrypoint of the image runs them:
 
 ``` bash
 php bin/console doctrine:migrations:migrate --no-interaction --all-or-nothing
 php bin/console beffroi:tenant:synchronize --no-interaction
+php bin/console beffroi:user:reindex --when-due --no-interaction
 ```
 
 - **The migrations first**, as the role that owns the tables. They are written for PostgreSQL and refuse
   any other platform.
 - **Then the row of the tenant**, which the command writes from the environment and changes only where the
   environment changed. The provider serves nothing while the row and the environment disagree.
-- **A start stops when either fails.** The image stops its container there, before FrankenPHP starts: a
+- **Then the blind indexes of the persons**, derived again once per change of what they derive. Until then a
+  person whose username is not in its enforced form is found under it as written only, and nobody is created
+  or renamed. The status `3` names persons whose username or address an administrator has to change, and
+  the start goes on; any other status than `0` is a failure
+  ([the blind indexes](console-commands.md#the-blind-indexes)).
+- **A start stops when one fails.** The image stops its container there, before FrankenPHP starts: a
   server started past a failed migration serves code the schema does not match, and one started past a
   tenant the command refused answers every request with an error.
 - **The server alone runs them.** The worker plays no migration and writes no tenant, and is restarted
@@ -219,10 +225,10 @@ rest of the working copy.
 ## The worker
 
 The worker is the same working copy and the same environment, running the consumer of Messenger on the
-schedule and the four lanes:
+schedule, the four lanes and the queue of the raises of a version:
 
 ``` bash
-php bin/console messenger:consume scheduler_beffroi async_notifications async_priority_high async_priority_medium async_priority_low --time-limit=3600 --memory-limit=256M
+php bin/console messenger:consume scheduler_beffroi async_notifications async_priority_high version_raises async_priority_medium async_priority_low --time-limit=3600 --memory-limit=256M
 ```
 
 - **A supervisor runs it, and starts it again whenever it stops.** The consumer stops by itself after an
@@ -299,7 +305,7 @@ and anywhere else it is the runtime of Symfony unchanged. In classic mode:
 | `FRANKENPHP_LOOP_MAX`, `FRANKENPHP_WORKER_NUM` | Read | Not read |
 
 So the server holds no connection at rest, and as many as it serves requests at once. The worker holds one,
-a console command one while it runs, and the two commands that run before a start one at a time.
+a console command one while it runs, and the three commands that run before a start one at a time.
 
 **A probe of the platform reaches Symfony directly.** Nothing answers for an unknown host in front of it: a
 request for `/` under a host `SYMFONY_TRUSTED_HOSTS` does not name is answered `400`. The request that says
@@ -382,7 +388,7 @@ they did:
 ## The first start
 
 The order is the one of [every deployment](../getting-started/the-standalone-application.md#the-first-start-in-order):
-the build, the two commands that run before a start, the server, then the keys, a person and a client, and
+the build, the three commands that run before a start, the server, then the keys, a person and a client, and
 the worker last. The commands run from `apps/beffroi`, in a shell that carries the environment of the
 deployment:
 

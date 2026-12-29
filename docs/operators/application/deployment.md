@@ -11,7 +11,7 @@ needs PostgreSQL, which holds the lanes of Messenger as well as the model, and a
 
 ## The image
 
-`apps/beffroi/Dockerfile` builds on `dunglas/frankenphp:1.14.2-php8.5-trixie` and adds eight extensions,
+`apps/beffroi/Dockerfile` builds on `dunglas/frankenphp:1.14.3-php8.5-trixie` and adds eight extensions,
 `apcu`, `intl`, `opcache`, `zip`, `pdo_pgsql`, `gmp`, `sodium` and `uuid`, and the program `gpg`, which
 encrypts the mail written to a person who gave an OpenPGP key. The application does not require all eight:
 [what PHP it needs](from-the-sources.md#what-php-it-needs) says which it asks for, and that it runs without
@@ -205,8 +205,8 @@ database refuses one.
 | What | The connections it holds |
 |---|---|
 | The server | One per thread of its worker, opened as the thread starts: 4 for the site of `SERVER_NAME` (`FRANKENPHP_WORKER_NUM`), and 2 for the administration API when the server serves it (`FRANKENPHP_ADMINISTRATION_WORKER_NUM`), whatever the cores of the host |
-| The entrypoint of the server | One at a time, before the threads start, to wait for the database, play the migrations, grant the role and write the tenant |
-| The worker | One, for the schedule and the four lanes |
+| The entrypoint of the server | One at a time, before the threads start, to wait for the database, play the migrations, grant the role, write the tenant and derive the blind indexes again when it is due |
+| The worker | One, for the schedule, the four lanes and `version_raises` |
 | A console command | One while it runs |
 
 A server that serves the administration API and its worker therefore hold seven at rest, and a deployment
