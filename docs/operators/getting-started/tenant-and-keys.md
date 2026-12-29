@@ -35,7 +35,8 @@ bin/console beffroi:tenant:synchronize
 
 It writes what the variables say of the tenant, its name, its look, the claims its people may change of
 themselves and the classes it answers with, and prints the tenant it synchronised. The image runs it when its
-server starts, right after the migrations; an application run otherwise runs it on every deployment, and after
+server starts, right after the migrations; an application run otherwise, [from the
+sources](../application/from-the-sources.md#before-each-start), runs it on every deployment, and after
 a change of one of those variables. The issuer is the one thing it never changes: every
 token a tenant issued names it, so an environment that gives a tenant another issuer is refused, by this
 command and by the provider, which serves nothing while its row and its environment disagree. Another issuer
@@ -93,5 +94,15 @@ bin/console beffroi:user:set-password alice
 
 The subject the clients will know Alice by is generated and stable. You pass `--subject` only when you are
 importing an identity that already has one somewhere else.
+
+`beffroi:user:set-password` asks for the password twice on the terminal, and sets nothing when the two
+differ. Where there is no terminal, in a script or in a shell that has none, `--password-stdin` reads the
+password from the standard input, up to the end of the first line:
+
+``` bash
+printf '%s\n' "$PASSWORD" | bin/console beffroi:user:set-password alice --password-stdin
+```
+
+With `--no-interaction` and without that option, the command sets nothing and names the option.
 
 [:beffroi-arrow-right: Keys, in full](../tenant/keys.md)
