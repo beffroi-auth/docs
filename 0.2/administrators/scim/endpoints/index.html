@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.svg">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../../assets/stylesheets/beffroi.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
   <script>
     window.op=window.op||function(){var n=[];return new Proxy(function(){arguments.length&&n.push([].slice.call(arguments))},{get:function(t,r){return"q"===r?n:function(){n.push([r].concat([].slice.call(arguments)))}} ,has:function(t,r){return"q"===r}}) }();
@@ -2995,6 +2995,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -3082,6 +3086,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../operators/application/on-a-platform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The image on a platform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../operators/application/configuration/" class="md-nav__link">
         
   
@@ -3118,6 +3150,34 @@
     
   
     Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../operators/application/from-the-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From the sources
   
 
     
@@ -5504,8 +5564,7 @@ itself and a path ending with a slash included, answers <code>404</code>, and a 
 with <code>Allow</code>. A path is read decoded once, as the router reads it, so <code>/%73cim/v2/Users</code> is a path of SCIM.</p>
 <p><strong>Every request spends the budget of its origin first</strong>, before anything of it is read (<a href="../../../operators/application/security/#attempts-and-budgets">attempts and
 budgets</a>). Past it, the answer is <code>429</code> with
-<code>Retry-After</code>, and <code>Too many requests were sent to this provider; this one was not served. Try again after the
-delay the Retry-After header gives.</code></p>
+<code>Retry-After</code>, and <code>Too many requests were sent to this provider; this one was not served. Try again after the delay the Retry-After header gives.</code></p>
 <h2 id="the-body-of-a-write">The body of a write<a class="headerlink" href="#the-body-of-a-write" title="Link to this section">&para;</a></h2>
 <p><code>POST</code>, <code>PUT</code> and <code>PATCH</code> read their body before they answer, step by step, and the first rule the body breaks
 answers. A body that passes every step answers <code>501</code>.</p>
@@ -5569,8 +5628,7 @@ of RFC 7644 §3.12:</p>
 </span></code></pre></div>
 <p><code>status</code> is a JSON string, <code>scimType</code> is there when the refusal has one, and <code>detail</code> is a sentence of the provider
 that quotes nothing of the request: a refusal raised around the endpoints, a path or a method no route serves, says
-its status, <code>Not Found</code> or <code>Method Not Allowed</code>. Anything else that fails is a <code>500</code>, <code>The provider failed to serve
-this request.</code></p>
+its status, <code>Not Found</code> or <code>Method Not Allowed</code>. Anything else that fails is a <code>500</code>, <code>The provider failed to serve this request.</code></p>
 
 
 

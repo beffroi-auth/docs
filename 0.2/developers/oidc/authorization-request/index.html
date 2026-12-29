@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.svg">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../../assets/stylesheets/beffroi.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
   <script>
     window.op=window.op||function(){var n=[];return new Proxy(function(){arguments.length&&n.push([].slice.call(arguments))},{get:function(t,r){return"q"===r?n:function(){n.push([r].concat([].slice.call(arguments)))}} ,has:function(t,r){return"q"===r}}) }();
@@ -3139,6 +3139,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -3226,6 +3230,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../operators/application/on-a-platform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The image on a platform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../operators/application/configuration/" class="md-nav__link">
         
   
@@ -3262,6 +3294,34 @@
     
   
     Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../operators/application/from-the-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From the sources
   
 
     
@@ -5735,8 +5795,7 @@ Each stage stops at its first refusal.</p>
 with and announces in <code>code_challenge_methods_supported</code> (RFC 7636 §4.3). <code>plain</code> is wired nowhere and
 announced nowhere, and a challenge sent without a method is refused rather than read as <code>plain</code>, which is
 what RFC 7636 §4.3 would make of it.</p>
-<p>Every authorization request of the image carries them: the exemption of a confidential client, <code>requires_pkce:
-false</code>, is a member of the deployment, which the image gives no client (<a href="../clients/#what-the-image-does-not-set">what the image does not
+<p>Every authorization request of the image carries them: the exemption of a confidential client, <code>requires_pkce: false</code>, is a member of the deployment, which the image gives no client (<a href="../clients/#what-the-image-does-not-set">what the image does not
 set</a>), and a public client is never exempted. The token endpoint
 compares <code>BASE64URL(SHA256(code_verifier))</code> with the challenge in constant time (<a href="../grants/authorization-code/">authorization
 code</a>).</p>
@@ -5828,8 +5887,7 @@ person under <code>prompt=none</code>; and <code>login_required</code>, or <code
 (RFC 6265bis), so a request a client posts to <code>/authorize</code> arrives without the session the browser holds.
 Answered as it came, it would ask a signed-in person to sign in again, and the cookie of the new session
 would replace the one they held.</p>
-<p>So a <code>POST</code> of a form to <code>/authorize</code> that the browser says came from another site (<code>Sec-Fetch-Site:
-cross-site</code>), that carries no session cookie, and whose every field a browser posts back unchanged, is
+<p>So a <code>POST</code> of a form to <code>/authorize</code> that the browser says came from another site (<code>Sec-Fetch-Site: cross-site</code>), that carries no session cookie, and whose every field a browser posts back unchanged, is
 answered with a page of the provider's own origin that posts the same form again, pair by pair and in its
 order. The second post is made from the provider's origin, carries the cookie and is not posted again; it is
 read, judged and refused exactly as the first would have been. Nothing is decided on that page, and nothing of

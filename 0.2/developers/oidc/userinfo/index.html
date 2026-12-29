@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.svg">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../../assets/stylesheets/beffroi.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
   <script>
     window.op=window.op||function(){var n=[];return new Proxy(function(){arguments.length&&n.push([].slice.call(arguments))},{get:function(t,r){return"q"===r?n:function(){n.push([r].concat([].slice.call(arguments)))}} ,has:function(t,r){return"q"===r}}) }();
@@ -3095,6 +3095,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -3182,6 +3186,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../operators/application/on-a-platform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The image on a platform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../operators/application/configuration/" class="md-nav__link">
         
   
@@ -3218,6 +3250,34 @@
     
   
     Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../operators/application/from-the-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From the sources
   
 
     
@@ -5495,8 +5555,7 @@ authorization request may do and a refresh may narrow them to, is refused with <
 </ul>
 <p>A claim the provider holds no value of is left out rather than sent empty, and a name it does not know is no
 error. <a href="../scopes-and-claims/">Scopes and claims</a> says which claims each scope stands for.</p>
-<p><strong>JSON unless the client registered otherwise</strong>, with <code>Content-Type: application/json</code>, <code>Cache-Control:
-no-store</code> and <code>Pragma: no-cache</code>. A client that registered a signature, an encryption or both receives a JWT
+<p><strong>JSON unless the client registered otherwise</strong>, with <code>Content-Type: application/json</code>, <code>Cache-Control: no-store</code> and <code>Pragma: no-cache</code>. A client that registered a signature, an encryption or both receives a JWT
 instead (OIDC Core §5.3.2), served as <code>application/jwt</code> with the same two caching headers:</p>
 <table>
 <thead>

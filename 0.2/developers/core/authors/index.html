@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.svg">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../../assets/stylesheets/beffroi.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
   <script>
     window.op=window.op||function(){var n=[];return new Proxy(function(){arguments.length&&n.push([].slice.call(arguments))},{get:function(t,r){return"q"===r?n:function(){n.push([r].concat([].slice.call(arguments)))}} ,has:function(t,r){return"q"===r}}) }();
@@ -3086,6 +3086,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -3173,6 +3177,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../operators/application/on-a-platform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The image on a platform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../operators/application/configuration/" class="md-nav__link">
         
   
@@ -3209,6 +3241,34 @@
     
   
     Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../operators/application/from-the-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From the sources
   
 
     
@@ -5492,8 +5552,7 @@ client registration, declared or registered, refuses a <code>client_id</code> <c
 <h2 id="how-an-author-is-written">How an author is written<a class="headerlink" href="#how-an-author-is-written" title="Link to this section">&para;</a></h2>
 <p><code>kind()</code> returns the name the kind gives itself, and <code>toDocument()</code> writes the author as a document whose first
 member, <code>kind</code>, is that name, followed by what names the author: <code>{"kind": "administrator", "subject": "…"}</code>,
-<code>{"kind": "client", "client_id": "…"}</code>, <code>{"kind": "directory", "name": "Entra ID"}</code>, <code>{"kind": "upstream", "name":
-"…"}</code>, and the kind alone for the three others.</p>
+<code>{"kind": "client", "client_id": "…"}</code>, <code>{"kind": "directory", "name": "Entra ID"}</code>, <code>{"kind": "upstream", "name": "…"}</code>, and the kind alone for the three others.</p>
 <p>Each kind is read back by a class of <code>AuthorKindInterface</code>, tagged <code>beffroi.author_kind</code> in the application, one
 per kind. <code>Authors</code> is fed the tagged list: it reads back the document of any wired kind (<code>AuthorReaderInterface</code>)
 and lists the wired kinds in their order (<code>KindsOfAuthorInterface</code>). A document naming no wired kind is refused.

@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.svg">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../../assets/stylesheets/beffroi.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
   <script>
     window.op=window.op||function(){var n=[];return new Proxy(function(){arguments.length&&n.push([].slice.call(arguments))},{get:function(t,r){return"q"===r?n:function(){n.push([r].concat([].slice.call(arguments)))}} ,has:function(t,r){return"q"===r}}) }();
@@ -3000,6 +3000,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -3087,6 +3091,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../application/on-a-platform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The image on a platform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../application/configuration/" class="md-nav__link">
         
   
@@ -3123,6 +3155,34 @@
     
   
     Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../application/from-the-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From the sources
   
 
     
@@ -5616,8 +5676,7 @@ computed with (OIDC Core §8.1), sealed by the key management service. So:</p>
 <h2 id="the-page-that-posts-it">The page that posts it<a class="headerlink" href="#the-page-that-posts-it" title="Link to this section">&para;</a></h2>
 <p>The browser carries the response with a page that posts a form to the assertion consumer service: every
 name and value escaped for an HTML attribute, a one-line script that submits it and that its
-<code>Content-Security-Policy</code> allows by its hash and allows nothing else, <code>default-src 'none'</code>, <code>base-uri
-'none'</code> and <code>frame-ancestors 'none'</code>, a button inside <code>noscript</code> for a browser without scripts, and
+<code>Content-Security-Policy</code> allows by its hash and allows nothing else, <code>default-src 'none'</code>, <code>base-uri 'none'</code> and <code>frame-ancestors 'none'</code>, a button inside <code>noscript</code> for a browser without scripts, and
 <code>Cache-Control: no-cache, no-store</code>.</p>
 <p>That page names no <code>form-action</code>. A browser checks that directive over every redirection a submission
 follows, and an assertion consumer service answers the post by sending the browser on to wherever its

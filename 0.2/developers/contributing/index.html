@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.svg">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../assets/stylesheets/beffroi.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
   <script>
     window.op=window.op||function(){var n=[];return new Proxy(function(){arguments.length&&n.push([].slice.call(arguments))},{get:function(t,r){return"q"===r?n:function(){n.push([r].concat([].slice.call(arguments)))}} ,has:function(t,r){return"q"===r}}) }();
@@ -3099,6 +3099,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -3186,6 +3190,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../operators/application/on-a-platform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The image on a platform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../operators/application/configuration/" class="md-nav__link">
         
   
@@ -3222,6 +3254,34 @@
     
   
     Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operators/application/from-the-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From the sources
   
 
     
@@ -5483,8 +5543,7 @@
 </table>
 <h2 id="sending-a-patch-to-the-code">Sending a patch to the code<a class="headerlink" href="#sending-a-patch-to-the-code" title="Link to this section">&para;</a></h2>
 <p>One issue, one branch, one pull request. The branch is named <code>type/&lt;issue&gt;-&lt;slug&gt;</code>, for instance
-<code>feat/162-dpop</code>, and the commit message says what the change does: <code>type(scope): what it does, lowercase,
-no final period (issue #N)</code>.</p>
+<code>feat/162-dpop</code>, and the commit message says what the change does: <code>type(scope): what it does, lowercase, no final period (issue #N)</code>.</p>
 <p>Target the branch of the version your change belongs to: a fix goes to the oldest branch it applies to, a
 feature to the newest. The quality gate runs on every pull request: the test suite on PHP 8.4, 8.5 and 8.6, then,
 on PHP 8.5, static analysis at the maximum level, the architecture rules, the formatter, and mutation testing on

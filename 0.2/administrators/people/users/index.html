@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.svg">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../../assets/stylesheets/beffroi.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
   <script>
     window.op=window.op||function(){var n=[];return new Proxy(function(){arguments.length&&n.push([].slice.call(arguments))},{get:function(t,r){return"q"===r?n:function(){n.push([r].concat([].slice.call(arguments)))}} ,has:function(t,r){return"q"===r}}) }();
@@ -2995,6 +2995,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -3082,6 +3086,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../operators/application/on-a-platform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The image on a platform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../operators/application/configuration/" class="md-nav__link">
         
   
@@ -3118,6 +3150,34 @@
     
   
     Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../operators/application/from-the-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From the sources
   
 
     
@@ -5787,8 +5847,7 @@ kinds of persons by their identifiers, for an administrator to rename:</p>
 <p>The documentation for users tells the person what they meet until then, and what to type: <a href="../../../users/signing-in/#your-username">your
 username</a>.</p>
 <p>While the reindex has not run under the build that serves, no person is created or renamed: the administration
-API answers <code>503</code> and <code>temporarily_unavailable</code>, with <code>No person is created or renamed in the tenant "&lt;slug&gt;" until
-its usernames are all compared by their enforced form: run "beffroi:user:reindex".</code>, and a first sign-in through
+API answers <code>503</code> and <code>temporarily_unavailable</code>, with <code>No person is created or renamed in the tenant "&lt;slug&gt;" until its usernames are all compared by their enforced form: run "beffroi:user:reindex".</code>, and a first sign-in through
 an upstream provider is refused.</p>
 <p>An administrator renames a person with a patch of their <code>username</code> (<a href="#what-an-administrator-says-of-a-person">what an administrator
 says</a>), sent to <code>PATCH /users/{id}</code> with the identifier the reindex printed,
@@ -5809,8 +5868,7 @@ the administration API. The point <code>Addresses: quoted whole or not at all</c
 them holds another and the reindex has run again.</p>
 <p><strong>An address a person of a directory or of an upstream provider holds is held by nobody else.</strong> Two local persons
 may share an address. A local person is neither created with the address such a person holds nor given it: the
-administration API answers <code>409</code>, <code>conflict</code>, <code>A person a directory or an upstream provider created holds this
-address.</code>, and <code>beffroi:user:create</code> refuses it. A person a directory or an upstream provider creates is refused an
+administration API answers <code>409</code>, <code>conflict</code>, <code>A person a directory or an upstream provider created holds this address.</code>, and <code>beffroi:user:create</code> refuses it. A person a directory or an upstream provider creates is refused an
 address another person holds, as a mailbox or as a username.</p>
 <h2 id="creating-one">Creating one<a class="headerlink" href="#creating-one" title="Link to this section">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bin/console<span class="w"> </span>beffroi:user:create<span class="w"> </span>alice<span class="w"> </span>--email<span class="w"> </span>alice@example.com

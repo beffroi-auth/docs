@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://doc.beffroi.tech/0.2/operators/application/configuration-tree/">
       
       
-        <link rel="prev" href="../examples/">
+        <link rel="prev" href="../from-the-sources/">
       
       
         <link rel="next" href="../routes-and-planes/">
@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.svg">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../../assets/stylesheets/beffroi.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
   <script>
     window.op=window.op||function(){var n=[];return new Proxy(function(){arguments.length&&n.push([].slice.call(arguments))},{get:function(t,r){return"q"===r?n:function(){n.push([r].concat([].slice.call(arguments)))}} ,has:function(t,r){return"q"===r}}) }();
@@ -3002,6 +3002,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -3089,6 +3093,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../on-a-platform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The image on a platform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../configuration/" class="md-nav__link">
         
   
@@ -3125,6 +3157,34 @@
     
   
     Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../from-the-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From the sources
   
 
     
@@ -6429,8 +6489,7 @@ administrators, and no root and no model under alert beside <code>BEFFROI_TENANT
 Every page that reads the tenant adds the origin of the logo to the <code>img-src</code> of that policy, so a logo served
 from another origin than the pages is named in no file of the application. Its host answers
 <code>Cross-Origin-Resource-Policy: cross-origin</code>, which every page but those of <code>/authorize</code>, <code>/login</code>,
-<code>/consent</code>, <code>/logout</code>, <code>/device</code> and <code>/initiate-login</code>, served under <code>Cross-Origin-Embedder-Policy:
-require-corp</code>, asks of an image from another origin.</p>
+<code>/consent</code>, <code>/logout</code>, <code>/device</code> and <code>/initiate-login</code>, served under <code>Cross-Origin-Embedder-Policy: require-corp</code>, asks of an image from another origin.</p>
 <p>The row of the tenant follows the variables through <code>beffroi:tenant:synchronize</code>, which the server of the image
 runs every time it starts and which refuses another issuer than the one the row was written with: <a href="../configuration/#the-tenant">the
 tenant</a> says which values it writes there.</p>
@@ -6589,8 +6648,7 @@ place.</p>
 </span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">        </span><span class="nt">license_key</span><span class="p">:</span><span class="w"> </span><span class="s">'%env(beffroi_secret:GEOIP_LICENSE_KEY)%'</span>
 </span></code></pre></div>
 <p><code>.env</code> leaves <code>GEOIP_LICENSE_KEY</code> empty. Once a deployment names its key, in the variable or in the file
-<code>GEOIP_LICENSE_KEY_FILE</code> names, a weekly timed step downloads the databases, and <code>bin/console
-beffroi:geoip:refresh</code> does it at once. A download stops at 512 MiB, and so does the database it unpacks.</p>
+<code>GEOIP_LICENSE_KEY_FILE</code> names, a weekly timed step downloads the databases, and <code>bin/console beffroi:geoip:refresh</code> does it at once. A download stops at 512 MiB, and so does the database it unpacks.</p>
 <h2 id="passwords"><code>passwords</code><a class="headerlink" href="#passwords" title="Link to this section">&para;</a></h2>
 <p>The list of compromised passwords a password is compared with before it is written (NIST SP 800-63B
 §3.1.1.2). How long a password has to be and how hard it is to guess are rules of the core, and no option
@@ -7014,7 +7072,7 @@ path the provider does not know, whatever its method. On, the endpoints are rout
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../examples/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Examples">
+          <a href="../from-the-sources/" class="md-footer__link md-footer__link--prev" aria-label="Previous: From the sources">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7024,7 +7082,7 @@ path the provider does not know, whatever its method. On, the endpoints are rout
                 Previous
               </span>
               <div class="md-ellipsis">
-                Examples
+                From the sources
               </div>
             </div>
           </a>
